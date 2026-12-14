@@ -7,7 +7,12 @@ function mm(s) {
   return Math.round(Number(v)*1000)
 }
 export function interpretar(texto) {
-  const m=texto.trim().toLowerCase().match(/^(?:escenario\s+)?(\d+(?:[.,]\d+)?)\s*(?:m|metros)?\s*(?:x|×|por)\s*(\d+(?:[.,]\d+)?)\s*(?:m|metros)?,?\s+(?:piso (?:a )?|altura )?(\d+(?:[.,]\d+)?)\s*(?:m|metros)?[.]?$/)
+  const m=texto.trim().toLowerCase().replace(/\s+/g,' ')
+    .replace(/(\d) coma (\d+)/g,'$1,$2')
+    .replace(/ de (boca|ancho)(?= por )/,'')
+    .replace(/ de (fondo|profundidad)(?=,? (piso|altura))/,'')
+    .replace('piso a un metro y medio','piso a 1,50')
+    .match(/^(?:escenario\s+)?(\d+(?:[.,]\d+)?)\s*(?:m|metros)?\s*(?:x|×|por)\s*(\d+(?:[.,]\d+)?)\s*(?:m|metros)?,?\s+(?:piso (?:a )?|altura )?(\d+(?:[.,]\d+)?)\s*(?:m|metros)?[.]?$/)
   if(!m) throw Error('Probá «15 por 10 piso a 1,50». Torres, accesos y extras requieren revisión.')
   return m.slice(1)
 }
