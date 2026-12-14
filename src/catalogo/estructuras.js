@@ -289,6 +289,7 @@ export function generarEscenario({
   if (modulosAncho < 1 || modulosAncho > MAX_MODULOS_ANCHO) throw Error(`Módulos de ancho: 1 a ${MAX_MODULOS_ANCHO}.`);
   if (modulosProfundidad < 1 || modulosProfundidad > MAX_MODULOS_PROFUNDIDAD) throw Error(`Módulos de profundidad: 1 a ${MAX_MODULOS_PROFUNDIDAD}.`);
 
+  if (!Number.isInteger(modulosAncho) || !Number.isInteger(modulosProfundidad) || !Number.isFinite(alturaPiso) || alturaPiso < ALTURA_ESC_MIN || alturaPiso > ALTURA_ESC_MAX) throw Error("Parámetros de escenario inválidos");
   const alturaDeseada = r3(alturaPiso);
   const reg = calcularRegulacion(alturaDeseada);
   if (!reg) throw Error(`Altura ${alturaDeseada} m no alcanzable con husillo + verticales de catálogo.`);
@@ -365,7 +366,9 @@ export function generarEscenario({
       const nStr = Math.max(2, Math.round(anchoMod / 0.60) + 1);
       const sepStr = anchoMod / (nStr - 1);
       for (let si = 0; si < nStr; si++) {
-        const sx = r3(xIni + si * sepStr);
+        // Simulación 2,57 m. Centrar 4 intervalos de 600 mm sin duplicar ejes.
+        // Hipótesis geométrica pendiente de validar en los encuentros.
+        const sx = modulacion === 2.57 ? r3(xIni + 0.085 + si * 0.60) : r3(xIni + si * sepStr);
         for (let mz = 0; mz < colZs.length - 1; mz++) {
           add(pieza(strMod, 'stringer', { largo: modulacion, x: sx, y: altoTotal, z: colZs[mz], orientacion: 'z' }));
         }
@@ -402,3 +405,4 @@ export function generarEscenario({
 
   return { piezas, faltantes, grupo };
 }
+
