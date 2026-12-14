@@ -19,3 +19,7 @@ Antecedentes privados en Balastegui-Planos.zip. Landia 2026 p.13, Santa Lucía 2
 ## Actualización integrada
 
 Confirmada compilación Vite del editor y recorrido en Chromium móvil a 360 px desde Plantillas hasta apertura de 502 piezas y cambio a Planta. Corregido ajuste tras medir el lienzo real en ambas vistas. Beta HTML local sin instalación ni servicio web. Queda verificar en Android físico, guardado, recuperación, PDF, persistencia de metadatos y deshacer. Revisión de cada armado por Hugo primero, luego por ingeniero. Consultar costos antes de contratar. Puede actualizarse la publicación cuando resulte necesario con respaldo y vía de retorno.
+
+## Beta privada · 14/12/2026
+
+Enlace permanente https://masalto-layout-beta.hdebernardogmail-com.chatgpt.site · proyecto appgprj_6b1f5df4f3148191b2366ea286d3de5e. Conservar el acceso privado y el mismo proyecto. No copiar archivos privados. Compilar desde raíz con node pilotos/maia/beta.mjs y publicar solo beta-dist/index.html como dist/index.html del proyecto Sites. El visor externo y la portada separada no se incluyen en la beta de archivo único. Revisar la guía compartida src/ui/AyudaRapida.jsx con cada cambio de funciones. La beta abre MAIA directamente y el ingreso habitual muestra una sola guía. El nombre es MasAlto Layout. Las pruebas de dictado ahora aceptan boca, fondo y decimales hablados. El flujo de publicación debe comprobar que la versión anterior está disponible y confirmar la URL devuelta.
