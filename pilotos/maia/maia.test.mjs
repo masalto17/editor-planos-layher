@@ -21,3 +21,13 @@ console.log('200 grillas · importación y geometría OK')
 assert.deepEqual(interpretar('15 de boca por 10 de fondo, piso a 1,50'),pedido)
 assert.deepEqual(interpretar('Escenario 15 metros de ancho por 10 metros de profundidad, piso a 1 coma 50'),pedido)
 assert.throws(()=>interpretar('15 de boca por 10 de fondo, piso a 1,50 con PA'))
+
+
+import {conOrigen, origenMaia} from '../../src/modelo/borrador.js'
+const inicial=proyecto(pedido).doc
+const copia=JSON.parse(JSON.stringify(conOrigen({nombre:'Renombrado',piezas:inicial.piezas},origenMaia(inicial))))
+assert.deepEqual(origenMaia(migrarDiseno(copia)),inicial.maia)
+assert.equal(origenMaia({...copia,maia:{aprobado:true}}).aprobado,false)
+assert.deepEqual(origenMaia({piezas:copia.piezas}).pendientes,inicial.maia.pendientes)
+assert.deepEqual(conOrigen({piezas:[]},null),{piezas:[]})
+assert.equal(origenMaia({piezas:[],maia:inicial.maia}).aprobado,false)
