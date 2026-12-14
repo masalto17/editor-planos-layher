@@ -1,8 +1,9 @@
+import Maia from './Maia.jsx';
 import { useState, useMemo } from 'react';
 import { X } from 'lucide-react';
 import { PLANTILLAS } from '../plantillas/plantillas.js';
 
-export default function ModalPlantillas({ onCargar, onCerrar }) {
+export default function ModalPlantillas({ onCargar, onCerrar, onMaia }) {
   const [preview, setPreview] = useState(null);
 
   const plantillas = useMemo(() => PLANTILLAS.map(p => {
@@ -18,7 +19,8 @@ export default function ModalPlantillas({ onCargar, onCerrar }) {
           <button onClick={onCerrar} className="text-white/70 hover:text-white"><X size={18} /></button>
         </div>
         <div className="p-4 overflow-y-auto">
-          <p className="text-xs text-gray-500 mb-3">Elegí una estructura base y modificala a tu gusto. Cada plantilla genera un diseño completo con piezas reales del catálogo.</p>
+          <details className="mb-4"><summary className="cursor-pointer font-bold text-red-700 py-3">MAIA · Crear escenario por medidas</summary><Maia insertar={onMaia}/></details>
+          <p className="text-xs text-gray-500 mb-3">Elegí una estructura base y modificala a tu gusto. Son esquemas preliminares sujetos a revisión.</p>
           <div className="space-y-2">
             {plantillas.map(tpl => (
               <div
@@ -61,3 +63,4 @@ export default function ModalPlantillas({ onCargar, onCerrar }) {
     </div>
   );
 }
+
