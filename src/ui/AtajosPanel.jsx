@@ -49,7 +49,7 @@ export default function AtajosPanel({ onClose }) {
         <div className="sticky top-0 bg-white border-b border-gray-200 px-5 py-3 flex items-center justify-between rounded-t-xl z-10">
           <div>
             <h2 className="text-sm font-bold text-gray-900">Atajos de teclado</h2>
-            <p className="text-[10px] text-gray-500 mt-0.5">MásAlto Layout · Editor de planos Layher</p>
+            <p className="text-[10px] text-gray-500 mt-0.5">MasAlto Layout · Atajos</p>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-700">
             <X size={16} />
