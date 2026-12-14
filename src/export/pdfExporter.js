@@ -7,6 +7,7 @@
  *   Header-der: MYD Estructuras S.A.S. (razón social) + datos
  *   Footer-der: "Creado con MasAlto Layout v2.0"
  */
+import { origenMaia } from '../modelo/borrador.js';
 import { jsPDF } from 'jspdf';
 import { DESPIECE_ORDER } from '../catalogo/constantes.js';
 import { resumenPeso, computaMaterial } from '../modelo/entidades.js';
@@ -431,10 +432,15 @@ function dibujarFooter(doc, datos, logos, pagina, totalPaginas) {
   doc.setFontSize(5.5);
   doc.setTextColor(ROJO);
 
-  const sello1 = '① Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva.';
-  const sello2 = '② Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.';
+  const sello1 = '1. Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva.';
+  const sello2 = '2. Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.';
   doc.text(sello1, M, y0 + 4, { maxWidth: W - M * 2 - 90 });
   doc.text(sello2, M, y0 + 8, { maxWidth: W - M * 2 - 90 });
+
+  if (datos.borradorMaia) {
+    doc.setFontSize(8);
+    doc.text('BORRADOR MAIA - Sin aprobación estructural', M, y0 + 14);
+  }
 
   // Centro: escala + formato
   doc.setFont('helvetica', 'bold');
@@ -788,7 +794,7 @@ function dibujarCorteEnPDF(doc, piezas, filas, posX, x0, y0, areaW, areaH) {
  * @param {SVGElement} [opciones.svgPlanta]
  * @param {Object} [opciones.datosProyecto] — { cliente, ubicacion, planoNum, revision, cuit }
  */
-export async function exportarPDF({ nombreDiseno, piezas, filas, svgAlzado, svgPlanta, datosProyecto = {} }) {
+export async function exportarPDF({ maia, nombreDiseno, piezas, filas, svgAlzado, svgPlanta, datosProyecto = {} }) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
   const fecha = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const incluyeCorte = datosProyecto.incluirCorte && datosProyecto.corteX != null;
@@ -819,6 +825,7 @@ export async function exportarPDF({ nombreDiseno, piezas, filas, svgAlzado, svgP
   const altPisosStr = altPisos.length > 0 ? altPisos.map(a => `+${a.toFixed(2)}m`).join(', ') : '';
 
   const datos = {
+    borradorMaia: !!origenMaia({ maia, piezas }),
     nombre: nombreDiseno || datosProyecto.nombre || 'Sin título',
     cliente: datosProyecto.cliente || '',
     evento: datosProyecto.evento || '',
@@ -958,3 +965,4 @@ export async function exportarPDF({ nombreDiseno, piezas, filas, svgAlzado, svgP
   doc.save(filename);
   return filename;
 }
+
