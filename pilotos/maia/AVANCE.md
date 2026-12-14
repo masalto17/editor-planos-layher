@@ -23,3 +23,11 @@ Confirmada compilación Vite del editor y recorrido en Chromium móvil a 360 px 
 ## Beta privada · 14/12/2026
 
 Enlace permanente https://masalto-layout-beta.hdebernardogmail-com.chatgpt.site · proyecto appgprj_6b1f5df4f3148191b2366ea286d3de5e. Conservar el acceso privado y el mismo proyecto. No copiar archivos privados. Compilar desde raíz con node pilotos/maia/beta.mjs y publicar solo beta-dist/index.html como dist/index.html del proyecto Sites. El visor externo y la portada separada no se incluyen en la beta de archivo único. Revisar la guía compartida src/ui/AyudaRapida.jsx con cada cambio de funciones. La beta abre MAIA directamente y el ingreso habitual muestra una sola guía. El nombre es MasAlto Layout. Las pruebas de dictado ahora aceptan boca, fondo y decimales hablados. El flujo de publicación debe comprobar que la versión anterior está disponible y confirmar la URL devuelta.
+
+
+## 14/12/2026 · Persistencia de borradores
+
+Beta privada publicada en el enlace habitual. Versión appgver_27b4d75574a08191abb18783ee8cfd1e. Para revertir, restaurar en Sites el index.html del commit a4799c4adeb2c8a55688af4911e2d1cd8b4682f8 y volver a publicar privado.
+Guardar, autoguardado y JSON conservan la solicitud original, el criterio y los pendientes. El historial se reinicia al abrir otro documento. Un grupo de MAIA antiguo permite recuperar la marca de borrador y los pendientes disponibles, sin inventar medidas perdidas. Todo PDF de MAIA lleva aviso incluso si se renombra. Ayuda actualizada.
+Pasaron maia.test.mjs (200 grillas y regresiones), npm run build, beta.mjs y persistencia.test.mjs (React con IndexedDB simulado, edición, deshacer y rehacer, guardado, JSON, autoguardado y reapertura). Para el último, instalar localmente con npm install --no-save react-test-renderer@18.3.1 fake-indexeddb. Se comprobó el aviso en 3 páginas de un PDF sintético sin imágenes. Pendientes Android real y prueba visual con gráficos y logos.
+Próximo paso: detectar coincidencias geométricas por eje y nivel entre vigas y horizontales, mostrar el detalle sin retirar piezas automáticamente. No implica verificación estructural. Revisión por Hugo y luego ingeniería.
