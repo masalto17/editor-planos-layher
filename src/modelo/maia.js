@@ -38,7 +38,7 @@ export function proyecto(datos,criterio='cerca') {
     items.set(p.tipoId,row)
   }
   const pendientes=['Nivel terminado y regulación','Vigas y horizontales coincidentes en el nivel superior','Stringers, juntas y fijaciones','Diagonales, accesos y protecciones','Cargas, terreno y estabilidad']
-  Object.assign(grupo,{nombre:'BORRADOR · '+grupo.nombre,pendientes,aprobado:false})
+  Object.assign(grupo,{nombre:'BORRADOR · '+a+' × '+b+' · piso '+h/1000+' m',pendientes,aprobado:false})
   const filas=Array.from({length:b+1},(_,i)=>({id:'ABCDEFGHIJK'[i],nombre:'ABCDEFGHIJK'[i],z:i*2570/1000}))
   const doc={version:VERSION_DISENO,nombre:'BORRADOR MAIA '+a+'x'+b+' piso '+h+'mm',piezas,filas,maia:{aprobado:false,pendientes,solicitudMm:[w,d,h],criterio,errores:[...issues]}}
   return {doc,items:[...items.values()],a,b,w,d,h,errors:[...issues]}
