@@ -1,3 +1,4 @@
+import { beta } from './AyudaRapida.jsx';
 import { useState } from 'react';
 import {
   Save, FolderOpen, Trash2, Grid3x3, Undo2, Redo2, Info, Copy, ClipboardPaste,
@@ -50,7 +51,7 @@ export default function Toolbar({
         <div className="bg-black text-white px-3 py-1.5 flex items-center justify-between border-b-2 border-red-600">
           <div className="flex items-center gap-1.5 shrink-0">
             <img src={`${import.meta.env.BASE_URL}branding/masalto-isotipo.svg`} alt="" style={{ height: 20 }} />
-            <div className="text-red-600 font-black text-lg tracking-tight">MÁSALTO</div>
+            <div className="text-red-600 font-black text-xs tracking-tight">MasAlto <span className="text-white">Layout</span></div>
           </div>
           <div className="flex items-center gap-0.5 bg-gray-800 rounded p-0.5">
             <button onClick={() => setVista('alzado')}
@@ -115,8 +116,8 @@ export default function Toolbar({
                 className="w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100"><SaveAll size={14} /> Guardar como</button>
               <button onClick={() => { cargar(); setMobileMenuOpen(false); }}
                 className="w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100"><FolderOpen size={14} /> Cargar</button>
-              <a href={`${import.meta.env.BASE_URL}inicio/index.html`} target="_blank" rel="noopener noreferrer" className="px-3 py-2 text-sm text-left rounded hover:bg-gray-100">Inicio ↗</a>
-              <button onClick={() => { verEn3D(); setMobileMenuOpen(false); }} className="px-3 py-2 text-sm text-left rounded hover:bg-gray-100">Ver en 3D ↗</button>
+              {!beta && <a href={`${import.meta.env.BASE_URL}inicio/index.html`} target="_blank" rel="noopener noreferrer" className="px-3 py-2 text-sm text-left rounded hover:bg-gray-100">Inicio ↗</a>}
+              {!beta && <button onClick={() => { verEn3D(); setMobileMenuOpen(false); }} className="px-3 py-2 text-sm text-left rounded hover:bg-gray-100">Ver en 3D ↗</button>}
               <button onClick={() => { exportarPDF(); setMobileMenuOpen(false); }}
                 className="w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100 text-red-700"><FileDown size={14} /> Exportar PDF</button>
               <div className="border-t border-gray-200 my-1" />
@@ -154,12 +155,12 @@ export default function Toolbar({
       <div className="bg-black text-white px-4 py-2 flex items-center justify-between border-b-2 border-red-600">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}branding/masalto-isotipo.svg`} alt="MásAlto" style={{ height: 28 }} />
-            <div className="text-red-600 font-black text-xl tracking-tight">MÁSALTO</div>
+            <img src={`${import.meta.env.BASE_URL}branding/masalto-isotipo.svg`} alt="MasAlto" style={{ height: 28 }} />
+            <div className="text-red-600 font-black text-xl tracking-tight">MasAlto</div>
           </div>
           <div className="text-gray-400 text-xs">/</div>
           <div className="font-semibold text-sm">Layout</div>
-          <div className="text-gray-500 text-xs">v2.0</div>
+          <div className="text-gray-500 text-xs">{beta ? 'Beta' : ''}</div>
         </div>
         <div className="flex items-center gap-1 bg-gray-800 rounded p-0.5">
           <button onClick={() => setVista('alzado')}
@@ -184,8 +185,8 @@ export default function Toolbar({
         <button onClick={guardar} className="flex items-center gap-1 px-2.5 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded border border-gray-300"><Save size={13} /> Guardar</button>
         <button onClick={guardarComo} title="Guardar como…" className="flex items-center gap-1 px-2.5 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded border border-gray-300"><SaveAll size={13} /> Guardar como</button>
         <button onClick={cargar} className="flex items-center gap-1 px-2.5 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded border border-gray-300"><FolderOpen size={13} /> Cargar</button>
-        <a href={`${import.meta.env.BASE_URL}inicio/index.html`} target="_blank" rel="noopener noreferrer" title="Abrir Inicio conservando este plano" className="px-2.5 py-1 text-xs text-gray-700 border border-gray-300 rounded">Inicio ↗</a>
-        <button onClick={verEn3D} title="Abrir una vista del diseño actual; podés seguir editando en esta pestaña" className="px-2.5 py-1 text-xs bg-black text-white rounded">Ver en 3D ↗</button>
+        {!beta && <a href={`${import.meta.env.BASE_URL}inicio/index.html`} target="_blank" rel="noopener noreferrer" title="Abrir Inicio conservando este plano" className="px-2.5 py-1 text-xs text-gray-700 border border-gray-300 rounded">Inicio ↗</a>}
+        {!beta && <button onClick={verEn3D} title="Abrir una vista del diseño actual; podés seguir editando en esta pestaña" className="px-2.5 py-1 text-xs bg-black text-white rounded">Ver en 3D ↗</button>}
         <button onClick={exportarPDF} disabled={exportando} className="flex items-center gap-1 px-2.5 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded border border-red-700 disabled:opacity-50"><FileDown size={13} /> {exportando ? 'Exportando…' : 'PDF'}</button>
         <button onClick={onPlantillas} title="Plantillas de arranque" className="flex items-center gap-1 px-2.5 py-1 text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 rounded border border-amber-300"><LayoutTemplate size={13} /> Plantillas</button>
         <button onClick={onImportDXF} title="Importar archivo DXF (SketchUp, AutoCAD...)" className="flex items-center gap-1 px-2.5 py-1 text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 rounded border border-blue-300"><FileUp size={13} /> DXF</button>
