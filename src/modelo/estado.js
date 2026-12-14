@@ -1,3 +1,4 @@
+import { origenMaia, conOrigen } from './borrador.js';
 import { datosImportados } from './datosImportados.js';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { elegirDiagonal, elegirDiagonalPlanta } from '../catalogo/piezas.js';
@@ -27,6 +28,7 @@ const CAPA_IDS = CAPAS.map(c => c.id);
 export function useDisenoState() {
   const MAX_HISTORIAL = 100;
   const [piezas, setPiezas] = useState([]);
+  const [maia, setMaia] = useState(null);
   const [historial, setHistorial] = useState([[]]);
   const [historialIdx, setHistorialIdx] = useState(0);
   const [herramientaActiva, setHerramientaActivaRaw] = useState(null);
@@ -52,7 +54,7 @@ export function useDisenoState() {
   const [rotacionActiva, setRotacionActiva] = useState(0); // grados, para piezas de festival
 
   const stateRef = useRef({});
-  stateRef.current = { piezas, piezasSeleccionadas, clipboard, clipboardOrigY, clipboardOrigZ, historialIdx, historial, filaZ, alturaY, orientacionActiva, filas, filaActivaId, capas, rotacionActiva, herramientaActiva, nombreDiseno };
+  stateRef.current = { maia, piezas, piezasSeleccionadas, clipboard, clipboardOrigY, clipboardOrigZ, historialIdx, historial, filaZ, alturaY, orientacionActiva, filas, filaActivaId, capas, rotacionActiva, herramientaActiva, nombreDiseno };
 
   const setHerramientaActiva = useCallback((h) => { setHerramientaActivaRaw(h); setDiagonalOrigen(null); setDiagonalPlantaOrigen(null); }, []);
   const toggleOrientacion = useCallback(() => { setOrientacionActiva(o => (o === 'x' ? 'z' : 'x')); }, []);
@@ -327,6 +329,7 @@ export function useDisenoState() {
   }, [commit]);
 
   const nuevoDiseno = useCallback(() => {
+    setMaia(null);
     setPiezas([]);
     setHistorial([[]]);
     setHistorialIdx(0);
@@ -466,7 +469,7 @@ export function useDisenoState() {
   }, []);
   const guardar = useCallback(async (nombre) => {
     const { piezas: pz, filas: fl, capas: cp } = stateRef.current;
-    const payload = { nombre, piezas: pz, filas: fl, capas: cp, fecha: new Date().toISOString(), version: VERSION_DISENO };
+    const payload = conOrigen({ nombre, piezas: pz, filas: fl, capas: cp, fecha: new Date().toISOString(), version: VERSION_DISENO }, stateRef.current.maia);
     try {
       await idbSet(`diseno:${nombre}`, payload);
       setNombreDiseno(nombre);
@@ -485,7 +488,15 @@ export function useDisenoState() {
   // pasan por migrarDiseno, que no reescribe ninguna propiedad existente.
   const aplicarDiseno = useCallback((doc, nombreFallback) => {
     const d = migrarDiseno(doc);
-    commit(d.piezas);
+    // La pila pertenece al documento. Deshacer no debe traer piezas del anterior.
+    setMaia(origenMaia(d));
+    setHistorial([d.piezas]);
+    setHistorialIdx(0);
+    setPiezas(d.piezas);
+    setPiezasSeleccionadas([]);
+    setDiagonalOrigen(null);
+    setDiagonalPlantaOrigen(null);
+    setHerramientaActivaRaw(null);
     setNombreDiseno(d.nombre || nombreFallback);
     setCapas(normalizarCapas(d.capas, CAPA_IDS));
     if (Array.isArray(d.filas) && d.filas.length) {
@@ -499,7 +510,7 @@ export function useDisenoState() {
       setFilas(derivadas); setFilaActivaId(derivadas[0].id);
     }
     return d;
-  }, [commit]);
+  }, []);
 
   const cargar = useCallback(async (nombre) => {
     try {
@@ -523,7 +534,7 @@ export function useDisenoState() {
 
   // ---------- Guardar/Cargar como archivo (.json) ----------
   const guardarComoArchivo = useCallback(async (nombre) => {
-    const payload = {
+    const payload = conOrigen({
       nombre: nombre || stateRef.current.nombreDiseno || 'Diseño sin título',
       piezas: stateRef.current.piezas,
       filas: stateRef.current.filas,
@@ -531,7 +542,7 @@ export function useDisenoState() {
       fecha: new Date().toISOString(),
       version: VERSION_DISENO,
       app: 'MasAlto Layout',
-    };
+    }, stateRef.current.maia);
     const json = JSON.stringify(payload, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const fileName = `${payload.nombre.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ _-]/g, '')}.masalto.json`;
@@ -627,10 +638,10 @@ export function useDisenoState() {
     const timer = setInterval(() => {
       const { piezas: pz, filas: fl, capas: cp } = stateRef.current;
       if (pz.length === 0) return;
-      const data = {
+      const data = conOrigen({
         piezas: pz, filas: fl, capas: cp, nombre: stateRef.current.nombreDiseno || 'Diseño sin título',
         fecha: new Date().toISOString(), version: VERSION_DISENO,
-      };
+      }, stateRef.current.maia);
       idbSet('autosave', data).catch(() => {});
       // Respaldo en localStorage (solo diseños chicos)
       try {
@@ -670,7 +681,7 @@ export function useDisenoState() {
   }, [copiar, duplicar, eliminarSeleccion, seleccionarTodo, undo, redo, toggleOrientacion, rotarSeleccion]);
 
   return {
-    piezas, historial, historialIdx, herramientaActiva, setHerramientaActiva,
+    maia, piezas, historial, historialIdx, herramientaActiva, setHerramientaActiva,
     piezasSeleccionadas, setPiezasSeleccionadas, diagonalOrigen, setDiagonalOrigen,
     diagonalPlantaOrigen, setDiagonalPlantaOrigen,
     clipboard, filaZ, filas, filaActivaId, filaActiva, setFilaActivaId,
@@ -687,4 +698,5 @@ export function useDisenoState() {
     colocarFestival, colocarArea, colocarRecorrido, colocarValladoRecorrido, colocarTorre, colocarEstructura, actualizarPiezas, rotarSeleccion,
   };
 }
+
 
