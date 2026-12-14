@@ -1019,7 +1019,7 @@ export default function Planta({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
       const b = piezaBoundsXZ(p);
       return { xMin: Math.min(acc.xMin, b.xMin), xMax: Math.max(acc.xMax, b.xMax), zMin: Math.min(acc.zMin, b.zMin), zMax: Math.max(acc.zMax, b.zMax) };
     }, { xMin: Infinity, xMax: -Infinity, zMin: Infinity, zMax: -Infinity });
-    const pad = 1;
+    const pad = dimCanvas.w < 500 ? 2.2 : 1;
     const wW = (bounds.xMax - bounds.xMin) + pad * 2;
     const wH = (bounds.zMax - bounds.zMin) + pad * 2;
     if (wW <= 0 || wH <= 0) return;
@@ -1028,7 +1028,7 @@ export default function Planta({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
     const cz = (bounds.zMin + bounds.zMax) / 2;
     setZoom(Math.max(ZOOM_MIN, nz));
     setPan({ x: cx - dimCanvas.w / (2 * nz), y: cz - dimCanvas.h / (2 * nz) });
-  }, [fitTrigger]);
+  }, [fitTrigger, dimCanvas.w, dimCanvas.h]);
 
   // Nota: sin flip vertical (la profundidad Z no tiene "gravedad") — Z crece hacia abajo en pantalla.
   const worldToScreen = useCallback((wx, wz) => ({ x: (wx - pan.x) * zoom, y: (wz - pan.y) * zoom }), [pan, zoom]);
@@ -1479,3 +1479,4 @@ export default function Planta({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
     </div>
   );
 }
+
