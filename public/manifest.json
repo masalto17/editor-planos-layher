@@ -1,7 +1,7 @@
 {
-  "name": "MásAlto Layout",
-  "short_name": "MásAlto",
-  "description": "Editor de planos Layher Allround — MásAlto Estructuras",
+  "name": "MasAlto Layout",
+  "short_name": "MasAlto Layout",
+  "description": "MasAlto Layout · Diseñá escenarios en planta y alzado, revisá las medidas y consultá el despiece preliminar.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
