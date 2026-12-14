@@ -75,7 +75,7 @@ export default function Alzado({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
       const b = piezaBounds(p);
       return { xMin: Math.min(acc.xMin, b.xMin), xMax: Math.max(acc.xMax, b.xMax), yMin: Math.min(acc.yMin, b.yMin), yMax: Math.max(acc.yMax, b.yMax) };
     }, { xMin: Infinity, xMax: -Infinity, yMin: Infinity, yMax: -Infinity });
-    const pad = 1; // 1m margen
+    const pad = dimCanvas.w < 500 ? 2.2 : 1; // 1m margen
     const wW = (bounds.xMax - bounds.xMin) + pad * 2;
     const wH = (bounds.yMax - bounds.yMin) + pad * 2;
     if (wW <= 0 || wH <= 0) return;
@@ -84,7 +84,7 @@ export default function Alzado({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
     const cy = (bounds.yMin + bounds.yMax) / 2;
     setZoom(Math.max(ZOOM_MIN, nz));
     setPan({ x: cx - dimCanvas.w / (2 * nz), y: cy - dimCanvas.h / (2 * nz) });
-  }, [fitTrigger]);
+  }, [fitTrigger, dimCanvas.w, dimCanvas.h]);
 
   const worldToScreen = useCallback((wx, wy) => ({ x: (wx - pan.x) * zoom, y: dimCanvas.h - (wy - pan.y) * zoom }), [pan, zoom, dimCanvas]);
   const screenToWorld = useCallback((sx, sy) => ({ x: sx / zoom + pan.x, y: (dimCanvas.h - sy) / zoom + pan.y }), [pan, zoom, dimCanvas]);
@@ -370,3 +370,4 @@ export default function Alzado({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
     </div>
   );
 }
+
