@@ -1,0 +1,70 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MasAlto Layout · Planta</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:720px;background:#f1f2f4;font:16px system-ui;color:#18191b}header{background:#151619;color:white;padding:18px;border-top:5px solid #e30613}b{font-size:20px}small{float:right;color:#ccc}main{padding:14px}h1{font-size:23px;margin:4px 0 15px}section{background:white;padding:15px;border-radius:14px;margin-bottom:12px}form{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}label,footer,p{font-size:13px;line-height:1.5}input,select,button{font:inherit;font-size:16px;width:100%;padding:11px;border:1px solid #ced1d6;background:white;border-radius:8px;color:inherit;margin-top:4px}button{background:#cf0713;color:white;font-weight:bold;border:none;cursor:pointer}button:disabled{background:#666}svg{width:100%;display:block}p{margin:8px 0}footer{color:#50545b}strong{color:#b30912}#status{background:#fff2da;padding:10px;border-radius:8px}label:last-child{grid-column:span 2} @media print{button{display:none}}
+</style>
+<header><small>MAIA / PILOTO 01</small><b>MasAlto</b> Layout</header>
+<main><h1>Planta rectangular</h1>
+<section><form id="params" onsubmit="return false">
+<label>Boca de piso (m)<input inputmode="decimal" value="15"></label>
+<label>Fondo (m)<input inputmode="decimal" value="10"></label>
+<label>Altura de piso (m)<input inputmode="decimal" value="1,50"></label>
+<label>Módulo (m)<select><option>2,57</option><option>2,07</option><option>1,57</option></select></label>
+<label>Criterio para ambos lados<select><option value="nearest">Medida más cercana</option><option value="max">No superar lo pedido</option><option value="min">Cubrir como mínimo</option></select></label>
+</form></section>
+<section aria-live="polite"><b id="dims"></b><p id="diff"></p><div id="plan"></div><p id="summary"></p>
+<p id="status"></p><button id="accept">Confirmar medidas</button><button hidden id="save">Guardar borrador JSON</button></section>
+<footer><strong>Solo geometría.</strong> Los cruces indican ejes. Apoyos, piezas, torres y cargas pendientes. El JSON es experimental.<p>Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva.</p>Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.</footer></main>
+<script>
+function mm(raw){
+ const s=raw.trim().replace(',','.')
+ if(!/^\d{1,3}(\.\d{1,3})?$/.test(s)||Number(s)<=0) throw Error('Ingresá metros positivos con hasta tres decimales.')
+ return Math.round(Number(s)*1000)
+}
+function model([w,d,h,m,mode]){
+ const round={nearest:Math.round,max:Math.floor,min:Math.ceil}[mode]
+ if(!round||![1570,2070,2570].includes(m)||![w,d,h].every(v=>Number.isInteger(v)&&v>0)) throw Error('Revisá los parámetros.')
+ const axis=v=>{
+  const n=round(v/m)
+  if(n<1||n>30) throw Error('El piloto admite entre 1 y 30 módulos por lado. Revisá el criterio.')
+  return Array.from({length:n+1},(_,i)=>i*m)
+ }
+ const x=axis(w),z=axis(d)
+ return {schema:'layout.grid/0.1',unit:'mm',requested:{w,d,h},m,mode,x,z,structuralApproval:false,parts:null}
+}
+const $=id=>document.getElementById(id), fmt=v=>(v/1000).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:3})
+let draft
+function render(){
+ draft=null
+ $('save').hidden=true
+ $('accept').disabled=true
+ for(const id of ['dims','diff','plan','summary']) $(id).textContent=''
+ try{
+ const values=Array.from($('params').elements,(el,i)=>i<4?mm(el.value):el.value)
+ const data=model(values),{x,z,requested:{w,d,h}}=data
+ const W=x.at(-1),D=z.at(-1),a=x.length-1,b=z.length-1
+ const delta=v=>(v>0?'+':'')+fmt(v)+' m'
+ $('dims').textContent=fmt(W)+' × '+fmt(D)+' m'
+ $('diff').textContent='Diferencia en boca '+delta(W-w)+' · Fondo '+delta(D-d)
+ const k=Math.min(274/a,155/b),L=(320-a*k)/2,T=(196-b*k)/2
+ let grid=''
+ for(let i=0;i<=a;i++)grid+='<path d="M'+(L+i*k)+' '+T+'v'+b*k+'"/>'
+ for(let j=0;j<=b;j++)grid+='<path d="M'+L+' '+(T+j*k)+'h'+a*k+'"/>'
+ $('plan').innerHTML='<svg viewBox="0 0 320 220" role="img" aria-label="Planta de '+a+' por '+b+' módulos"><rect width="320" height="220" rx="9" fill="#191d24"/><g stroke="#adbccb" stroke-width="0.9">'+grid+'</g><path stroke="#ff3845" stroke-width="3" d="M'+L+' '+(T+b*k)+'h'+a*k+'"/><text x="160" y="207" fill="white" text-anchor="middle" font-size="11">BOCA · PÚBLICO</text></svg>'
+ $('summary').textContent=a+' × '+b+' módulos · '+a*b+' paños · '+(W*D/1e6).toFixed(2).replace('.',',')+' m² · Piso solicitado a '+fmt(h)+' m'
+ $('status').textContent='Revisá las medidas propuestas. La altura queda registrada sin validar.'
+ draft=data
+ $('accept').disabled=false
+ }catch(e){$('status').textContent=e.message}
+}
+$('params').oninput=render
+$('accept').onclick=()=>{if(!draft)return;$('save').hidden=false;$('accept').disabled=true;$('status').textContent='Medidas confirmadas. Borrador sin despiece ni aprobación estructural.'}
+$('save').onclick=()=>{
+ if(!draft||$('save').hidden)return
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}))
+ link.download='Planta-MasAlto.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+render()
+</script></html>
