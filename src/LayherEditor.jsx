@@ -9,7 +9,7 @@ import Alzado from './vistas/Alzado.jsx';
 import ModalGuardarCargar from './ui/ModalGuardarCargar.jsx';
 import ModalConfirmar from './ui/ModalConfirmar.jsx';
 import AyudaRapida from './ui/AyudaRapida.jsx';
-import Onboarding from './ui/Onboarding.jsx';
+import { beta } from './ui/AyudaRapida.jsx';
 import StatusBar from './ui/StatusBar.jsx';
 import { CATALOGO } from './catalogo/piezas.js';
 import { uid } from './modelo/operaciones.js';
@@ -47,7 +47,7 @@ export default function LayherEditor() {
   const [confirmar, setConfirmar] = useState(null);
   const [mostrarAyuda, setMostrarAyuda] = useState(false);
   const [mostrarCorte, setMostrarCorte] = useState(false);
-  const [mostrarPlantillas, setMostrarPlantillas] = useState(false);
+  const [mostrarPlantillas, setMostrarPlantillas] = useState(beta);
   const [mostrarValidaciones, setMostrarValidaciones] = useState(false);
   const [mostrarAtajos, setMostrarAtajos] = useState(false);
   const [mostrarImportDXF, setMostrarImportDXF] = useState(false);
@@ -397,7 +397,7 @@ export default function LayherEditor() {
         />
       )}
 
-      <AyudaRapida forzar={mostrarAyuda} onCerrar={() => setMostrarAyuda(false)} />
+      <AyudaRapida onCrear={() => setMostrarPlantillas(true)} forzar={mostrarAyuda} onCerrar={() => setMostrarAyuda(false)} />
 
       {mostrarPlantillas && (
         <ModalPlantillas
@@ -423,7 +423,7 @@ export default function LayherEditor() {
         />
       )}
 
-      <Onboarding />
+
 
       {/* Barra de estado inferior (solo desktop) */}
       {!isMobile && (
@@ -451,4 +451,3 @@ export default function LayherEditor() {
     </Suspense>
   );
 }
-
