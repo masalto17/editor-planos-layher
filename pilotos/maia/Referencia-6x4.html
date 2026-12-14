@@ -13,7 +13,7 @@
 <button class="active" id="csv">Despiece CSV</button> <button id="json">Modelo JSON</button>
 <h2>Supuestos de cómputo</h2>
 <p>35 cruces con un tornillón, un collarín y un parante por cruce. Se ensayan HUS060 y V100 para cotizar. La altura de piso no determina el parante. Falta cerrar niveles, extensión de husillos y espesor del paquete de piso.</p>
-<p>58 bordes inferiores únicos y 30 horizontales superiores en boca. 28 vigas transversales. Se ensayan cinco stringers por paño, según la nota del catálogo interno, sin validar encastres ni apoyos.</p>
+<p>58 bordes inferiores únicos y 30 horizontales superiores en boca. 28 vigas transversales. </p><aside><b>Stringers · cantidad sin verificar.</b> El piloto representa cinco por paño. Los detalles de Balastegui indican cinco en cada viga puente, separados 0,60 m. Hay que verificar extremos, ejes compartidos y encastres. Las 120 unidades y su peso solo corresponden a la simulación.</aside>
 <p>Fenólico de 2,44 × 1,22 m. La vista de piso cuenta una placa por retazo o placa completa sin reutilizar sobrantes. Es un escenario de consumo, pendiente de optimizar y verificar juntas, recortes, fijaciones y apoyo de bordes.</p>
 <footer>Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva. Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.</footer><details><summary>Ver posiciones por pieza</summary><div id="list"></div></details></article>
 <div id="sheets"></div>
@@ -24,7 +24,7 @@
 <p><b>MYD · escenario 10,28 · 12/09/2026 · rev. 01.</b> Coinciden la boca de 15,42 m, el paso de filas de 2,57 m y una cota de +1,50 m. Hay varios niveles. Sus 608 piezas incluyen equipos. La tabla compara pesos unitarios, sin trasladar cantidades.</p>
 <table id="checks"></table>
 <p><b>MYD · escenario 12,85 · 07/09/2026 · rev. 01.</b> Registra 40 tornillones y 64 collarines. Con una sola fila declarada y otras estructuras incluidas, esos totales no demuestran correspondencia por nudo.</p>
-<aside>Falta la planta de armado acotada 6 × 4 con cortes, detalle del piso y esquema de diagonales. Ninguna referencia revisada permite verificar el conjunto pieza por pieza.</aside></article></section>
+<aside>Antecedentes de Balastegui revisados por página de PDF · Landia 26/08/2026 p. 13, Santa Lucía 10/12/2025 p. 6 y Landia Sunset 05/12/2025 p. 6. Fuerza Bruta 08/03/2023 corresponde a un techo. Falta la planta de armado acotada 6 × 4 con cortes, detalle del piso y esquema de diagonales. Ninguna referencia revisada permite verificar el conjunto pieza por pieza.</aside></article></section>
 <footer id="legal">Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva. Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.</footer></main>
 <script>
 const cat={"HUS060":["Tornillón regulable 0.60m","4001.060",4.5],"CO":["Collarín","2603.000",1.3],"V100":["Vertical 1.00m","2601.100",3.9],"HO257":["Horizontal O 2.57m","2607.257",9.7],"VP257":["Viga Puente U 2.57m","2624.257",15.2],"STR257":["Stringer 2.57m","STR-40x80-257",11.4],"FEN18":["Placa fenólico 18mm","FEN-1222",34.8],"DP363":["Diagonal planta 3.63m (2.57×2.57)","2623.257",7.4],"D257x100":["Diagonal 2.57×1.00m","2620.256",6],"D257x150":["Diagonal 2.57×1.50m","2620.255",7.5],"ESC150":["Escalera 1.50m","2670.150",11],"BA257":["Barandilla O 2.57m","2607.257",9.7],"RP257":["Rodapié 2.57m","2640.257",4.2]}
@@ -62,7 +62,7 @@ $('pending').innerHTML=pending.map(t=>'<tr><td>'+(cat[t]?cat[t][0]+' · '+cat[t]
 const source={HUS060:[9,40.5],CO:[62,80.6],V100:[12,46.8],HO257:[232,2250.4],VP257:[23,349.6],FEN18:[3,104.4],DP363:[8,59.2],D257x100:[4,24]}
 $('checks').innerHTML='<tr><th>Ref.</th><th>MYD kg / unid.</th><th>kg/u</th><th>Catálogo</th></tr>'+Object.entries(source).map(([t,[n,k]])=>'<tr><td>'+cat[t][1]+'</td><td>'+fmt(k)+' / '+n+'</td><td>'+fmt(k/n)+'</td><td>'+(Math.abs(k/n-cat[t][2])<.001?'Coincide':'Revisar')+'</td></tr>').join('')
 const titles=['3D','Planta','Frente','Lateral','Stringers','Piso','Bases']
-const captions=['Perspectiva axonométrica · piso transparente','Retícula superior · 6 × 4 paños','Corte paralelo a la boca · 6 vanos','Corte paralelo al fondo · 4 vanos','120 perfiles propuestos · posición esquemática','63 placas de origen · 48 enteras y 15 recortadas · sin reaprovechar','35 cruces · 7 ejes por 5 filas']
+const captions=['Perspectiva axonométrica · piso transparente','Retícula superior · 6 × 4 paños','Corte paralelo a la boca · 6 vanos','Corte paralelo al fondo · 4 vanos','120 perfiles simulados sin verificar · posición esquemática','63 placas de origen · 48 enteras y 15 recortadas · sin reaprovechar','35 cruces · 7 ejes por 5 filas']
 let tab=0
 function svg(v,filter='',deg=32,index=0){
  const theta=deg*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta)
@@ -126,6 +126,6 @@ function download(ext,data){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json'}))
  a.download='MasAlto-6x4-R01.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
-$('csv').onclick=()=>download('csv','\uFEFF'+[['Estado','Pieza','Ref','Cantidad','kg unitario','kg parcial'],...groups.map(([t,n])=>['Hipótesis preliminar',cat[t][0],cat[t][1],n,fmt(cat[t][2]),fmt(n*cat[t][2])]),...pending.map(t=>['Pendiente',cat[t]?.[0]||t,cat[t]?.[1]||'','','','']),['Parcial sin pendientes','No usar para despacho','','','',fmt(weight)]].map(row=>row.join(';')).join('\r\n'))
-$('json').onclick=()=>download('json',JSON.stringify({schema:'maia.reference/0.2',unit:'mm',warning:$('legal').textContent,structuralApproval:false,yIsSchematic:true,target:[W,1500,D],catalog:cat,parts:P,pending,source},null,2))
+$('csv').onclick=()=>download('csv','\uFEFF'+[['Estado','Pieza','Ref','Cantidad','kg unitario','kg parcial'],...groups.map(([t,n])=>[t==='STR257'?'Pendiente de validar por viga':'Hipótesis preliminar',cat[t][0],cat[t][1],n,fmt(cat[t][2]),fmt(n*cat[t][2])]),...pending.map(t=>['Pendiente',cat[t]?.[0]||t,cat[t]?.[1]||'','','','']),['Parcial sin pendientes','No usar para despacho','','','',fmt(weight)]].map(row=>row.join(';')).join('\r\n'))
+$('json').onclick=()=>download('json',JSON.stringify({schema:'maia.reference/0.2',unit:'mm',warning:$('legal').textContent,structuralApproval:false,yIsSchematic:true,stringerCountVerified:false,target:[W,1500,D],catalog:cat,parts:P,pending,source},null,2))
 </script></html>
