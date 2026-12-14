@@ -401,6 +401,16 @@ export default function LayherEditor() {
 
       {mostrarPlantillas && (
         <ModalPlantillas
+          onMaia={(doc) => {
+            if (modelo.piezas.length || (modelo.nombreDiseno?.trim() && modelo.nombreDiseno !== 'Diseño sin título')) {
+              window.alert('Guardá tu trabajo y abrí un diseño nuevo vacío. También podés descargar el JSON sin modificar el plano actual.');
+              return;
+            }
+            modelo.aplicarDiseno(doc, doc.nombre);
+            modelo.setPiezasSeleccionadas([]);
+            setMostrarPlantillas(false);
+            setTimeout(zoomEncuadrar, 100);
+          }}
           onCargar={handleCargarPlantilla}
           onCerrar={() => setMostrarPlantillas(false)}
         />
@@ -441,3 +451,4 @@ export default function LayherEditor() {
     </Suspense>
   );
 }
+
