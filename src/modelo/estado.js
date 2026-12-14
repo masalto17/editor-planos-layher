@@ -681,9 +681,10 @@ export function useDisenoState() {
     commit, undo, redo, copiar, pegar, duplicar, eliminarSeleccion, seleccionarTodo, flipMensulas,
     colocarPiezaAlzado, colocarDiagonalAlzado, colocarPiezaPlanta, colocarDiagonalPlanta, borrarTodo, nuevoDiseno,
     calcularSnapAlzado, calcularSnapPlanta, moverPiezas, moverPiezasZ, commitPiezasActuales,
-    guardar, cargar, listarDisenos, eliminarDiseno,
+    aplicarDiseno, guardar, cargar, listarDisenos, eliminarDiseno,
     guardarComoArchivo, cargarDesdeArchivo,
     capas, toggleCapa, rotacionActiva, setRotacionActiva,
     colocarFestival, colocarArea, colocarRecorrido, colocarValladoRecorrido, colocarTorre, colocarEstructura, actualizarPiezas, rotarSeleccion,
   };
 }
+
