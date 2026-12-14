@@ -1,0 +1,17 @@
+# Layout y MAIA · Piloto 02
+
+Rama desarrollo/maia-planta-01. Entrada en Plantillas → MAIA. Abrir solo con diseño vacío. El analizador local acepta «15 por 10 piso a 1,50». Rechaza extras. Modelo nativo 2.1 con importación mediante migrarDiseno. Sin API ni credenciales. Probar con node pilotos/maia/maia.test.mjs y npm run build con repo completo. El piloto aislado se arma empaquetando src/ui/Maia.jsx con React. Pruebas locales en Chromium a 360 px y 200 grillas a 1,50 m. Falta prueba integral del editor.
+
+## Diferencias a resolver
+
+Referencia-6x4.html es un experimento independiente anterior. Su subtotal de 404 excluye diagonales, usa 28 vigas transversales y 88 horizontales. El editor calcula 502 unidades en 6 × 4 a 1,50 m, con 30 vigas en X, 116 horizontales y 68 diagonales. Las 30 vigas coinciden geométricamente con horizontales. No inferir qué pieza retirar. Los 120 stringers antes tenían 20 posiciones repetidas. El centrado en 2,57 es una hipótesis gráfica. El nuevo motor no verifica altura terminada, apoyos, placas, uniones ni estabilidad. Las cantidades no autorizan despacho. No extrapolar las reglas a otros módulos.
+
+Antecedentes privados en Balastegui-Planos.zip. Landia 2026 p.13, Santa Lucía 2025 p.6 y Landia Sunset 2025 p.6 indican cinco stringers por viga y separación de 0,60 m. Diferenciar viga de paño. Fuerza Bruta 2023 es techo. No publicar originales ni datos de contacto.
+
+## Próximas entregas
+
+1. Compilar repo completo y probar Plantillas → MAIA → editor, guardar, reabrir, deshacer y exportar. Preservar banderas de borrador en PDF y al recargar. Bloquear errores de catálogo y estados obsoletos.
+2. Auditoría espacial de piezas, encuentros y discrepancias por eje. Matriz de evidencia por familia. Separar faltantes, hipótesis y aprobaciones. Verificar con planos y pruebas negativas.
+3. Unificar vistas, corregir plantillas antiguas y habilitar edición móvil de zonas, PA y accesos con opciones explícitas. Ningún componente sin respaldo se aprueba automáticamente.
+4. Conversación local con preguntas sobre ambigüedades, versiones y cambios parciales. Inventario configurable con fecha de corte. DXF por capas y pruebas de reimportación.
+5. Pruebas de regresión, persistencia, privacidad, rendimiento y publicación reversible con respaldo. Mantener separado lo experimental del flujo validado.
