@@ -212,6 +212,7 @@ export default function LayherEditor() {
     try {
       const { exportarPDF } = await import('./export/pdfExporter.js');
       await exportarPDF({
+        maia: modelo.maia,
         nombreDiseno: datosProyecto.nombre || modelo.nombreDiseno,
         piezas: modelo.piezas,
         filas: modelo.filas,
@@ -451,3 +452,4 @@ export default function LayherEditor() {
     </Suspense>
   );
 }
+
