@@ -18,3 +18,6 @@ for(let a=1;a<=20;a++)for(let b=1;b<=10;b++){
  assert.equal(doc.piezas.filter(p=>p.categoria==='stringer').length,a*b*5)
 }
 console.log('200 grillas · importación y geometría OK')
+assert.deepEqual(interpretar('15 de boca por 10 de fondo, piso a 1,50'),pedido)
+assert.deepEqual(interpretar('Escenario 15 metros de ancho por 10 metros de profundidad, piso a 1 coma 50'),pedido)
+assert.throws(()=>interpretar('15 de boca por 10 de fondo, piso a 1,50 con PA'))
