@@ -1,0 +1,131 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MasAlto Layout • Referencia 06 × 04</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;background:#eef0f3;font:15px/1.45 Arial,sans-serif;color:#17202b}header{background:#15191e;color:white;border-top:5px solid #e30613;padding:18px}header span{float:right;font-size:12px}main{padding:12px}article{padding:16px;background:white;margin-bottom:12px;border-radius:12px}h1{font-size:clamp(23px,5vw,34px);margin:10px 0 0}h2{font-size:19px;margin:0 0 8px}p{margin:8px 0}small,footer{display:block;font-size:12px}button,select{font:inherit;border:1px solid #bcc6d2;border-radius:7px;background:white;color:#182533;padding:10px;margin:3px 1px;cursor:pointer}button.active{background:#b80916;color:white;border-color:#b80916}svg{width:100%;display:block}figure{margin:10px 0;background:#131e29;border-radius:9px;overflow:hidden}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 3px;text-align:right;border-bottom:1px solid #dee4ea}td:first-child,th:first-child{text-align:left}td small{color:#586477}aside{padding:10px;background:#fff1d8;border-left:4px solid #da8400;margin:10px 0;font-size:14px}#sheets{display:none}summary{cursor:pointer;font-weight:bold}input{width:100%}a{color:#135389}footer{padding:10px} @media(max-width:550px){main{padding:7px}article{padding:10px}button,select,table{font-size:13px}td{font-size:12px}}@page{size:A4;margin:12mm}@media print{body{background:white;font-size:12px;print-color-adjust:exact}main{padding:0}#live,nav,button,details{display:none}#sheets{display:block}article{margin:0;padding:6px}section{break-before:page}figure{break-inside:avoid}svg{max-height:86mm}td,th{padding:3px}table{font-size:12px}aside{font-size:12px}a{color:inherit}footer{padding:3px}}
+</style>
+<header><span>MAIA • REF 06/04 · R01</span><b>MasAlto</b> Layout<h1>15,42 × 10,28 m</h1>24 paños · 158,52 m² · Piso solicitado +1,50 m</header>
+<main><article id="live"><h2>Explorar el escenario</h2><nav id="tabs"></nav><figure id="draw"></figure>
+<div id="orbit">Girar vista<input type="range" aria-label="Girar vista" min="-180" max="180" value="32" id="angle"></div>
+<div id="slice"></div><p id="caption"></p><small>Azul claro · retícula inferior y parantes &nbsp; / &nbsp; Turquesa · nivel superior &nbsp; / &nbsp; Ámbar · vigas &nbsp; / &nbsp; Violeta · stringers</small>
+<aside>Hipótesis para presupuesto. Las cotas verticales de la estructura son simbólicas. La línea roja marca el frente. La altura terminada sigue pendiente de comprobación.</aside>
+<select id="filter" aria-label="Aislar piezas"><option value="">Todas las capas</option></select><button id="print">Imprimir vistas</button></article>
+<article><h2>Despiece provisional</h2><p id="totals"></p><table><thead><tr><th>Pieza / referencia</th><th>Unid.</th><th>kg/u</th><th>kg</th></tr></thead><tbody id="rows"></tbody></table>
+<aside>El subtotal excluye los pendientes. No usar para despacho. Las referencias son candidatas del catálogo del editor. Los pesos son estimados.</aside>
+<button class="active" id="csv">Despiece CSV</button> <button id="json">Modelo JSON</button>
+<h2>Supuestos de cómputo</h2>
+<p>35 cruces con un tornillón, un collarín y un parante por cruce. Se ensayan HUS060 y V100 para cotizar. La altura de piso no determina el parante. Falta cerrar niveles, extensión de husillos y espesor del paquete de piso.</p>
+<p>58 bordes inferiores únicos y 30 horizontales superiores en boca. 28 vigas transversales. Se ensayan cinco stringers por paño, según la nota del catálogo interno, sin validar encastres ni apoyos.</p>
+<p>Fenólico de 2,44 × 1,22 m. La vista de piso cuenta una placa por retazo o placa completa sin reutilizar sobrantes. Es un escenario de consumo, pendiente de optimizar y verificar juntas, recortes, fijaciones y apoyo de bordes.</p>
+<footer>Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva. Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.</footer><details><summary>Ver posiciones por pieza</summary><div id="list"></div></details></article>
+<div id="sheets"></div>
+<section><article><h2>Componentes pendientes de definición</h2><table id="pending"></table>
+<p>Las diagonales quedan sin cantidad hasta disponer de paños, niveles y extremos de conexión. El plano de accesos y bordes debe definir escaleras, descansos, protecciones y encuentros. No se incluyen torres, techo ni equipos en este piso rectangular.</p>
+<h2>Contraste documental · Drive</h2>
+<p><b>ESC-001 · mayo 2026 · rev. 00 · hoja 2.</b> La suma de los tramos da 15,03 × 9,89 m con extremos de 1,09 m. Nuestro modelo agrega 39 cm en ambas direcciones. Coincide la altura solicitada. Se descarta el despiece global.</p>
+<p><b>MYD · escenario 10,28 · 12/09/2026 · rev. 01.</b> Coinciden la boca de 15,42 m, el paso de filas de 2,57 m y una cota de +1,50 m. Hay varios niveles. Sus 608 piezas incluyen equipos. La tabla compara pesos unitarios, sin trasladar cantidades.</p>
+<table id="checks"></table>
+<p><b>MYD · escenario 12,85 · 07/09/2026 · rev. 01.</b> Registra 40 tornillones y 64 collarines. Con una sola fila declarada y otras estructuras incluidas, esos totales no demuestran correspondencia por nudo.</p>
+<aside>Falta la planta de armado acotada 6 × 4 con cortes, detalle del piso y esquema de diagonales. Ninguna referencia revisada permite verificar el conjunto pieza por pieza.</aside></article></section>
+<footer id="legal">Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva. Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.</footer></main>
+<script>
+const cat={"HUS060":["Tornillón regulable 0.60m","4001.060",4.5],"CO":["Collarín","2603.000",1.3],"V100":["Vertical 1.00m","2601.100",3.9],"HO257":["Horizontal O 2.57m","2607.257",9.7],"VP257":["Viga Puente U 2.57m","2624.257",15.2],"STR257":["Stringer 2.57m","STR-40x80-257",11.4],"FEN18":["Placa fenólico 18mm","FEN-1222",34.8],"DP363":["Diagonal planta 3.63m (2.57×2.57)","2623.257",7.4],"D257x100":["Diagonal 2.57×1.00m","2620.256",6],"D257x150":["Diagonal 2.57×1.50m","2620.255",7.5],"ESC150":["Escalera 1.50m","2670.150",11],"BA257":["Barandilla O 2.57m","2607.257",9.7],"RP257":["Rodapié 2.57m","2640.257",4.2]}
+const $=id=>document.getElementById(id), M=2570,W=6*M,D=4*M,P=[],R=[]
+const colors={HUS060:'#ff6470',CO:'#ffca79',V100:'#bde3ff',HO257:'#88bee7',VP257:'#ffb649',STR257:'#be99ff',FEN18:'#60d5b0'}
+function add(type,a,b){P.push({id:type+'-'+(P.length+1),type,a,b})}
+// Coordinates in mm. Y denotes schematic layer only.
+for(let j=0;j<=4;j++)for(let i=0;i<=6;i++){
+ const x=i*M,z=j*M
+ add('HUS060',[x,0,z],[x,270,z])
+ add('CO',[x,270,z],[x,300,z])
+ add('V100',[x,300,z],[x,1300,z])
+ if(i<6)for(const y of [300,1300])add('HO257',[x,y,z],[x+M,y,z])
+ if(j<4){
+ add('HO257',[x,300,z],[x,300,z+M])
+ add('VP257',[x,1300,z],[x,1300,z+M])
+ if(i<6)for(let n=0;n<5;n++){
+ const t=z+85+n*600
+ add('STR257',[x,1400,t],[x+M,1400,t])
+ }
+ }
+}
+for(let z=0;z<D;z+=1220)for(let x=0;x<W;x+=2440)add('FEN18',[x,1500,z],[Math.min(x+2440,W),1500,Math.min(z+1220,D)])
+const pending=['DP363','D257x100','D257x150','ESC150','BA257','RP257','Reparto bajo bases','Fijaciones y uniones','Accesos, descansos y remates','Postes y protecciones laterales']
+const fmt=n=>n.toFixed(1).replace('.',',')
+const groups=Object.keys(colors).map(t=>[t,P.filter(p=>p.type===t).length])
+const weight=groups.reduce((a,[t,n])=>a+n*cat[t][2],0)
+$('totals').textContent=P.length+' unidades presupuestadas · '+fmt(weight)+' kg parciales'
+for(const [t,n] of groups){
+ const [name,ref,kg]=cat[t]
+ $('rows').innerHTML+='<tr><td>'+name+'<small>'+ref+'</small></td><td>'+n+'</td><td>'+fmt(kg)+'</td><td>'+fmt(n*kg)+'</td></tr>'
+ $('filter').add(new Option(name,t))
+}
+$('pending').innerHTML=pending.map(t=>'<tr><td>'+(cat[t]?cat[t][0]+' · '+cat[t][1]:t)+'</td><td>Por definir</td></tr>').join('')
+const source={HUS060:[9,40.5],CO:[62,80.6],V100:[12,46.8],HO257:[232,2250.4],VP257:[23,349.6],FEN18:[3,104.4],DP363:[8,59.2],D257x100:[4,24]}
+$('checks').innerHTML='<tr><th>Ref.</th><th>MYD kg / unid.</th><th>kg/u</th><th>Catálogo</th></tr>'+Object.entries(source).map(([t,[n,k]])=>'<tr><td>'+cat[t][1]+'</td><td>'+fmt(k)+' / '+n+'</td><td>'+fmt(k/n)+'</td><td>'+(Math.abs(k/n-cat[t][2])<.001?'Coincide':'Revisar')+'</td></tr>').join('')
+const titles=['3D','Planta','Frente','Lateral','Stringers','Piso','Bases']
+const captions=['Perspectiva axonométrica · piso transparente','Retícula superior · 6 × 4 paños','Corte paralelo a la boca · 6 vanos','Corte paralelo al fondo · 4 vanos','120 perfiles propuestos · posición esquemática','63 placas de origen · 48 enteras y 15 recortadas · sin reaprovechar','35 cruces · 7 ejes por 5 filas']
+let tab=0
+function svg(v,filter='',deg=32,index=0){
+ const theta=deg*Math.PI/180,c=Math.cos(theta),s=Math.sin(theta)
+ const proj=([x,y,z])=>v===0?[x*c-z*s,-y*.93-(x*s+z*c)*.42]:v===2?[x,-y]:v===3?[z,-y]:[x,-z]
+ const corners=[0,W].flatMap(x=>[0,D].flatMap(z=>[0,1500].map(y=>proj([x,y,z]))))
+ const xs=corners.map(a=>a[0]),ys=corners.map(a=>a[1]),dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys)
+ const H=v===2||v===3?186:444,k=Math.min(514/dx,(H-100)/dy)
+ function pt(a){let [x,y]=proj(a);return [300+(x-Math.min(...xs)-dx/2)*k,H/2+(y-Math.min(...ys)-dy/2)*k]}
+ let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 '+H+'"><rect width="600" height="'+H+'" fill="#131e29"/>'
+ function line(a,b,color,width,label=''){let [x,y]=pt(a),[u,w]=pt(b);out+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+w+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"><title>'+label+'</title></line>'}
+ function txt(x,y,t){out+='<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="#eaf1ff" font-size="17">'+t+'</text>'}
+ for(const {a,b,type:t,id} of P){
+ if(filter&&filter!==t)continue
+ if(v===2||v===3){const r=v===2?2:0
+ if(t==='FEN18'||a[r]!==index*M||b[r]!==index*M)continue}
+ if(!filter&&((v===1&&(a[1]!==1300))||(v===4&&!['STR257','VP257'].includes(t))||(v===5&&t!=='FEN18')||(v===6&&a[1]>300)))continue
+ if(t==='FEN18'){
+ const pts=[a,[b[0],1500,a[2]],b,[a[0],1500,b[2]]].map(p=>pt(p).join(',')).join(' ')
+ out+='<polygon points="'+pts+'" fill="'+(b[0]-a[0]<2440||b[2]-a[2]<1220?'#ffbc58':'#60d5b0')+'" fill-opacity="'+(v===0?.13:.54)+'" stroke="#c0f6e1" stroke-width=".8"><title>'+id+' · '+(b[0]-a[0])+' × '+(b[2]-a[2])+' mm</title></polygon>'
+ }else line(a,b,t==='HO257'&&a[1]===1300?'#59dfbe':colors[t],({CO:7,HUS060:5,V100:3,VP257:3,STR257:1.2})[t]||2,id)
+ }
+ if(v===2||v===3){
+ line([0,1500,0],[W,1500,D],'#ff555e',2)
+ txt(300,24,'Piso objetivo +1,50 m · niveles ilustrativos')
+ txt(300,H-18,v===2?'Boca 15,42 m':'Fondo 10,28 m')
+ }else if(v!==0){
+ for(let i=0;i<7;i++)txt(pt([i*M,0,0])[0],31,i+1)
+ for(let j=0;j<5;j++)txt(27,pt([0,0,j*M])[1]+5,'ABCDE'[j])
+ line([0,0,0],[W,0,0],'#ff515d',2)
+ txt(300,H-15,'FRENTE    /    15,42 × 10,28 m')
+ }else line([0,0,0],[W,0,0],'#ff515d',3)
+ return out+'</svg>'
+}
+function render(){
+ const t=$('filter').value
+ $('draw').innerHTML=svg(tab,t,+$('angle').value,+($('axis')?.value||0))
+ $('caption').textContent=t?cat[t][0]+' · '+groups.find(g=>g[0]===t)[1]+' en total':captions[tab]
+ $('list').innerHTML='<small>Extremos en mm · X, Y simbólica, Z. Placas por esquinas opuestas.</small>'+P.filter(p=>!t||p.type===t).map(p=>'<p>'+p.id+'<small>'+p.a.join(' / ')+' → '+p.b.join(' / ')+'</small></p>').join('')
+}
+function select(i){
+ tab=i
+ $('filter').value=''
+ $('orbit').hidden=i!==0
+ $('filter').hidden=i===2||i===3
+ $('slice').innerHTML=''
+ if(i===2||i===3){
+ const axis=document.createElement('select');axis.id='axis'
+ for(const name of i===2?'ABCDE':'1234567')axis.add(new Option('Eje '+name,axis.length))
+ axis.onchange=render;$('slice').append(axis)
+ }
+ Array.from($('tabs').children).forEach((b,j)=>b.className=i===j?'active':'')
+ render()
+}
+titles.forEach((title,i)=>{let b=document.createElement('button');b.textContent=title;b.onclick=()=>select(i);$('tabs').append(b)})
+$('angle').oninput=render
+$('filter').onchange=render
+$('print').onclick=()=>window.print()
+select(0)
+for(const pair of [[0,1],[2,3,6],[4,5]])$('sheets').innerHTML+='<section>'+pair.map(i=>'<h2>'+titles[i]+' · '+captions[i]+'</h2><figure>'+svg(i)+'</figure>').join('')+'<small>Azul · retícula y parantes / Turquesa · horizontales superiores / Ámbar · vigas o recortes / Violeta · stringers</small><footer>'+$('legal').textContent+'</footer></section>'
+function download(ext,data){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json'}))
+ a.download='MasAlto-6x4-R01.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('csv').onclick=()=>download('csv','\uFEFF'+[['Estado','Pieza','Ref','Cantidad','kg unitario','kg parcial'],...groups.map(([t,n])=>['Hipótesis preliminar',cat[t][0],cat[t][1],n,fmt(cat[t][2]),fmt(n*cat[t][2])]),...pending.map(t=>['Pendiente',cat[t]?.[0]||t,cat[t]?.[1]||'','','','']),['Parcial sin pendientes','No usar para despacho','','','',fmt(weight)]].map(row=>row.join(';')).join('\r\n'))
+$('json').onclick=()=>download('json',JSON.stringify({schema:'maia.reference/0.2',unit:'mm',warning:$('legal').textContent,structuralApproval:false,yIsSchematic:true,target:[W,1500,D],catalog:cat,parts:P,pending,source},null,2))
+</script></html>
