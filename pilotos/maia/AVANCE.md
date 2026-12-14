@@ -15,3 +15,7 @@ Antecedentes privados en Balastegui-Planos.zip. Landia 2026 p.13, Santa Lucía 2
 3. Unificar vistas, corregir plantillas antiguas y habilitar edición móvil de zonas, PA y accesos con opciones explícitas. Ningún componente sin respaldo se aprueba automáticamente.
 4. Conversación local con preguntas sobre ambigüedades, versiones y cambios parciales. Inventario configurable con fecha de corte. DXF por capas y pruebas de reimportación.
 5. Pruebas de regresión, persistencia, privacidad, rendimiento y publicación reversible con respaldo. Mantener separado lo experimental del flujo validado.
+
+## Actualización integrada
+
+Confirmada compilación Vite del editor y recorrido en Chromium móvil a 360 px desde Plantillas hasta apertura de 502 piezas y cambio a Planta. Corregido ajuste tras medir el lienzo real en ambas vistas. Beta HTML local sin instalación ni servicio web. Queda verificar en Android físico, guardado, recuperación, PDF, persistencia de metadatos y deshacer. Revisión de cada armado por Hugo primero, luego por ingeniero. Consultar costos antes de contratar. Puede actualizarse la publicación cuando resulte necesario con respaldo y vía de retorno.
