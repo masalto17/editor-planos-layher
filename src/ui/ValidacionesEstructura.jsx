@@ -1,3 +1,4 @@
+import Coincidencias from './Coincidencias.jsx'
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronRight, CheckCircle2, X } from 'lucide-react';
 
@@ -178,7 +179,7 @@ function validar(piezas, filas) {
   if (errores.length === 0 && avisos.length <= 2) {
     avisos.push({
       tipo: 'info',
-      mensaje: 'Estructura bien configurada',
+      mensaje: 'Resumen de componentes',
       detalle: `${verticales.length} verticales, ${horizontalesO.length} horizontales, ${diagonales.length + diagonalesPlanta.length} diagonales. Verificar siempre con ingeniero.`,
     });
   }
@@ -199,7 +200,7 @@ export default function ValidacionesEstructura({ piezas, filas, setPiezasSelecci
   const advertencias = avisos.filter(a => a.tipo === 'advertencia').length;
 
   return (
-    <div className="absolute top-12 right-2 z-40 w-80 max-h-[70vh] bg-white rounded-lg shadow-2xl border border-gray-300 flex flex-col overflow-hidden">
+    <div className="absolute top-12 right-2 z-40 w-80 max-w-[95vw] max-h-[70vh] bg-white rounded-lg shadow-2xl border border-gray-300 flex flex-col overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 bg-black text-white shrink-0">
         <div className="flex items-center gap-2">
           <AlertTriangle size={14} />
@@ -212,6 +213,10 @@ export default function ValidacionesEstructura({ piezas, filas, setPiezasSelecci
         </div>
       </div>
       <div className="overflow-y-auto p-2 space-y-1.5">
+        <Coincidencias piezas={piezas} filas={filas} seleccionar={ids => {
+          setPiezasSeleccionadas(ids);
+          onCerrar();
+        }}/>
         {avisos.length === 0 ? (
           <div className="flex items-center gap-2 p-3 text-green-700 text-xs">
             <CheckCircle2 size={16} /> Sin piezas para validar
@@ -250,3 +255,4 @@ export default function ValidacionesEstructura({ piezas, filas, setPiezasSelecci
     </div>
   );
 }
+
