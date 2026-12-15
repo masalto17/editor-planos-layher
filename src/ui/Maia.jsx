@@ -1,3 +1,4 @@
+import Coincidencias from './Coincidencias.jsx'
 import React,{useState,useMemo} from 'react'
 import {interpretar,proyecto} from '../modelo/maia.js'
 const fmt=n=>(n/1000).toFixed(2).replace('.',',')
@@ -31,6 +32,7 @@ export default function Maia({insertar}){
  {doc.filas.map((f,j)=><g key={f.id}><path d={'M0 '+(b-j)+'h'+a} stroke={j?'#9fd1e9':'#ff4650'} strokeWidth=".045"/><text x="-.34" y={b-j+.08} fill="white" fontSize=".25">{f.id}</text></g>)}
  <text x={a/2} y={b+.5} textAnchor="middle" fontSize=".22" fill="white">Frente</text></svg>
  <details><summary>{doc.piezas.length} piezas simuladas · Ver detalle</summary><table style={{width:'100%'}}><tbody>{items.map(i=><tr key={i.ref}><td>{i.nombre}<br/><small>{i.ref}</small></td><td>{i.n}</td></tr>)}</tbody></table></details>
+ <Coincidencias piezas={doc.piezas} filas={doc.filas}/>
  <aside><b>Borrador para revisión</b><br/>{doc.maia.pendientes.join(' · ')}{r.errors.map(t=><p key={t}>{t}</p>)}</aside>
  <p style={{fontSize:12}}>Plano esquemático preliminar realizado únicamente con fines presupuestarios y comerciales. No utilizar como guía de armado ni documentación técnica definitiva. Debe ser verificado y aprobado por un ingeniero estructural matriculado antes de su construcción.</p>
  <label><input type="checkbox" checked={ok} onChange={e=>confirmar(e.target.checked)}/> Confirmo las medidas del borrador</label><br/>
