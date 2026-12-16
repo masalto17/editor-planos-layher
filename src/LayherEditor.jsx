@@ -402,6 +402,7 @@ export default function LayherEditor() {
 
       {mostrarPlantillas && (
         <ModalPlantillas
+          origen={modelo.maia}
           onMaia={(doc) => {
             if (modelo.piezas.length || (modelo.nombreDiseno?.trim() && modelo.nombreDiseno !== 'Diseño sin título')) {
               window.alert('Guardá tu trabajo y abrí un diseño nuevo vacío. También podés descargar el JSON sin modificar el plano actual.');
@@ -452,4 +453,3 @@ export default function LayherEditor() {
     </Suspense>
   );
 }
-
