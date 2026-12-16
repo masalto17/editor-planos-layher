@@ -38,3 +38,11 @@ Beta privada publicada con éxito en el mismo enlace. Versión appgver_1844e9691
 MAIA y Validar estructura agrupan tramos colineales en X o Z al milímetro, con nivel y coordenada transversal. El editor selecciona el par. Sin borrar piezas ni modificar cantidades. Se excluyen contactos de punta. El escenario 6 × 4 mantiene 502 piezas y presenta 30 pares completos, seis por fila A–E. El resultado geométrico no determina si corresponde retirar una pieza ni acredita estabilidad.
 Pasaron maia.test.mjs (200 grillas, parciales y negativos), persistencia.test.mjs, npm run build y beta.mjs. Prueba React sin navegador con node_modules/.bin/esbuild pilotos/maia/coincidencias.test.jsx --bundle --platform=node --external:react --external:react-test-renderer --main-fields=module,main --jsx=automatic --outfile=widget.cjs y node widget.cjs. Sin prueba en Android físico.
 Próximo paso: llevar al informe PDF un resumen por nivel y eje calculado al exportar sobre piezas vigentes, con pruebas de edición y reapertura. Mantener las dos revisiones, Hugo y luego ingeniería.
+
+## 16/12/2026 · Informe PDF de coincidencias
+
+Beta privada v5 publicada en el mismo enlace. Versión appgver_86f627a6dbb48191be7ca9be27e9c22c. Para revertir, recuperar dist/index.html del commit de Sites 332a47130f74ea551546f265d694fe62706902e9 y republicar privado.
+El PDF recalcula las coincidencias al exportar, agrega tramos completos y parciales por eje y nivel, pagina el detalle y omite el anexo si no hay pares. Guía actualizada. El despiece queda intacto. Revisión de Hugo y después de ingeniería.
+Pasaron maia.test.mjs, persistencia.test.mjs, coincidencias.test.jsx, npm run build y node pilotos/maia/beta.mjs. Nueva prueba node pilotos/maia/pdf.test.mjs con Poppler. Se exportaron 30 pares, 29 tras edición y reapertura JSON, 0 sin anexo y 220 repartidos en tres hojas de anexo. Comprobados los avisos y la numeración. PDF generado en Node sin imágenes ni prueba en Android físico.
+Para reconciliar Brújula, D02 y continuidad de Layout beta v4 cerradas por Hugo el 16/12 a las 06:18 ART. Aplicar Nunito Sans e IBM Plex Mono. Sin autorización para producción sensible.
+Próximo paso: detectar referencias ausentes y medidas inválidas que no se pudieron evaluar. Mostrar por separado en la vista previa y el informe para evitar interpretar datos incompletos como ausencia de coincidencias.
