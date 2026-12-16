@@ -29,7 +29,7 @@ Enlace permanente https://masalto-layout-beta.hdebernardogmail-com.chatgpt.site 
 
 Beta privada publicada en el enlace habitual. Versión appgver_27b4d75574a08191abb18783ee8cfd1e. Para revertir, restaurar en Sites el index.html del commit a4799c4adeb2c8a55688af4911e2d1cd8b4682f8 y volver a publicar privado.
 Guardar, autoguardado y JSON conservan la solicitud original, el criterio y los pendientes. El historial se reinicia al abrir otro documento. Un grupo de MAIA antiguo permite recuperar la marca de borrador y los pendientes disponibles, sin inventar medidas perdidas. Todo PDF de MAIA lleva aviso incluso si se renombra. Ayuda actualizada.
-Pasaron maia.test.mjs (200 grillas y regresiones), npm run build, beta.mjs y persistencia.test.mjs (React con IndexedDB simulado, edición, deshacer y rehacer, guardado, JSON, autoguardado y reapertura). Para el último, instalar localmente con npm install --no-save react-test-renderer@18.3.1 fake-indexeddb. Se comprobó el aviso en 3 páginas de un PDF sintético sin imágenes. Pendientes Android real y prueba visual con gráficos y logos.
+Pasaron maia.test.mjs (200 grillas y regresiones), npm run build, beta.mjs y persistencia.test.mjs (React con IndexedDB simulado, edición, deshacer y rehacer, guardado, JSON, autoguardado y reapertura). Para el último, instalar localmente con npm install --no-save react-test-renderer@18.3.1 fake-indexeddb. Se comprobó el aviso en 3 páginas de un PDF sintético sin imágenes. Prueba Android aprobada por Hugo. Queda la prueba visual con gráficos y logos.
 Próximo paso: detectar coincidencias geométricas por eje y nivel entre vigas y horizontales, mostrar el detalle sin retirar piezas automáticamente. No implica verificación estructural. Revisión por Hugo y luego ingeniería.
 
 ## 15/12/2026 · Vigas y horizontales
@@ -46,3 +46,15 @@ El PDF recalcula las coincidencias al exportar, agrega tramos completos y parcia
 Pasaron maia.test.mjs, persistencia.test.mjs, coincidencias.test.jsx, npm run build y node pilotos/maia/beta.mjs. Nueva prueba node pilotos/maia/pdf.test.mjs con Poppler. Se exportaron 30 pares, 29 tras edición y reapertura JSON, 0 sin anexo y 220 repartidos en tres hojas de anexo. Comprobados los avisos y la numeración. PDF generado en Node sin imágenes ni prueba en Android físico.
 Para reconciliar Brújula, D02 y continuidad de Layout beta v4 cerradas por Hugo el 16/12 a las 06:18 ART. Aplicar Nunito Sans e IBM Plex Mono. Sin autorización para producción sensible.
 Próximo paso: detectar referencias ausentes y medidas inválidas que no se pudieron evaluar. Mostrar por separado en la vista previa y el informe para evitar interpretar datos incompletos como ausencia de coincidencias.
+
+## 16/12/2026 · Beta v6 · Escenario + PA
+
+Hugo ya probó y aprobó Android en v4. Decisión cerrada. No volver a solicitarla. Priorizar cambios visibles de conjunto y agrupar mejoras internas. La revisión de cada armado corresponde primero a Hugo y después a ingeniería.
+
+Publicada en la misma URL privada. Sites appgver_2b8c8f60f2a881918afa78fb89b435cd, código de la beta bb297ce8488b7a303e18c4e5fabbf9db234ea1d0. Reversión a v5 recuperando dist/index.html de af453f33afe587c6b794c570d405cd6666f322a8 y republicando en privado.
+
+MAIA abre el conjunto en 3D esquemático, planta y frente. Dos volúmenes de PA laterales de un módulo por lado con retiro común y plano de techo sobre la plataforma modulada. Alturas desde suelo editables, 10 y 8 m de ejemplo. JSON, Plantillas y anexo PDF conservan la referencia inicial independiente de ediciones. Solo el piso pasa al editor como piezas. No se calcularon uniones, apoyos ni cargas. Guía actualizada.
+
+Pasaron maia.test.mjs (200 grillas y casos nuevos), persistencia.test.mjs, coincidencias.test.jsx, pdf.test.mjs con Poppler, npm run build y node pilotos/maia/beta.mjs. Chromium táctil emulado 360 × 780, tres vistas, retiro 5,14 m, Solo piso, apertura y recuperación del original desde Plantillas. El ejemplo mantiene 502 piezas con 20,56 m de ancho total.
+
+Próximo paso: mostrar las envolventes como capa conmutable sobre las vistas del editor, distinguir desajustes tras edición y cotejar encuentros con evidencia privada antes de proponer piezas. Mantener el control de datos incompletos del informe en la lista.
