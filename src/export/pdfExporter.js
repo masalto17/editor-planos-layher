@@ -1,3 +1,4 @@
+import {recuperar,medidas} from '../modelo/conjunto.js'
 import { coincidencias } from '../modelo/coincidencias.js';
 /**
  * Export PDF con membrete corporativo MásAlto/MYD/Layout.
@@ -860,7 +861,8 @@ export async function exportarPDF({ maia, nombreDiseno, piezas, filas, svgAlzado
   const incluyeCorte = datosProyecto.incluirCorte && datosProyecto.corteX != null;
   const incluyePredio = !!datosProyecto.incluirPredio;
   const anexo = prepararAnexo(piezas, filas);
-  const totalPaginas = 1 + anexo.paginas + (svgPlanta ? 1 : 0) + (incluyeCorte ? 1 : 0) + (incluyePredio ? 1 : 0);
+  const escenario = recuperar(maia);
+  const totalPaginas = 1 + Number(!!escenario) + anexo.paginas + (svgPlanta ? 1 : 0) + (incluyeCorte ? 1 : 0) + (incluyePredio ? 1 : 0);
 
   // Cargar logos
   const logos = await cargarLogos();
@@ -1026,6 +1028,31 @@ export async function exportarPDF({ maia, nombreDiseno, piezas, filas, svgAlzado
     const top = dibujarHeader(doc, datos, logos);
     dibujarAnexo(doc, anexo, i, top);
     dibujarFooter(doc, { ...datos, anexo:true }, logos, ++paginaActual, totalPaginas);
+  }
+
+  if (escenario) {
+    doc.addPage('a3','landscape');
+    const top = dibujarHeader(doc, datos, logos);
+    doc.setFont('helvetica','bold').setFontSize(16).setTextColor('#172332');
+    doc.text('Escenario original · Referencia conceptual', M, top+10);
+    doc.setFontSize(11).setFont('helvetica','normal');
+    medidas(escenario).forEach((linea,i)=>doc.text(linea,M,top+20+i*6));
+    const {total,fondo,torre,techo,volumenes}=escenario;
+    const k=Math.min(172/total,110/Math.max(fondo,torre,techo));
+    const base=top+163;
+    for(const [i,[x,z,w,d,y]] of volumenes.entries()){
+      const color=['#476783','#c87118','#c87118','#008576'][i];
+      doc.setDrawColor(color).setFillColor(color).setLineWidth(i===3?1:.3);
+      const dx=(x+2570)*k;
+      doc.rect(M+dx,base-(z+d)*k,w*k,d*k,i===3?'S':'F');
+      if(i===3) doc.line(218+dx,base-y*k,218+dx+w*k,base-y*k);
+      else doc.rect(218+dx,base-y*k,w*k,y*k,'F');
+    }
+    doc.text('PLANTA · Público abajo',M,base+8);
+    doc.text('FRENTE',218,base+8);
+    doc.text('Azul = piso    /    Naranja = torres PA    /    Verde = techo',M,base+16);
+    doc.text('Pedido inicial sin ediciones posteriores. Torres y techo sin despiece, apoyos ni uniones definidos.',M,base+23);
+    dibujarFooter(doc,{...datos,anexo:true},logos,++paginaActual,totalPaginas);
   }
 
   // Descargar
