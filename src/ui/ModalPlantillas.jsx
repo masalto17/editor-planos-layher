@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import { X } from 'lucide-react';
 import { PLANTILLAS } from '../plantillas/plantillas.js';
 
-export default function ModalPlantillas({ onCargar, onCerrar, onMaia }) {
+export default function ModalPlantillas({ onCargar, onCerrar, origen, onMaia }) {
   const [preview, setPreview] = useState(null);
 
   const plantillas = useMemo(() => PLANTILLAS.map(p => {
@@ -16,12 +16,12 @@ export default function ModalPlantillas({ onCargar, onCerrar, onMaia }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onCerrar}>
       <div className="bg-white rounded-lg shadow-2xl w-[520px] max-w-[95vw] max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-black text-white shrink-0">
-          <h2 className="text-sm font-bold">MasAlto Layout · {beta ? 'Beta' : 'Plantillas'}</h2>
+          <h2 className="text-sm font-bold">MasAlto Layout · {beta ? 'Beta v6' : 'Plantillas'}</h2>
           <button aria-label="Cerrar plantillas" onClick={onCerrar} className="text-white/70 hover:text-white"><X size={18} /></button>
         </div>
         <div className="p-4 overflow-y-auto">
           <details className="mb-3"><summary className="cursor-pointer text-sm font-bold py-2">Guía rápida · Cómo empezar</summary><GuiaLayout/></details>
-          <details open className="mb-4"><summary className="cursor-pointer font-bold text-red-700 py-3">MAIA · Crear escenario por medidas</summary><Maia insertar={onMaia}/></details>
+          <details open className="mb-4"><summary className="cursor-pointer font-bold text-red-700 py-3">MAIA · Crear escenario por medidas</summary><Maia origen={origen} insertar={onMaia}/></details>
           <p className="text-xs text-gray-500 mb-3">Elegí una estructura base y modificala a tu gusto. Son esquemas preliminares sujetos a revisión.</p>
           <div className="space-y-2">
             {plantillas.map(tpl => (
@@ -65,3 +65,4 @@ export default function ModalPlantillas({ onCargar, onCerrar, onMaia }) {
     </div>
   );
 }
+
