@@ -45,3 +45,17 @@ const lateral=coincidencias([{...horizontal,orientacion:'z',z:-1,categoria:'hori
 assert.deepEqual(lateral[0].pares,[{desde:0,hasta:1570,completa:false,ids:['v','h']}])
 assert.equal(coincidencias([viga,{...horizontal,x:1e-12}])[0].pares[0].completa,true)
 console.log('Coincidencias · 30 pares completos en 5 filas y casos de borde OK')
+
+import {recuperar} from '../../src/modelo/conjunto.js'
+const combinado=proyecto(pedido,'cerca',['10','8,25',3])
+const origen=recuperar(migrarDiseno(JSON.parse(JSON.stringify(combinado.doc))).maia)
+assert.deepEqual(origen.volumenes,[[0,0,15420,10280,1500],[-2570,7710,2570,2570,10000],[15420,7710,2570,2570,10000],[0,0,15420,10280,8250]])
+assert.equal(origen.total,20560)
+assert.equal(recuperar(inicial.maia),null)
+assert.equal(recuperar({conjunto:{...origen,fila:-1}}),null)
+assert.deepEqual(combinado.items,proyecto(pedido).items)
+assert.equal(combinado.doc.piezas.length,inicial.piezas.length)
+for(const datos of [[10,8,4],[10,1.5,0],[0,8,0],[10,8,.5],['',8,0]])
+ assert.throws(()=>proyecto(pedido,'cerca',datos))
+assert.equal(recuperar(proyecto(pedido,'max',[10,8,0]).doc.maia).total,17990)
+console.log('Conjunto · geometría, límites, persistencia y despiece OK')
