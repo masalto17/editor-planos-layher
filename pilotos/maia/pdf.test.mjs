@@ -26,6 +26,10 @@ const cwd=process.cwd(), dir=mkdtempSync(join(tmpdir(),'maia-pdf-'))
 try {
   process.chdir(dir)
   const doc=proyecto([15,10,1.5]).doc
+  const escena=await paginas(proyecto([15,10,1.5],'cerca',[10,8,1]).doc,3)
+  assert.match(escena,/Escenario original/)
+  assert.match(escena,/Ancho total 20,56 m/)
+  assert.match(escena,/Torres y techo sin despiece/)
   const inicial=await paginas(doc,2)
   assert.match(inicial,/Pares coincidentes: 30 .*Completos: 30 .*Parciales: 0/)
   assert.ok(inicial.includes('E 1,500 Z 10,280 X'))
