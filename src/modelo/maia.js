@@ -1,3 +1,4 @@
+import {conjunto} from './conjunto.js'
 import { generarEscenario } from '../catalogo/estructuras.js'
 import { VERSION_DISENO } from './entidades.js'
 
@@ -16,7 +17,7 @@ export function interpretar(texto) {
   if(!m) throw Error('Probá «15 por 10 piso a 1,50». Torres, accesos y extras requieren revisión.')
   return m.slice(1)
 }
-export function proyecto(datos,criterio='cerca') {
+export function proyecto(datos,criterio='cerca', extras) {
   const [w,d,h]=datos.map(mm)
   const round={cerca:Math.round,max:Math.floor,min:Math.ceil}[criterio]
   if(!round||!Number.isFinite(h)||h<600||h>2800) throw Error('Altura del piloto entre 0,60 y 2,80 m.')
@@ -46,5 +47,12 @@ export function proyecto(datos,criterio='cerca') {
   Object.assign(grupo,{nombre:'BORRADOR · '+a+' × '+b+' · piso '+h/1000+' m',pendientes,aprobado:false})
   const filas=Array.from({length:b+1},(_,i)=>({id:'ABCDEFGHIJK'[i],nombre:'ABCDEFGHIJK'[i],z:i*2570/1000}))
   const doc={version:VERSION_DISENO,nombre:'BORRADOR MAIA '+a+'x'+b+' piso '+h+'mm',piezas,filas,maia:{aprobado:false,pendientes,solicitudMm:[w,d,h],criterio,errores:[...issues]}}
+  if(extras){
+    const [t,r,fila]=extras
+    const {torre,techo}=conjunto({a,b,h},[mm(t),mm(r),fila])
+    doc.maia.conjunto={a,b,h,torre,techo,fila}
+    pendientes.push('Torres PA y techo conceptuales sin despiece ni uniones')
+  }
   return {doc,items:[...items.values()],a,b,w,d,h,errors:[...issues]}
 }
+
