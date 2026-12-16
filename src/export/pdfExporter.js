@@ -1,3 +1,4 @@
+import { coincidencias } from '../modelo/coincidencias.js';
 /**
  * Export PDF con membrete corporativo MásAlto/MYD/Layout.
  * Formato A3 apaisado (420×297mm) — layout aprobado en mockup v3.
@@ -78,7 +79,8 @@ function rasterizeSVGElement(svgEl, scale = 2) {
 
 /** Carga todos los logos de branding. */
 async function cargarLogos() {
-  const base = import.meta.env.BASE_URL || '/';
+  if (typeof Image === 'undefined') return {};
+  const base = import.meta.env?.BASE_URL || '/';
   const results = {};
   try {
     const [masalto, myd, layout] = await Promise.all([
@@ -419,6 +421,64 @@ function dibujarDespiece(doc, despiece, x0, y0, maxH) {
 }
 
 /** Footer: sellos legales (izq) + escala (centro) + "Creado con Layout" (der). */
+// Un renglón por eje y nivel, con continuación para más de seis tramos.
+const FILAS_ANEXO = 17;
+function prepararAnexo(piezas, filas) {
+  const renglones = [];
+  let total = 0, parciales = 0;
+  for (const g of coincidencias(piezas, filas)) {
+    total += g.pares.length;
+    parciales += g.pares.filter(p => !p.completa).length;
+    for (let i = 0; i < g.pares.length; i += 6) {
+      renglones.push({ ...g, pares: g.pares.slice(i, i + 6) });
+    }
+  }
+  return { renglones, total, parciales, paginas: Math.ceil(renglones.length / FILAS_ANEXO) };
+}
+
+function dibujarAnexo(doc, anexo, indice, top) {
+  const metros = mm => (mm / 1000).toFixed(3).replace('.', ',');
+  const { total, parciales, renglones } = anexo;
+  const inicio = indice * FILAS_ANEXO;
+  doc.setTextColor(NEGRO);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(17);
+  doc.text('Vigas puente y horizontales', M, top + 10);
+  doc.setFontSize(11);
+  doc.setTextColor(ROJO);
+  doc.text('Pares coincidentes: ' + total + '    /    Completos: ' + (total - parciales) + '    /    Parciales: ' + parciales, W - M, top + 10, {align:'right'});
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(GRIS);
+  doc.text('Medidas en metros. Cada intervalo indica un par de piezas. El asterisco (*) identifica una coincidencia parcial. Los contactos de punta quedan excluidos.', M, top + 19);
+  doc.setFillColor(NEGRO);
+  doc.rect(M, top + 25, W - 2*M, 10, 'F');
+  doc.setFont('helvetica','bold');
+  doc.setTextColor(255);
+  const xs = [M+3, M+48, M+82, M+125, M+154];
+  ['Fila', 'Nivel Y', 'Eje fijo', 'Sentido', 'Tramos compartidos (desde / hasta)'].forEach((t,i)=>doc.text(t,xs[i],top+32));
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10);
+  renglones.slice(inicio, inicio + FILAS_ANEXO).forEach((g, i) => {
+    const y = top + 35 + 11*i;
+    if (i%2===0) {
+      doc.setFillColor(242,244,246);
+      doc.rect(M,y,W-2*M,11,'F');
+    }
+    doc.setTextColor(NEGRO);
+    const fila = String(g.fila || '-').replace(/\s+/g,' ').trim();
+    const corta = doc.splitTextToSize(fila, 37)[0] || '-';
+    const fijo = (g.dir==='x'?'Z ':'X ') + metros(g.fijo);
+    [corta === fila ? fila : corta+'...', metros(g.nivel), fijo, g.dir.toUpperCase()].forEach((t,j)=>doc.text(t,xs[j],y+7));
+    g.pares.forEach((p,j)=>{
+      doc.setTextColor(p.completa ? NEGRO : ROJO);
+      doc.text(metros(p.desde)+' / '+metros(p.hasta)+(p.completa?'':' *'),xs[4]+40*j,y+7);
+    });
+  });
+  doc.setFont('helvetica','bold');
+  doc.setTextColor(NEGRO);
+  doc.text('Revisión geométrica de ejes nominales al milímetro. Se conservan ambas piezas. Revisar los encuentros antes de ajustar el despiece.', M, top+233);
+}
+
 function dibujarFooter(doc, datos, logos, pagina, totalPaginas) {
   const y0 = H - FOOTER_H;
 
@@ -446,7 +506,7 @@ function dibujarFooter(doc, datos, logos, pagina, totalPaginas) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(6.5);
   doc.setTextColor(GRIS);
-  doc.text(`Escala ${datos.escala || '1:100'} · Formato A3`, W / 2, y0 + 14, { align: 'center' });
+  doc.text(datos.anexo ? 'Informe sin escala · Formato A3' : `Escala ${datos.escala || '1:100'} · Formato A3`, W / 2, y0 + 14, { align: 'center' });
 
   // Derecha: "Creado con MasAlto Layout v2.0" + logo
   const footerRight = W - M;
@@ -799,7 +859,8 @@ export async function exportarPDF({ maia, nombreDiseno, piezas, filas, svgAlzado
   const fecha = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const incluyeCorte = datosProyecto.incluirCorte && datosProyecto.corteX != null;
   const incluyePredio = !!datosProyecto.incluirPredio;
-  const totalPaginas = 1 + (svgPlanta ? 1 : 0) + (incluyeCorte ? 1 : 0) + (incluyePredio ? 1 : 0);
+  const anexo = prepararAnexo(piezas, filas);
+  const totalPaginas = 1 + anexo.paginas + (svgPlanta ? 1 : 0) + (incluyeCorte ? 1 : 0) + (incluyePredio ? 1 : 0);
 
   // Cargar logos
   const logos = await cargarLogos();
@@ -960,9 +1021,15 @@ export async function exportarPDF({ maia, nombreDiseno, piezas, filas, svgAlzado
     dibujarFooter(doc, { ...datos, escala: `1:${r.escala}` }, logos, paginaActual, totalPaginas);
   }
 
+  for (let i = 0; i < anexo.paginas; i++) {
+    doc.addPage('a3','landscape');
+    const top = dibujarHeader(doc, datos, logos);
+    dibujarAnexo(doc, anexo, i, top);
+    dibujarFooter(doc, { ...datos, anexo:true }, logos, ++paginaActual, totalPaginas);
+  }
+
   // Descargar
   const filename = (nombreDiseno || 'plano').replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ _-]/g, '') + '.pdf';
   doc.save(filename);
   return filename;
 }
-
