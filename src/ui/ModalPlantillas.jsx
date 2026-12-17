@@ -16,7 +16,7 @@ export default function ModalPlantillas({ onCargar, onCerrar, origen, onMaia }) 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onCerrar}>
       <div className="bg-white rounded-lg shadow-2xl w-[520px] max-w-[95vw] max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-black text-white shrink-0">
-          <h2 className="text-sm font-bold">MasAlto Layout · {beta ? 'Beta v6' : 'Plantillas'}</h2>
+          <h2 className="text-sm font-bold">MasAlto Layout · {beta ? 'Beta v7' : 'Plantillas'}</h2>
           <button aria-label="Cerrar plantillas" onClick={onCerrar} className="text-white/70 hover:text-white"><X size={18} /></button>
         </div>
         <div className="p-4 overflow-y-auto">

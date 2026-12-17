@@ -1034,7 +1034,7 @@ export async function exportarPDF({ maia, nombreDiseno, piezas, filas, svgAlzado
     doc.addPage('a3','landscape');
     const top = dibujarHeader(doc, datos, logos);
     doc.setFont('helvetica','bold').setFontSize(16).setTextColor('#172332');
-    doc.text('Escenario original · Referencia conceptual', M, top+10);
+    doc.text('Escenario MAIA · Referencia conceptual', M, top+10);
     doc.setFontSize(11).setFont('helvetica','normal');
     medidas(escenario).forEach((linea,i)=>doc.text(linea,M,top+20+i*6));
     const {total,fondo,torre,techo,volumenes}=escenario;
@@ -1051,7 +1051,7 @@ export async function exportarPDF({ maia, nombreDiseno, piezas, filas, svgAlzado
     doc.text('PLANTA · Público abajo',M,base+8);
     doc.text('FRENTE',218,base+8);
     doc.text('Azul = piso    /    Naranja = torres PA    /    Verde = techo',M,base+16);
-    doc.text('Pedido inicial sin ediciones posteriores. Torres y techo sin despiece, apoyos ni uniones definidos.',M,base+23);
+    doc.text('Huella inicial del piso con PA y techo vigentes. Torres y techo sin despiece, apoyos ni uniones definidos.',M,base+23);
     dibujarFooter(doc,{...datos,anexo:true},logos,++paginaActual,totalPaginas);
   }
 

@@ -59,3 +59,19 @@ for(const datos of [[10,8,4],[10,1.5,0],[0,8,0],[10,8,.5],['',8,0]])
  assert.throws(()=>proyecto(pedido,'cerca',datos))
 assert.equal(recuperar(proyecto(pedido,'max',[10,8,0]).doc.maia).total,17990)
 console.log('Conjunto · geometría, límites, persistencia y despiece OK')
+
+import {editarConjunto,ampliar} from '../../src/modelo/conjunto.js'
+import {escena} from '../../src/modelo/escena3d.js'
+const vigente=editarConjunto(combinado.doc.maia,['11','9,5'],2)
+assert.equal(vigente.conjunto.techo,9500)
+assert.equal(combinado.doc.maia.conjunto.techo,8250)
+assert.throws(()=>editarConjunto(vigente,['1','8'],1))
+assert.throws(()=>editarConjunto(vigente,['11','8'],4))
+const limites={xMin:0,xMax:0,yMin:0,yMax:0}
+ampliar(limites,recuperar(vigente))
+assert.deepEqual(limites,{xMin:-2.57,xMax:17.99,yMin:0,yMax:11})
+const vista=escena(combinado.doc.piezas,recuperar(vigente))
+assert.equal(vista.cantidad,502)
+assert.equal(vista.trazos.filter(t=>t.concepto).length,11)
+assert.equal(escena(combinado.doc.piezas.slice(1),null).cantidad,501)
+assert.deepEqual(escena([{categoria:'vertical',x:2,y:1,z:4,largo:2}],null).trazos[0].puntos,[[2,1,4],[2,3,4]])

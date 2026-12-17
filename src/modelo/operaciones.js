@@ -82,6 +82,7 @@ export const piezaBoundsXZ = p => {
     // Fenólico: tiene ancho en Z (anchoPlat)
     if (p.categoria === 'fenolico') {
       const aF = (p.anchoPlat || 1.22) / 2;
+      if(p.grupo?.id==='maia-01')return {xMin:p.x,xMax:p.x+p.largo,zMin:z,zMax:z+2*aF};
       return { xMin: p.x, xMax: p.x + p.largo, zMin: z - aF, zMax: z + aF };
     }
     return { xMin: p.x, xMax: p.x + p.largo, zMin: z, zMax: z };

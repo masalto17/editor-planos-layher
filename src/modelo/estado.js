@@ -29,7 +29,7 @@ export function useDisenoState() {
   const MAX_HISTORIAL = 100;
   const [piezas, setPiezas] = useState([]);
   const [maia, setMaia] = useState(null);
-  const [historial, setHistorial] = useState([[]]);
+  const [historial, setHistorial] = useState([{piezas:[],maia:null}]);
   const [historialIdx, setHistorialIdx] = useState(0);
   const [herramientaActiva, setHerramientaActivaRaw] = useState(null);
   const [piezasSeleccionadas, setPiezasSeleccionadas] = useState([]);
@@ -106,10 +106,11 @@ export function useDisenoState() {
   }, []);
 
   // ---------- Historial ----------
-  const commit = useCallback((np) => {
+  const commit = useCallback((np, origen = stateRef.current.maia) => {
     const prevIdx = stateRef.current.historialIdx;
     const nh = stateRef.current.historial.slice(0, prevIdx + 1);
-    nh.push(np);
+    nh.push({piezas:np,maia:origen});
+    setMaia(origen);
     let newIdx = prevIdx + 1;
     if (nh.length > MAX_HISTORIAL) {
       const excess = nh.length - MAX_HISTORIAL;
@@ -123,12 +124,12 @@ export function useDisenoState() {
   const undo = useCallback(() => {
     const { historial: h, historialIdx: i } = stateRef.current;
     if (i <= 0) return;
-    setPiezas(h[i - 1]); setHistorialIdx(i - 1); setPiezasSeleccionadas([]);
+    setPiezas(h[i - 1].piezas); setMaia(h[i - 1].maia); setHistorialIdx(i - 1); setPiezasSeleccionadas([]);
   }, []);
   const redo = useCallback(() => {
     const { historial: h, historialIdx: i } = stateRef.current;
     if (i >= h.length - 1) return;
-    setPiezas(h[i + 1]); setHistorialIdx(i + 1); setPiezasSeleccionadas([]);
+    setPiezas(h[i + 1].piezas); setMaia(h[i + 1].maia); setHistorialIdx(i + 1); setPiezasSeleccionadas([]);
   }, []);
 
   // ---------- Clipboard ----------
@@ -331,7 +332,7 @@ export function useDisenoState() {
   const nuevoDiseno = useCallback(() => {
     setMaia(null);
     setPiezas([]);
-    setHistorial([[]]);
+    setHistorial([{piezas:[],maia:null}]);
     setHistorialIdx(0);
     setPiezasSeleccionadas([]);
     setClipboard([]);
@@ -490,7 +491,7 @@ export function useDisenoState() {
     const d = migrarDiseno(doc);
     // La pila pertenece al documento. Deshacer no debe traer piezas del anterior.
     setMaia(origenMaia(d));
-    setHistorial([d.piezas]);
+    setHistorial([{piezas:d.piezas,maia:origenMaia(d)}]);
     setHistorialIdx(0);
     setPiezas(d.piezas);
     setPiezasSeleccionadas([]);

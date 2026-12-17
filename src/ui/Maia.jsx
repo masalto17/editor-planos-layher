@@ -23,7 +23,7 @@ export default function Maia({insertar,origen}){
  const listo=ok&&!error&&!r.error&&!r.errors.length
  return <div className="maia" onKeyDown={e=>e.stopPropagation()}>
  <style>{'.maia{font:15px/1.45 system-ui;color:#162231;background:white;padding:12px;border-radius:12px}.maia *{box-sizing:border-box}.maia input,.maia select,.maia button{border:1px solid #b8c3cc;border-radius:8px;padding:10px;font:inherit;max-width:100%;background:white;color:inherit;margin:4px 0}.maia input:not([type=checkbox]),.maia select{width:100%;font-size:16px}.maia button{cursor:pointer;background:#b50716;color:white;border:0;margin-right:6px}.maia button:disabled{background:#dce1e6;color:#56626f;cursor:default}.maia aside{background:#fff1d6;padding:10px;margin:10px 0}.maia td{border-bottom:1px solid #ddd;padding:5px}.maia p{margin:8px 0}.maia summary{cursor:pointer;padding:8px 0;font-weight:bold}'}</style>
-  {previo&&<details open><summary>Conjunto original del diseño abierto</summary><Conjunto c={previo}/><p>Conserva las medidas iniciales aunque edites piezas.</p></details>}
+  {previo&&<details open><summary>Conjunto del diseño abierto</summary><Conjunto c={previo}/><p>La plataforma de referencia conserva las medidas iniciales. Editá PA y techo en el plano.</p></details>}
  <b>{previo?'Nuevo pedido':'MAIA'} · Módulo 2,57 m</b>
  <div><button aria-pressed={completo} style={{background:completo?'#b50716':'#374555'}} onClick={()=>{activar(true);confirmar(false)}}>Escenario + PA</button>
  <button aria-pressed={!completo} style={{background:!completo?'#b50716':'#374555'}} onClick={()=>{activar(false);confirmar(false)}}>Solo piso</button></div>

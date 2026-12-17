@@ -1,3 +1,5 @@
+import CapaPA from './CapaPA.jsx'
+import {ampliar} from '../modelo/conjunto.js'
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { DRAG_UMBRAL_PX, Z_ORDER } from '../catalogo/constantes.js';
 import { piezaBounds, cruzaFilaZ } from '../modelo/operaciones.js';
@@ -13,7 +15,7 @@ import { esFestival, capaDe } from '../modelo/entidades.js';
 const ZOOM_MIN = 1.5, ZOOM_MAX = 220;
 
 // Vista de alzado frontal: plano X (horizontal) - Y (altura), a la profundidad `filaZ` activa.
-export default function Alzado({ modelo, mostrarGrilla, mostrarCotas, modoTecnico, svgRefCb, fitTrigger, onStatusUpdate }) {
+export default function Alzado({ modelo, conjunto, mostrarGrilla, mostrarCotas, modoTecnico, svgRefCb, fitTrigger, onStatusUpdate }) {
   const {
     piezas, herramientaActiva, setHerramientaActiva, piezasSeleccionadas, setPiezasSeleccionadas,
     diagonalOrigen, setDiagonalOrigen, clipboard, filaZ, orientacionActiva,
@@ -70,11 +72,12 @@ export default function Alzado({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
 
   // Zoom-to-fit: encuadrar todas las piezas visibles
   useEffect(() => {
-    if (!fitTrigger || !piezasFila.length) return;
+    if (!conjunto && (!fitTrigger || !piezasFila.length)) return;
     const bounds = piezasFila.reduce((acc, p) => {
       const b = piezaBounds(p);
       return { xMin: Math.min(acc.xMin, b.xMin), xMax: Math.max(acc.xMax, b.xMax), yMin: Math.min(acc.yMin, b.yMin), yMax: Math.max(acc.yMax, b.yMax) };
     }, { xMin: Infinity, xMax: -Infinity, yMin: Infinity, yMax: -Infinity });
+    ampliar(bounds,conjunto);
     const pad = dimCanvas.w < 500 ? 2.2 : 1; // 1m margen
     const wW = (bounds.xMax - bounds.xMin) + pad * 2;
     const wH = (bounds.yMax - bounds.yMin) + pad * 2;
@@ -84,7 +87,7 @@ export default function Alzado({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
     const cy = (bounds.yMin + bounds.yMax) / 2;
     setZoom(Math.max(ZOOM_MIN, nz));
     setPan({ x: cx - dimCanvas.w / (2 * nz), y: cy - dimCanvas.h / (2 * nz) });
-  }, [fitTrigger, dimCanvas.w, dimCanvas.h]);
+  }, [fitTrigger, dimCanvas.w, dimCanvas.h, conjunto]);
 
   const worldToScreen = useCallback((wx, wy) => ({ x: (wx - pan.x) * zoom, y: dimCanvas.h - (wy - pan.y) * zoom }), [pan, zoom, dimCanvas]);
   const screenToWorld = useCallback((sx, sy) => ({ x: sx / zoom + pan.x, y: (dimCanvas.h - sy) / zoom + pan.y }), [pan, zoom, dimCanvas]);
@@ -323,6 +326,7 @@ export default function Alzado({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
         {mouseEnCanvas && herramientaActiva && !panneando && !arrastrando && (
           <GuiasModulacion mousePos={mousePos} worldToScreen={worldToScreen} dimCanvas={dimCanvas} zoom={zoom} vista="alzado" />
         )}
+        <CapaPA c={conjunto} proyectar={worldToScreen} planta={false}/>
       </svg>
       {mouseEnCanvas && (
         <div className="absolute bottom-2 left-2 bg-black/80 text-white text-[10px] px-2 py-1 rounded font-mono">

@@ -1,3 +1,5 @@
+import CapaPA from './CapaPA.jsx'
+import {ampliar} from '../modelo/conjunto.js'
 import { useState, useRef, useEffect, useMemo, useCallback, memo } from 'react';
 import { DRAG_UMBRAL_PX, ES_TIPO_VERTICAL, ES_TIPO_HORIZONTAL } from '../catalogo/constantes.js';
 import { piezaBoundsXZ, roundTo } from '../modelo/operaciones.js';
@@ -867,16 +869,18 @@ function PiezaPlanta({ pieza, worldToScreen, zoom, seleccionada, fantasma, otraA
   // ── Fenólico → rectángulo marrón con achurado y texto "FEN" ──
   if (pieza.categoria === 'fenolico') {
     const anchoFen = pieza.anchoPlat || 1.22;
+    // MAIA guarda el borde inicial de la placa recortada, no su centro.
+    const inicio = pieza.grupo?.id === 'maia-01' ? 0 : -anchoFen / 2;
     const hor = pieza.orientacion !== 'z';
     let px, py, w, h;
     if (hor) {
-      const pL = worldToScreen(pieza.x, z - anchoFen / 2);
-      const pR = worldToScreen(pieza.x + pieza.largo, z + anchoFen / 2);
+      const pL = worldToScreen(pieza.x, z + inicio);
+      const pR = worldToScreen(pieza.x + pieza.largo, z + inicio + anchoFen);
       px = pL.x; py = Math.min(pL.y, pR.y);
       w = pR.x - pL.x; h = Math.abs(pR.y - pL.y);
     } else {
-      const pL = worldToScreen(pieza.x - anchoFen / 2, z);
-      const pR = worldToScreen(pieza.x + anchoFen / 2, z + pieza.largo);
+      const pL = worldToScreen(pieza.x + inicio, z);
+      const pR = worldToScreen(pieza.x + inicio + anchoFen, z + pieza.largo);
       px = Math.min(pL.x, pR.x); py = Math.min(pL.y, pR.y);
       w = Math.abs(pR.x - pL.x); h = Math.abs(pR.y - pL.y);
     }
@@ -934,7 +938,7 @@ function PiezaPlanta({ pieza, worldToScreen, zoom, seleccionada, fantasma, otraA
 
 // Vista de planta: plano X (horizontal) - Z (profundidad/fila). Comparte piezas, selección
 // e historial con el Alzado — es el mismo modelo de datos visto desde arriba.
-export default function Planta({ modelo, mostrarGrilla, mostrarCotas, modoTecnico, svgRefCb, fitTrigger, onStatusUpdate }) {
+export default function Planta({ modelo, conjunto, mostrarGrilla, mostrarCotas, modoTecnico, svgRefCb, fitTrigger, onStatusUpdate }) {
   const {
     piezas, herramientaActiva, piezasSeleccionadas, setPiezasSeleccionadas,
     clipboard, orientacionActiva, filas, alturaY,
@@ -1014,11 +1018,12 @@ export default function Planta({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
 
   // Zoom-to-fit: encuadrar todas las piezas
   useEffect(() => {
-    if (!fitTrigger || !piezas.length) return;
+    if (!conjunto && (!fitTrigger || !piezas.length)) return;
     const bounds = piezas.reduce((acc, p) => {
       const b = piezaBoundsXZ(p);
       return { xMin: Math.min(acc.xMin, b.xMin), xMax: Math.max(acc.xMax, b.xMax), zMin: Math.min(acc.zMin, b.zMin), zMax: Math.max(acc.zMax, b.zMax) };
     }, { xMin: Infinity, xMax: -Infinity, zMin: Infinity, zMax: -Infinity });
+    ampliar(bounds,conjunto);
     const pad = dimCanvas.w < 500 ? 2.2 : 1;
     const wW = (bounds.xMax - bounds.xMin) + pad * 2;
     const wH = (bounds.zMax - bounds.zMin) + pad * 2;
@@ -1028,7 +1033,7 @@ export default function Planta({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
     const cz = (bounds.zMin + bounds.zMax) / 2;
     setZoom(Math.max(ZOOM_MIN, nz));
     setPan({ x: cx - dimCanvas.w / (2 * nz), y: cz - dimCanvas.h / (2 * nz) });
-  }, [fitTrigger, dimCanvas.w, dimCanvas.h]);
+  }, [fitTrigger, dimCanvas.w, dimCanvas.h, conjunto]);
 
   // Nota: sin flip vertical (la profundidad Z no tiene "gravedad") — Z crece hacia abajo en pantalla.
   const worldToScreen = useCallback((wx, wz) => ({ x: (wx - pan.x) * zoom, y: (wz - pan.y) * zoom }), [pan, zoom]);
@@ -1365,6 +1370,7 @@ export default function Planta({ modelo, mostrarGrilla, mostrarCotas, modoTecnic
         {mouseEnCanvas && herramientaActiva && !panneando && !arrastrando && (
           <GuiasModulacion mousePos={{ ...mousePos, y: mousePos.z }} worldToScreen={(wx, wy) => worldToScreen(wx, wy)} dimCanvas={dimCanvas} zoom={zoom} vista="planta" />
         )}
+        <CapaPA c={conjunto} proyectar={worldToScreen} planta={true}/>
       </svg>
       {mouseEnCanvas && (
         <div className="absolute bottom-2 left-2 bg-black/80 text-white text-[10px] px-2 py-1 rounded font-mono">

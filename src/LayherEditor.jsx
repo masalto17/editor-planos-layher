@@ -1,3 +1,5 @@
+import EscenaEditor from './ui/EscenaEditor.jsx'
+import {recuperar} from './modelo/conjunto.js'
 import { abrirVisualizador } from './export/visualizador.js';
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { CAT_KEYS } from './catalogo/piezas.js';
@@ -35,6 +37,9 @@ function useIsMobile(breakpoint = 768) {
 
 export default function LayherEditor() {
   const modelo = useDisenoState();
+  const conjunto = useMemo(()=>recuperar(modelo.maia),[modelo.maia]);
+  const [oculto,setOculto] = useState(null);
+  const capa = oculto === conjunto ? null : conjunto;
   const isMobile = useIsMobile();
   const [vista, setVista] = useState('alzado');
   const [mostrarGrilla, setMostrarGrilla] = useState(true);
@@ -113,7 +118,7 @@ export default function LayherEditor() {
   };
 
   const handleCargarPlantilla = (tpl) => {
-    modelo.commit(tpl.piezas);
+    modelo.commit(tpl.piezas, null);
     modelo.setNombreDiseno(tpl.nombre);
     // Sincronizar filas de la plantilla
     tpl.filas.forEach(f => {
@@ -270,6 +275,8 @@ export default function LayherEditor() {
         onToggleDespiece={() => setDespieceAbierto(d => !d)}
       />
 
+      <EscenaEditor modelo={modelo} c={conjunto} visible={!!capa}
+        alternar={()=>setOculto(capa?conjunto:null)} />
       <div className="flex-1 flex overflow-hidden relative">
         {/* Desktop: paleta fija. Mobile: drawer overlay */}
         {isMobile ? (
@@ -291,9 +298,9 @@ export default function LayherEditor() {
 
         {/* Canvas — siempre full flex-1 */}
         {vista === 'alzado'
-          ? <Alzado modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgAlzado} fitTrigger={fitTrigger}
+          ? <Alzado conjunto={capa} modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgAlzado} fitTrigger={fitTrigger}
               onStatusUpdate={({ mousePos: mp, zoom: z }) => { setMousePos(mp); setZoomLevel(z); }} />
-          : <Planta modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgPlanta} fitTrigger={fitTrigger}
+          : <Planta conjunto={capa} modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgPlanta} fitTrigger={fitTrigger}
               onStatusUpdate={({ mousePos: mp, zoom: z }) => { setMousePos(mp); setZoomLevel(z); }} />}
 
         {/* Panel de validaciones — overlay sobre canvas */}
@@ -348,9 +355,9 @@ export default function LayherEditor() {
                 📦 Piezas
               </button>
               <div className="flex items-center gap-1">
-                <button onClick={modelo.undo} disabled={modelo.historialIdx === 0}
+                <button aria-label="Deshacer" onClick={modelo.undo} disabled={modelo.historialIdx === 0}
                   className="p-2 bg-gray-100 rounded-lg border border-gray-300 disabled:opacity-30 text-sm">↩</button>
-                <button onClick={modelo.redo} disabled={modelo.historialIdx >= modelo.historial.length - 1}
+                <button aria-label="Rehacer" onClick={modelo.redo} disabled={modelo.historialIdx >= modelo.historial.length - 1}
                   className="p-2 bg-gray-100 rounded-lg border border-gray-300 disabled:opacity-30 text-sm">↪</button>
                 <button onClick={modelo.eliminarSeleccion} disabled={modelo.piezasSeleccionadas.length === 0}
                   className="p-2 bg-gray-100 rounded-lg border border-gray-300 disabled:opacity-30 text-sm">🗑</button>
