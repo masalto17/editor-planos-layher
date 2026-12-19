@@ -21,8 +21,17 @@ export function desdeRelevamiento({nombre,filasXZ,tramos}){
       (diagonal?t.ancho:t.largo)!==m/1000||(diagonal&&or!=='x'))throw Error('Pieza incompatible con el piloto')
    if(or==='z'&&!Object.values(filasXZ).includes(filasXZ[fila]+1))throw Error('Sin fila de destino')
    const clave=[fila,col,nivel,or,diagonal?(sube?'asc':'desc'):'barra'].join('-')
-   if(ocupados.has(clave))throw Error('Tramo repetido '+clave)
-   ocupados.add(clave)
+   // El visor original dibuja dos cordones por celosía. Reservar ambos
+   // ejes nominales en cualquier orden de entrada, sin borrar piezas.
+   const ejes=[clave]
+   if(familia.cat==='celosia'){
+     const superior=nivel+Math.round(t.alto*1000)
+     ejes.push([fila,col,superior,or,'barra'].join('-'))
+   }
+   for(const eje of ejes){
+     if(ocupados.has(eje))throw Error('Tramo repetido '+eje)
+     ocupados.add(eje)
+   }
    const alto=diagonal?Math.round(t.alto*1000):0
    const ubicacion=diagonal?{x1:x,x2:pos(col+1),y1:(nivel+(sube?0:alto))/1000,
      y2:(nivel+(sube?alto:0))/1000,z}:{x,y,z,orientacion:or}

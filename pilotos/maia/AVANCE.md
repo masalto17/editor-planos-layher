@@ -48,3 +48,13 @@ La referencia R01 es un único plano privado de siete láminas. La matriz de fil
 Ejecutar node pilotos/catalogo/relevamiento.test.mjs y npm run build. Pasaron también maia.test.mjs, persistencia.test.mjs y coincidencias.test.jsx. En la muestra privada se verificaron referencias, duplicados, posiciones, niveles y cantidades. El visor original con Three 0.169.0 y WebGL local representó todas las piezas incluidas. Se cotejaron planta y alzado con el plano. Chromium táctil emulado a 360 y 390 px, selección de una diagonal, borrado y reapertura de copia editada, deshacer, exportar JSON 2.1, reabrir y comparar piezas, comprobar despiece del PDF. Sin Android físico. En vertical la perspectiva inicial del visor corta los extremos. Pruebas locales sin servicio PWA. No se certificó la estructura.
 
 Próximo paso: conciliar el conteo de apoyos y documentar empalmes y fijaciones con evidencia de la misma obra. Sin replicar variantes, modificar el visor ni desplegar hasta revisión de Hugo y regresión aprobada. Revisión estructural posterior por un ingeniero.
+
+## 19/12/2026 · R02 privada sobre v4, sin publicación
+
+Misma obra y misma rama de R01. Cotejo de planta y alzados de las láminas 1 y 3 a 5 contra capturas del editor original. La segunda copia coincide visualmente en las siete láminas. La discrepancia de apoyos con la lámina 7 sigue abierta. La matriz, las cantidades, las capturas y la fuente se mantienen fuera del repositorio público. Otra obra con CAD queda separada.
+
+Se incorporaron vigas bajas y diagonales laterales documentadas y se sustituyeron barras simples por celosías donde aparece la retícula. El lector ahora rechaza ocupar también el cordón superior de una celosía, en ambos ejes y órdenes de carga. Alcance limitado al mismo vano y cota nominal. No fusiona piezas ni comprueba uniones.
+
+Pasaron relevamiento.test.mjs, la verificación privada de trazos, referencias y coordenadas, maia.test.mjs, persistencia.test.mjs, coincidencias.test.jsx y npm run build. El JSON regenerado tras añadir el control coincide byte por byte con el probado. Chromium local táctil 360 y 390 px sin PWA, planta, alzado y visor original con todas las piezas representadas. Selección táctil, borrado y deshacer con teclado, guardado y reapertura de ambas copias, JSON 2.1 y totales de cinco referencias en PDF. Persiste el recorte inicial de la perspectiva vertical. Sin Android físico para R02.
+
+Próximo paso: conciliar apoyos y localizar el detalle de empalmes de esta misma obra. Quedan fuera verticales, bases, collarines, terminación de piso, PA y cubierta hasta disponer de evidencia. Revisión de Hugo y luego ingeniería. Sin cambios a beta, producción, MAIA, visor ni SitePlan.
