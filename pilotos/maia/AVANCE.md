@@ -58,3 +58,11 @@ Se incorporaron vigas bajas y diagonales laterales documentadas y se sustituyero
 Pasaron relevamiento.test.mjs, la verificación privada de trazos, referencias y coordenadas, maia.test.mjs, persistencia.test.mjs, coincidencias.test.jsx y npm run build. El JSON regenerado tras añadir el control coincide byte por byte con el probado. Chromium local táctil 360 y 390 px sin PWA, planta, alzado y visor original con todas las piezas representadas. Selección táctil, borrado y deshacer con teclado, guardado y reapertura de ambas copias, JSON 2.1 y totales de cinco referencias en PDF. Persiste el recorte inicial de la perspectiva vertical. Sin Android físico para R02.
 
 Próximo paso: conciliar apoyos y localizar el detalle de empalmes de esta misma obra. Quedan fuera verticales, bases, collarines, terminación de piso, PA y cubierta hasta disponer de evidencia. Revisión de Hugo y luego ingeniería. Sin cambios a beta, producción, MAIA, visor ni SitePlan.
+
+## 20/12/2026 · R03 privada · Perfiles de piso
+
+Misma referencia de R02. Lámina 2 para la superficie, 3 a 5 para secciones y extremos, 6 para el módulo y paso. El rótulo es del año previo a la carpeta. Vigencia sin confirmar. El lector acepta ejes explícitos en mm y exige dos vigas de catálogo en el mismo vano y nivel. Rechaza duplicados de eje exactos. El centrado es una deducción gráfica. No verifica resistencia, asiento ni fijaciones. Se omiten los vanos que carecen de segunda viga identificable.
+
+Pasaron npm run build, relevamiento, maia, persistencia, coincidencias y pruebas privadas de trazos, despiece y conservación íntegra de R02. Chromium local táctil emulado 360/390 px sin PWA, planta y alzado, visor original con todas las piezas, selección de perfil y diagonal por separado, borrado y deshacer con teclado, JSON 2.1, reapertura de copias editadas y restauradas y seis referencias contrastadas en PDF. El encuadre vertical sigue recortado. Sin Android físico. Muestra y cotejo en biblioteca privada, sin despliegue.
+
+Próximo paso: contrastar el asiento de los perfiles con un detalle de obra. El modelo original muestra su cara superior por encima del piso terminado. No ajustar alturas a ojo ni incorporar tableros. Sigue abierta la discrepancia entre las láminas 1 y 7 y faltan empalmes, PA y cubierta. Revisión de Hugo y luego de ingeniería.

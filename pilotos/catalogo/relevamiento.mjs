@@ -3,7 +3,7 @@ import {VERSION_DISENO} from '../../src/modelo/entidades.js'
 
 // Instancia filas y piezas de un relevamiento externo. No infiere faltantes.
 // Índices de módulo desde el origen, cotas en mm. Sin archivos de obra en el repo.
-export function desdeRelevamiento({nombre,filasXZ,tramos}){
+export function desdeRelevamiento({nombre,filasXZ,tramos,perfiles=[]}){
  const m=2570, pos=i=>i*m/1000
  if(!nombre||!Array.isArray(tramos)||!tramos.length)throw Error('Relevamiento incompleto')
  const sobreGrilla=i=>Number.isSafeInteger(i)&&i>=0
@@ -38,5 +38,34 @@ export function desdeRelevamiento({nombre,filasXZ,tramos}){
    piezas.push({...t,id:'r01-'+clave,tipoId:id,categoria:familia.cat,...ubicacion})
  }
  for(const tramo of tramos)agregar(...tramo)
+ agregarPerfiles(piezas,filasXZ,perfiles,m)
  return {version:VERSION_DISENO,app:'MasAlto Layout',nombre,filas,piezas}
+}
+
+// Sólo para vanos documentados. Coordenadas del eje en mm desde el borde
+// izquierdo, nivel de referencia de la viga. No propone separaciones ni cargas.
+function agregarPerfiles(piezas,filasXZ,perfiles,m){
+ if(!Array.isArray(perfiles))throw Error('Perfiles inválidos')
+ const vigas=new Set(piezas.filter(p=>p.tipoId==='VP257'&&p.orientacion==='x')
+   .map(p=>[p.x,p.y,p.z].map(v=>Math.round(v*1000)).join('/')))
+ const {id,...datos}=CATALOGO.stringers.find(p=>p.id==='STR257')
+ if(datos.largo*1000!==m)throw Error('Longitud de perfil incompatible')
+ const ocupados=new Set()
+ for(const {fila,col,nivel,ejes} of perfiles){
+   if(!Object.hasOwn(filasXZ,fila)||![col,nivel].every(v=>Number.isSafeInteger(v)&&v>=0)||
+      !Array.isArray(ejes)||!ejes.length)throw Error('Vano inválido')
+   const z=filasXZ[fila]*m
+   for(const extremo of [z,z+m]){
+     if(!vigas.has([col*m,nivel,extremo].join('/')))throw Error('Falta viga de extremo')
+   }
+   for(const eje of ejes){
+     if(!Number.isSafeInteger(eje)||eje<=0||eje>=m)throw Error('Eje fuera del vano')
+     const x=col*m+eje
+     const clave=[x,nivel,z].join('-')
+     if(ocupados.has(clave))throw Error('Perfil repetido')
+     ocupados.add(clave)
+     piezas.push({...datos,tipoId:id,id:'str-'+clave,categoria:'stringer',
+       orientacion:'z',x:x/1000,y:nivel/1000,z:z/1000})
+   }
+ }
 }

@@ -28,3 +28,18 @@ for(const eje of ["x","z"]){
  assert.equal(crear(cel,["HO257","A",0,1000,eje==="x"?"z":"x"],["HO257","A",0,1500,eje]).piezas.length,3)
 }
 console.log('Relevamiento OK')
+
+const perfil={fila:'A',col:0,nivel:1500,ejes:[100,900]}
+const vigas=[['VP257','A',0,1500],['VP257','B',0,1500]]
+const piloto=(perfiles,tramos=vigas)=>desdeRelevamiento({nombre:'QA',filasXZ:{A:0,B:1},tramos,perfiles})
+const prueba=piloto([perfil])
+assert.deepEqual(prueba.piezas.slice(2).map(p=>[p.tipoId,p.x,p.y,p.z,p.orientacion]),
+ [['STR257',.1,1.5,0,'z'],['STR257',.9,1.5,0,'z']])
+assert.ok(parseDesign(JSON.stringify(prueba)).items.every(i=>i.rendered))
+assert.throws(()=>piloto([perfil,perfil]),/repetido/)
+for(const ejes of [[],[0],[2570],[-1],[90.5],[NaN],[null]])assert.throws(()=>piloto([{...perfil,ejes}]))
+for(const extremo of [[],[['VP257','B',0,2000]],[['VP257','B',1,1500]],[['HO257','B',0,1500]],[['VP257','A',0,1500,'z']]]){
+ assert.throws(()=>piloto([perfil],[vigas[0],...extremo]),/extremo/)
+}
+assert.throws(()=>piloto([{...perfil,fila:'C'}]),/Vano/)
+console.log('Perfiles OK')
