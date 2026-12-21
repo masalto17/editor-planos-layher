@@ -43,3 +43,16 @@ for(const extremo of [[],[['VP257','B',0,2000]],[['VP257','B',1,1500]],[['HO257'
 }
 assert.throws(()=>piloto([{...perfil,fila:'C'}]),/Vano/)
 console.log('Perfiles OK')
+
+import {medirPerfiles} from './cotas.mjs'
+const copia=JSON.stringify(prueba)
+const cotas=medirPerfiles(prueba,1600)
+assert.deepEqual(cotas,prueba.piezas.slice(2).map(p=>({
+ id:p.id,baseMm:1555,topeMm:1635,asientoMm:55,sobrePisoMm:35
+})))
+assert.equal(medirPerfiles(prueba,1635)[0].sobrePisoMm,0)
+assert.equal(medirPerfiles(prueba,1650)[0].sobrePisoMm,-15)
+assert.deepEqual(medirPerfiles(doc,0),[])
+assert.throws(()=>medirPerfiles(prueba))
+assert.equal(JSON.stringify(prueba),copia)
+console.log('Cotas OK')

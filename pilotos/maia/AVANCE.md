@@ -66,3 +66,13 @@ Misma referencia de R02. Lámina 2 para la superficie, 3 a 5 para secciones y ex
 Pasaron npm run build, relevamiento, maia, persistencia, coincidencias y pruebas privadas de trazos, despiece y conservación íntegra de R02. Chromium local táctil emulado 360/390 px sin PWA, planta y alzado, visor original con todas las piezas, selección de perfil y diagonal por separado, borrado y deshacer con teclado, JSON 2.1, reapertura de copias editadas y restauradas y seis referencias contrastadas en PDF. El encuadre vertical sigue recortado. Sin Android físico. Muestra y cotejo en biblioteca privada, sin despliegue.
 
 Próximo paso: contrastar el asiento de los perfiles con un detalle de obra. El modelo original muestra su cara superior por encima del piso terminado. No ajustar alturas a ojo ni incorporar tableros. Sigue abierta la discrepancia entre las láminas 1 y 7 y faltan empalmes, PA y cubierta. Revisión de Hugo y luego de ingeniería.
+
+## 21/12/2026 · Corte de referencia y cotas de R03
+
+Corte de la lámina 6 de la misma obra en archivo privado independiente con eje local de fondo a frente. No hay abscisa confirmada para incorporarlo al modelo global. No sumar su despiece ni inferir simetría. Se cotejaron los pares de trazos de cada barra y los cordones y retículas superiores. Las dos bandas inferiores carecen de cotas suficientes. Las referencias son equivalencias de dibujo.
+
+La nueva función medirPerfiles compara vértices del visor original con el nivel externo sin cambiar el documento. Las secciones gráficas sobre las vigas de las láminas 3 a 5 dan un asiento más bajo que el desplazamiento del visor. El valor medido no constituye una cota confirmada. Se reprodujo el exceso de altura en todos los perfiles de R03. Sin tocar el visor ni sumar tableros.
+
+Pasaron npm run build, relevamiento.test.mjs, maia.test.mjs, persistencia.test.mjs y coincidencias.test.jsx. Chromium táctil emulado a 360 y 390 px sin PWA, planta, alzado y visor original con todas las piezas del corte representadas. Selección táctil, borrar y deshacer con teclado, JSON 2.1, reapertura de copias editadas y restauradas, cuatro totales de PDF verificados. Al abrir puede quedar recortado el alzado y en vertical también la perspectiva. El control de encuadre recuperó el alzado completo en ambos anchos y en escritorio. Sin Android físico. Evidencia y archivos de obra privados. Sin despliegue.
+
+Siguiente paso: obtener una sección acotada del asiento y la terminación, localizar el eje del corte y conciliar los apoyos antes de integrar. Pendientes empalmes, cubierta y PA. Primero Hugo y después ingeniería.
