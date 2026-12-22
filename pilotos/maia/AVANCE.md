@@ -96,3 +96,9 @@ Pasaron npm run build, carga.test.mjs, stringers.test.mjs, relevamiento.test.mjs
 Cotejo de la planta de lámina 1, placas y tacos de los alzados 3 a 5 y extremos de horizontales del nivel inferior de R03. La comparación de coordenadas normalizadas coincide punto por punto. Se identificaron símbolos repetidos en dos alzados, pero la diferencia con la cantidad declarada en lámina 7 persiste incluso contando cada posición una vez. La evidencia privada conserva el mapa y la extracción reproducible. No se deducen apoyos del inventario ni se eligen posiciones para eliminar.
 
 Pasaron apoyos.test.mjs, carga, stringers, relevamiento, prueba privada R03 con el modelo 3D original, maia, persistencia y npm run build. Sin cambios de interfaz ni del archivo editable. No se repitió la prueba móvil ni se publicó. Queda conciliar la lámina 7 con el autor antes de computar bases. Siguiente control independiente: cotejar desde el archivo editado los encuentros duplicados por eje y nivel, sin borrar piezas.
+
+## 22/12/2026 · Recuento operativo confirmado por Hugo
+
+Cerrada la consulta de cantidad para R03. Usar el total confirmado que coincide con planta, alzados y nodos del modelo, registrado en el control privado. La cifra de la lámina 7 queda como antecedente discrepante para revisión de ingeniería. No volver a pedir a Hugo el recuento. No se asignaron tipos de base ni se modificó el plano.
+
+Pasaron apoyos.test.mjs, control privado de R03 sin desvío operativo y npm run build. El control conserva ambos totales y distingue símbolos repetidos, faltantes y posiciones desplazadas aun con igual cantidad.

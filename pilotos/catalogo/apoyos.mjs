@@ -30,3 +30,12 @@ export function cotejarApoyos(doc, { planta, alzado, declarados, nivelMm }) {
   const repetidas=posiciones.filter(p=>p.planta>1||p.alzado>1)
   return {posiciones,diferencias,repetidas,nodos:nodos.size,desvio:nodos.size-declarados}
 }
+
+// Mantener separado el dato de la memoria del recuento operativo confirmado.
+export function revisarConteo(doc, evidencia, confirmados) {
+  if (!Number.isSafeInteger(confirmados) || confirmados <= 0) throw Error('Cantidad confirmada inválida')
+  const r = cotejarApoyos(doc, evidencia)
+  return {...r, declarados: evidencia.declarados, confirmados,
+    desvioOperativo: r.nodos - confirmados,
+    coincideConReferencia: r.nodos === confirmados && r.diferencias.length === 0}
+}
