@@ -76,3 +76,9 @@ La nueva función medirPerfiles compara vértices del visor original con el nive
 Pasaron npm run build, relevamiento.test.mjs, maia.test.mjs, persistencia.test.mjs y coincidencias.test.jsx. Chromium táctil emulado a 360 y 390 px sin PWA, planta, alzado y visor original con todas las piezas del corte representadas. Selección táctil, borrar y deshacer con teclado, JSON 2.1, reapertura de copias editadas y restauradas, cuatro totales de PDF verificados. Al abrir puede quedar recortado el alzado y en vertical también la perspectiva. El control de encuadre recuperó el alzado completo en ambos anchos y en escritorio. Sin Android físico. Evidencia y archivos de obra privados. Sin despliegue.
 
 Siguiente paso: obtener una sección acotada del asiento y la terminación, localizar el eje del corte y conciliar los apoyos antes de integrar. Pendientes empalmes, cubierta y PA. Primero Hugo y después ingeniería.
+
+## 22/12/2026 · Comparación de stringers para presupuesto
+
+El piloto permite comparar la cantidad de perfiles individuales del plano con opciones de tarima por módulo. La selección habitual solo rige para el presupuesto. Se informa si difiere de la referencia. Los resultados son alternativos, nunca se suman ni se trasladan a geometría, pesos o cargas. El espesor del fenólico informado por Hugo no resuelve la altura del asiento. Pendiente documentar el encastre y verificar cada variante con ingeniería. Sin cambios al modelo, visor, interfaz ni beta.
+
+Pasaron stringers.test.mjs, relevamiento.test.mjs, prueba privada R03, maia.test.mjs y npm run build.
