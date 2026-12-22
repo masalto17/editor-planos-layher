@@ -90,3 +90,9 @@ El encuadre depende ahora de la carga efectiva del documento, sin anticiparse al
 El piloto compararDocumento lee solo módulos con perfiles del patrón relevado. Agrupa por vano y nivel, comprueba ambos extremos, paso y duplicados y rechaza casos ambiguos. Los vanos sin perfiles no se cuentan. No ofrece equivalencia técnica ni modifica el archivo. En la muestra privada los resultados coinciden con el conteo por filas. Función de cálculo sin selector público.
 
 Pasaron npm run build, carga.test.mjs, stringers.test.mjs, relevamiento.test.mjs, persistencia, maia y coincidencias. En el corte privado se demoró la selección de archivo 650 ms y se comprobó encuadre automático del alzado en Chromium táctil 360 y 390 px, planta, edición, guardar, reabrir, deshacer y exportar PDF con cuatro totales. Sin Android físico ni nueva prueba 3D. Próximo paso: cotejar las posiciones de apoyo en planta contra las bases dibujadas en alzados, sin deducir códigos ni autorizar el armado.
+
+## 22/12/2026 · Posiciones de apoyo de R03
+
+Cotejo de la planta de lámina 1, placas y tacos de los alzados 3 a 5 y extremos de horizontales del nivel inferior de R03. La comparación de coordenadas normalizadas coincide punto por punto. Se identificaron símbolos repetidos en dos alzados, pero la diferencia con la cantidad declarada en lámina 7 persiste incluso contando cada posición una vez. La evidencia privada conserva el mapa y la extracción reproducible. No se deducen apoyos del inventario ni se eligen posiciones para eliminar.
+
+Pasaron apoyos.test.mjs, carga, stringers, relevamiento, prueba privada R03 con el modelo 3D original, maia, persistencia y npm run build. Sin cambios de interfaz ni del archivo editable. No se repitió la prueba móvil ni se publicó. Queda conciliar la lámina 7 con el autor antes de computar bases. Siguiente control independiente: cotejar desde el archivo editado los encuentros duplicados por eje y nivel, sin borrar piezas.
