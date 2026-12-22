@@ -486,6 +486,8 @@ export function useDisenoState() {
   }, []);
   // Aplica un diseño leído (IDB, localStorage o archivo). Proyectos anteriores a 2.1
   // pasan por migrarDiseno, que no reescribe ninguna propiedad existente.
+  // Señal local de carga. No se serializa ni cambia al editar piezas.
+  const [cargas, setCargas] = useState(0);
   const aplicarDiseno = useCallback((doc, nombreFallback) => {
     const d = migrarDiseno(doc);
     // La pila pertenece al documento. Deshacer no debe traer piezas del anterior.
@@ -509,6 +511,7 @@ export function useDisenoState() {
         : [{ id: 'A', nombre: 'A', z: 0 }];
       setFilas(derivadas); setFilaActivaId(derivadas[0].id);
     }
+    setCargas(n => n + 1);
     return d;
   }, []);
 
@@ -692,7 +695,7 @@ export function useDisenoState() {
     commit, undo, redo, copiar, pegar, duplicar, eliminarSeleccion, seleccionarTodo, flipMensulas,
     colocarPiezaAlzado, colocarDiagonalAlzado, colocarPiezaPlanta, colocarDiagonalPlanta, borrarTodo, nuevoDiseno,
     calcularSnapAlzado, calcularSnapPlanta, moverPiezas, moverPiezasZ, commitPiezasActuales,
-    aplicarDiseno, guardar, cargar, listarDisenos, eliminarDiseno,
+    cargas, aplicarDiseno, guardar, cargar, listarDisenos, eliminarDiseno,
     guardarComoArchivo, cargarDesdeArchivo,
     capas, toggleCapa, rotacionActiva, setRotacionActiva,
     colocarFestival, colocarArea, colocarRecorrido, colocarValladoRecorrido, colocarTorre, colocarEstructura, actualizarPiezas, rotarSeleccion,

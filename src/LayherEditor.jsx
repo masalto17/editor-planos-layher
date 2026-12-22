@@ -291,9 +291,9 @@ export default function LayherEditor() {
 
         {/* Canvas — siempre full flex-1 */}
         {vista === 'alzado'
-          ? <Alzado modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgAlzado} fitTrigger={fitTrigger}
+          ? <Alzado modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgAlzado} fitTrigger={fitTrigger + modelo.cargas}
               onStatusUpdate={({ mousePos: mp, zoom: z }) => { setMousePos(mp); setZoomLevel(z); }} />
-          : <Planta modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgPlanta} fitTrigger={fitTrigger}
+          : <Planta modelo={modelo} mostrarGrilla={mostrarGrilla} mostrarCotas={mostrarCotas} modoTecnico={modoTecnico} svgRefCb={setSvgPlanta} fitTrigger={fitTrigger + modelo.cargas}
               onStatusUpdate={({ mousePos: mp, zoom: z }) => { setMousePos(mp); setZoomLevel(z); }} />}
 
         {/* Panel de validaciones — overlay sobre canvas */}
@@ -370,10 +370,10 @@ export default function LayherEditor() {
           nombreActual={modal === 'guardarComo' ? '' : modelo.nombreDiseno}
           listarDisenos={modelo.listarDisenos}
           onGuardar={(n) => { modelo.guardar(n); setModal(null); }}
-          onCargar={(n) => { modelo.cargar(n); setModal(null); setTimeout(zoomEncuadrar, 100); }}
+          onCargar={(n) => { modelo.cargar(n); setModal(null); }}
           onEliminar={modelo.eliminarDiseno}
           onGuardarArchivo={async (n) => { await modelo.guardarComoArchivo(n); setModal(null); }}
-          onCargarArchivo={async () => { await modelo.cargarDesdeArchivo(); setModal(null); setTimeout(zoomEncuadrar, 100); }}
+          onCargarArchivo={async () => { await modelo.cargarDesdeArchivo(); setModal(null); }}
           onCerrar={() => setModal(null)}
         />
       )}
@@ -410,7 +410,6 @@ export default function LayherEditor() {
             modelo.aplicarDiseno(doc, doc.nombre);
             modelo.setPiezasSeleccionadas([]);
             setMostrarPlantillas(false);
-            setTimeout(zoomEncuadrar, 100);
           }}
           onCargar={handleCargarPlantilla}
           onCerrar={() => setMostrarPlantillas(false)}

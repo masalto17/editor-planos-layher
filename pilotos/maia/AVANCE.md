@@ -82,3 +82,11 @@ Siguiente paso: obtener una sección acotada del asiento y la terminación, loca
 El piloto permite comparar la cantidad de perfiles individuales del plano con opciones de tarima por módulo. La selección habitual solo rige para el presupuesto. Se informa si difiere de la referencia. Los resultados son alternativos, nunca se suman ni se trasladan a geometría, pesos o cargas. El espesor del fenólico informado por Hugo no resuelve la altura del asiento. Pendiente documentar el encastre y verificar cada variante con ingeniería. Sin cambios al modelo, visor, interfaz ni beta.
 
 Pasaron stringers.test.mjs, relevamiento.test.mjs, prueba privada R03, maia.test.mjs y npm run build.
+
+## 22/12/2026 · Encuadre tras la lectura y cantidades por vano
+
+El encuadre depende ahora de la carga efectiva del documento, sin anticiparse al selector de archivos. La señal es local, no forma parte del JSON ni cambia con una edición. Ayuda actualizada. Sin cambios de visor, publicación o almacenamiento.
+
+El piloto compararDocumento lee solo módulos con perfiles del patrón relevado. Agrupa por vano y nivel, comprueba ambos extremos, paso y duplicados y rechaza casos ambiguos. Los vanos sin perfiles no se cuentan. No ofrece equivalencia técnica ni modifica el archivo. En la muestra privada los resultados coinciden con el conteo por filas. Función de cálculo sin selector público.
+
+Pasaron npm run build, carga.test.mjs, stringers.test.mjs, relevamiento.test.mjs, persistencia, maia y coincidencias. En el corte privado se demoró la selección de archivo 650 ms y se comprobó encuadre automático del alzado en Chromium táctil 360 y 390 px, planta, edición, guardar, reabrir, deshacer y exportar PDF con cuatro totales. Sin Android físico ni nueva prueba 3D. Próximo paso: cotejar las posiciones de apoyo en planta contra las bases dibujadas en alzados, sin deducir códigos ni autorizar el armado.
