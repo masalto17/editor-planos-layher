@@ -102,3 +102,11 @@ Pasaron apoyos.test.mjs, carga, stringers, relevamiento, prueba privada R03 con 
 Cerrada la consulta de cantidad para R03. Usar el total confirmado que coincide con planta, alzados y nodos del modelo, registrado en el control privado. La cifra de la lámina 7 queda como antecedente discrepante para revisión de ingeniería. No volver a pedir a Hugo el recuento. No se asignaron tipos de base ni se modificó el plano.
 
 Pasaron apoyos.test.mjs, control privado de R03 sin desvío operativo y npm run build. El control conserva ambos totales y distingue símbolos repetidos, faltantes y posiciones desplazadas aun con igual cantidad.
+
+## 24/12/2026 · Superposiciones al unir módulos
+
+En Validaciones se pueden localizar tornillones, collarines y parantes superpuestos por familia, eje y tramo vertical en milímetros. Seleccionar grupo abre el alzado correspondiente. El control conserva el despiece, ignora contactos de extremo y evita seleccionar identificadores ambiguos. Es una alerta geométrica sin dictamen estructural.
+
+Pasaron npm run build, pruebas de catálogo, panel, coincidencias, persistencia, MAIA y controles privados de R03 del plano anual. Chromium con emulación táctil a 360 y 390 px comprobó planta, alzado, edición, deshacer, guardado, reapertura, JSON 2.1 y PDF. El visor 3D original representó todas las piezas también en escritorio. Sigue pendiente el ajuste del encuadre vertical inicial y la prueba en Android físico.
+
+En una copia sintética aparte con tres pares agregados se verificaron los tres avisos, navegación, borrado manual del grupo elegido, deshacer y reapertura a ambos anchos. No se incorporaron esas piezas al modelo de referencia. Siguen excluidos los componentes sin especificación, incluidos techo y PA. Sin despliegue. Próximo paso: permitir seleccionar una sola pieza de un par coincidente para revisar y corregir sin eliminar ambas.

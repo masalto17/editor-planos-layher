@@ -1,3 +1,4 @@
+import { encuentros } from '../modelo/encuentros.js'
 import Coincidencias from './Coincidencias.jsx'
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronRight, CheckCircle2, X } from 'lucide-react';
@@ -190,14 +191,15 @@ function validar(piezas, filas) {
 }
 
 // ─── Componente de UI ────────────────────────────────────────
-export default function ValidacionesEstructura({ piezas, filas, setPiezasSeleccionadas, visible, onCerrar }) {
+export default function ValidacionesEstructura({ piezas, filas, setPiezasSeleccionadas, visible, onCerrar, verFila }) {
   const [expandido, setExpandido] = useState(null);
+  const cruces = useMemo(() => visible ? encuentros(piezas, filas) : [], [visible,piezas,filas]);
   const avisos = useMemo(() => validar(piezas, filas), [piezas, filas]);
 
   if (!visible) return null;
 
   const errores = avisos.filter(a => a.tipo === 'error').length;
-  const advertencias = avisos.filter(a => a.tipo === 'advertencia').length;
+  const advertencias = avisos.filter(a => a.tipo === 'advertencia').length + cruces.length;
 
   return (
     <div className="absolute top-12 right-2 z-40 w-80 max-w-[95vw] max-h-[70vh] bg-white rounded-lg shadow-2xl border border-gray-300 flex flex-col overflow-hidden">
@@ -213,6 +215,22 @@ export default function ValidacionesEstructura({ piezas, filas, setPiezasSelecci
         </div>
       </div>
       <div className="overflow-y-auto p-2 space-y-1.5">
+        {cruces.length > 0 && <details className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-gray-900">
+          <summary className="cursor-pointer font-bold py-2">Piezas superpuestas · {cruces.length} {cruces.length===1?'grupo':'grupos'}</summary>
+          <p>Revisá estos ejes antes de contar materiales. El despiece conserva todas las piezas.</p>
+          {cruces.map((g,i) => <div key={i} className="mt-2 border-t border-amber-300 pt-2">
+            <strong>{g.familia} × {g.ids.length} · {g.exacto?'Mismo tramo':'Solape parcial'}</strong>
+            <p>{g.fila && 'Fila '+(g.fila.nombre || g.fila.id)+' · '}X {g.x} · Z {g.z} mm</p>
+            <p>Grupo de Y {g.inicio} a {g.fin} mm</p>
+            {g.seleccionable && setPiezasSeleccionadas
+              ? <button type="button" className="mt-1 bg-white rounded border px-3 py-3 font-semibold" onClick={()=>{
+                  if (g.fila) verFila?.(g.fila.id)
+                  setPiezasSeleccionadas(g.ids)
+                  onCerrar()
+                }}>Seleccionar grupo</button>
+              : <p>Revisá los identificadores antes de seleccionar.</p>}
+          </div>)}
+        </details>}
         <Coincidencias piezas={piezas} filas={filas} seleccionar={ids => {
           setPiezasSeleccionadas(ids);
           onCerrar();

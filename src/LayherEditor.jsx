@@ -300,6 +300,7 @@ export default function LayherEditor() {
         <ValidacionesEstructura
           piezas={modelo.piezas} filas={modelo.filas}
           setPiezasSeleccionadas={modelo.setPiezasSeleccionadas}
+          verFila={id => { modelo.setFilaActivaId(id); setVista('alzado'); zoomEncuadrar(); }}
           visible={mostrarValidaciones}
           onCerrar={() => setMostrarValidaciones(false)}
         />
