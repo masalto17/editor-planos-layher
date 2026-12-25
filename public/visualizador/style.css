@@ -215,6 +215,14 @@ h1 {
   color: #111;
 }
 
+/* Sectores visibles y ficha de la pieza tocada */
+.sectores { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; }
+.sectores[hidden], .ficha[hidden] { display: none; }
+.sectores button { font-size: 13px; min-height: 40px; padding: 8px 12px; color: #777; text-decoration: line-through; }
+.sectores button[aria-pressed=true] { background: #111; border-color: #111; color: #fff; text-decoration: none; }
+.sectores button:first-child { text-decoration: none; }
+.ficha { position: absolute; top: 72px; left: 18px; max-width: calc(100% - 36px); padding: 8px 12px; background: #e30613; color: #fff; border-radius: 5px; font-size: 13px; pointer-events: none; }
+
 /* Escala gráfica de las proyecciones ortogonales */
 .escala[hidden] { display: none; }
 .escala {
@@ -576,6 +584,15 @@ footer p {
 
   .bottomcontrols > span {
     display: none;
+  }
+
+  .sectores {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .sectores button {
+    flex: none;
   }
 
   .bottomcontrols {

@@ -22,11 +22,18 @@ python3 -m http.server 5197 --bind 127.0.0.1 --directory /Users/hdb/.codex/visua
 - Representa piezas conocidas del editor de planos: verticales, horizontales, plataformas, barandillas, rodapies, diagonales, bases, collarines, celosias y perfiles principales.
 - Mejora visualmente verticales con rosetas 3D, horizontales con cabezales, plataformas con nervaduras y materiales metalicos diferenciados.
 - Agrega una segunda capa visual para plataformas, vigas puente U, horizontales U, vigas IPN y celosias/truss, con perfiles y triangulaciones mas reconocibles.
-- Las piezas importadas o categorias no conocidas aparecen marcadas como no representadas.
+- Las piezas importadas se dibujan con su contorno guardado; las categorias no conocidas aparecen marcadas como no representadas.
 - La visualizacion no verifica cargas, uniones ni viabilidad constructiva.
 - Mantiene el HTML puro, sin build local.
 - Usa Three.js desde CDN. Para una integracion final conviene fijar la dependencia dentro del proyecto.
 - Incluye modo de presentacion cliente: vistas base, vistas guardadas en el navegador, recorrido automatico, pantalla limpia y captura PNG de la vista actual.
+
+## Dibujo por lotes, sectores y encuadre
+
+- `viewer.mjs` agrupa los tramos en instancias por forma y material. La selección, la categoría y los sectores rearman los lotes; orbitar no recalcula sombras.
+- `sectores.mjs` define los botones de mostrar u ocultar. Usa `_sector` (texto opcional en cada pieza), después `grupo.nombre` y, si no hay ninguno, la familia de la pieza. No modifica el archivo.
+- `encuadre.mjs` calcula la distancia para que el diseño entre completo, también en vertical.
+- Ejes: el alzado se mira desde +Z. Con la fila A al frente en Z = 0, las filas de atrás van en Z negativo. «Otro lado» muestra el diseño desde el lado opuesto.
 
 ## Sellos obligatorios
 

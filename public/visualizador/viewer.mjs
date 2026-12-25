@@ -1,6 +1,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js';
 import { parseDesign } from './model.mjs';
+import { sectorizar } from './sectores.mjs';
+import { distanciaEncuadre } from './encuadre.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const sceneHost = $('#scene');
@@ -11,6 +14,9 @@ let category = '';
 let selected = -1;
 let style = 'premium';
 let explode = 0;
+let sectores = { nombres: [], de: [] };
+const ocultos = new Set();
+let encuadreAutomatico = true;
 let loadToken = 0;
 let raf = 0;
 let presentationViews = [];
@@ -24,13 +30,22 @@ renderer.setSize(sceneHost.clientWidth, sceneHost.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// La sombra solo se recalcula cuando cambia la escena, no en cada cuadro al orbitar.
+renderer.shadowMap.autoUpdate = false;
 renderer.domElement.tabIndex = 0;
 renderer.domElement.setAttribute('aria-label', 'Vista 3D del diseño. Arrastrá para orbitar, dos dedos para desplazar y pinch o rueda para acercar.');
 sceneHost.append(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x10100f);
-const niebla = new THREE.Fog(0x10100f, 22, 68);
+const FONDO = 0x1e2022;
+scene.background = new THREE.Color(FONDO);
+// Los metales reflejan un entorno neutro; sin él, un tubo galvanizado se ve casi negro.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.85;
+pmrem.dispose();
+// El alcance de la niebla se ajusta al tamaño de cada diseño (ajustarAmbiente).
+const niebla = new THREE.Fog(FONDO, 60, 240);
 scene.fog = niebla;
 
 // Perspectiva para la vista general; Alzado, Planta y Lateral son proyecciones ortogonales:
@@ -73,10 +88,10 @@ grid.material.transparent = true;
 grid.material.opacity = 0.16;
 scene.add(grid);
 
-const hemi = new THREE.HemisphereLight(0xffffff, 0x3a332c, 2.2);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x4a453f, 0.9);
 scene.add(hemi);
 
-const key = new THREE.DirectionalLight(0xffffff, 3.4);
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
 key.position.set(-10, 16, 8);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -86,7 +101,7 @@ key.shadow.camera.left = -26;
 key.shadow.camera.right = 26;
 key.shadow.camera.top = 26;
 key.shadow.camera.bottom = -26;
-scene.add(key);
+scene.add(key, key.target);
 
 const rim = new THREE.PointLight(0xe30613, 28, 36);
 rim.position.set(12, 7, -10);
@@ -176,161 +191,67 @@ function rotuloSprite(texto) {
   return sprite;
 }
 
-const geometries = {
-  rosette: new THREE.TorusGeometry(0.061, 0.006, 8, 24),
-  tubeCap: new THREE.CylinderGeometry(1, 1, 0.012, 18),
-  wedge: new THREE.BoxGeometry(0.12, 0.055, 0.065),
-  platformRib: new THREE.BoxGeometry(0.018, 0.016, 1),
+// ─── Dibujo por lotes ───────────────────────────────────────
+// Cada tramo es una instancia de una forma unitaria y las caras se unen por material.
+// Un escenario de miles de piezas se dibuja con decenas de lotes en lugar de miles de mallas.
+const formas = {
+  tubo: new THREE.CylinderGeometry(1, 1, 1, 12),
+  fino: new THREE.CylinderGeometry(1, 1, 1, 6),
+  caja: new THREE.BoxGeometry(1, 1, 1),
+  roseta: new THREE.TorusGeometry(0.061, 0.007, 6, 16),
 };
+let partes = []; // { forma, matriz | pts, indice, origen, primitiva, material }
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-const pieceMeshes = new Map();
+const EJE_Y = new THREE.Vector3(0, 1, 0);
+const GIRO_ROSETA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+const SIN_GIRO = new THREE.Quaternion();
+const vector = (p) => new THREE.Vector3(p[0], p[1], p[2]);
+const matriz = (pos, giro, escala) => new THREE.Matrix4().compose(pos, giro, escala);
 
-function lineMesh(a, b, radius, primitive) {
-  const start = new THREE.Vector3(a[0], a[1], a[2]);
-  const end = new THREE.Vector3(b[0], b[1], b[2]);
-  const mid = start.clone().add(end).multiplyScalar(0.5);
+function lineParts(primitive) {
+  const start = vector(primitive.a), end = vector(primitive.b);
   const dir = end.clone().sub(start);
   const length = dir.length();
-  if (!length) return null;
-  const radial = primitive.kind === 'rosette' || primitive.kind === 'grating' ? 8 : 18;
-  const geometry = new THREE.CylinderGeometry(Math.max(radius, 0.003), Math.max(radius, 0.003), length, radial, 1);
-  const mesh = new THREE.Mesh(geometry, chooseMaterial(primitive));
-  mesh.position.copy(mid);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-  mesh.castShadow = primitive.kind !== 'grating';
-  mesh.receiveShadow = true;
-  enrichLine(mesh, length, radius, primitive);
-  return mesh;
-}
-
-function enrichLine(mesh, length, radius, primitive) {
+  if (!length) return;
   const item = model.items[primitive.index];
-  if (primitive.kind === 'rosette') {
-    mesh.material = materials.rosette;
-    return;
-  }
-  if (primitive.kind === 'grating') {
-    mesh.material = materials.edge;
-    return;
-  }
-  if (['imported', 'envelope', 'festival', 'festivalNegro', 'route', 'marker'].includes(primitive.kind)) return;
-  if (primitive.kind === 'head') {
-    mesh.material = materials.head;
-    return;
-  }
+  // El anillo de addRosette ya representa la roseta del parante: no se dibuja dos veces.
+  if (primitive.kind === 'rosette' && item.category === 'vertical') return;
+  const radius = Math.max(primitive.r, 0.003);
+  const mid = start.clone().add(end).multiplyScalar(0.5);
+  const giro = new THREE.Quaternion().setFromUnitVectors(EJE_Y, dir.normalize());
+  const fino = radius < 0.0121;
+  const sumar = (forma, m, material) => partes.push({ forma, matriz: m, indice: primitive.index, origen: primitive.a, primitiva: primitive, material });
+  const fijo = { rosette: materials.rosette, grating: materials.edge, head: materials.head }[primitive.kind] ?? null;
+  sumar(fino ? 'fino' : 'tubo', matriz(mid, giro, new THREE.Vector3(radius, length, radius)), fijo);
+  if (fijo || ['imported', 'envelope', 'festival', 'festivalNegro', 'route', 'marker'].includes(primitive.kind)) return;
+
+  const base = matriz(mid, giro, new THREE.Vector3(1, 1, 1));
+  const local = (forma, pos, q, escala, material) => sumar(forma, base.clone().multiply(matriz(pos, q, escala)), material);
+  const tapa = Math.max(radius * 1.35, 0.02);
+  const puntas = () => { for (const y of [-length / 2, length / 2]) local('tubo', new THREE.Vector3(0, y, 0), SIN_GIRO, new THREE.Vector3(tapa, 0.012, tapa), materials.head); };
   if (item.category === 'vertical') {
-    const total = Math.max(0, Number(item.raw.largo) || length);
-    for (let y = -length / 2; y <= length / 2 + 0.001; y += 0.5) addRosette(mesh, y);
-    addTubeCap(mesh, -length / 2, radius);
-    addTubeCap(mesh, length / 2, radius);
-    if (total > 2.5) addSleeve(mesh, 0, radius);
+    for (let y = -length / 2; y <= length / 2 + 0.001; y += 0.5) local('roseta', new THREE.Vector3(0, y, 0), GIRO_ROSETA, new THREE.Vector3(1, 1, 1), materials.rosette);
+    puntas();
+    if (length > 2.5) local('tubo', new THREE.Vector3(), SIN_GIRO, new THREE.Vector3(radius * 1.38, 0.14, radius * 1.38), materials.head);
   } else if (item.category === 'horizontalO' || item.category === 'barandilla') {
-    addTubeCap(mesh, -length / 2, radius);
-    addTubeCap(mesh, length / 2, radius);
-    addWedge(mesh, -length / 2 + 0.055, -1);
-    addWedge(mesh, length / 2 - 0.055, 1);
-  } else if (item.category === 'diagonal' || item.category === 'diagonalPlanta') {
-    addTubeCap(mesh, -length / 2, radius);
-    addTubeCap(mesh, length / 2, radius);
+    puntas();
+    for (const lado of [-1, 1]) local('caja', new THREE.Vector3(0.018 * lado, lado * (length / 2 - 0.055), 0), SIN_GIRO, new THREE.Vector3(0.12, 0.055, 0.065), materials.head);
+  } else if (['diagonal', 'diagonalPlanta', 'diagonalLateral'].includes(item.category)) {
+    puntas();
   }
 }
 
-function addRosette(parent, y) {
-  const rosette = new THREE.Mesh(geometries.rosette, materials.rosette);
-  rosette.userData.detailMaterial = materials.rosette;
-  rosette.rotation.x = Math.PI / 2;
-  rosette.position.y = y;
-  rosette.castShadow = true;
-  rosette.receiveShadow = true;
-  parent.add(rosette);
-}
-
-function addTubeCap(parent, y, radius) {
-  const cap = new THREE.Mesh(geometries.tubeCap, materials.head);
-  cap.userData.detailMaterial = materials.head;
-  cap.scale.set(Math.max(radius * 1.35, 0.02), 1, Math.max(radius * 1.35, 0.02));
-  cap.position.y = y;
-  cap.castShadow = true;
-  parent.add(cap);
-}
-
-function addSleeve(parent, y, radius) {
-  const sleeve = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 1.38, radius * 1.38, 0.14, 18),
-    materials.head
-  );
-  sleeve.userData.detailMaterial = materials.head;
-  sleeve.position.y = y;
-  sleeve.castShadow = true;
-  parent.add(sleeve);
-}
-
-function addWedge(parent, y, direction) {
-  const wedge = new THREE.Mesh(geometries.wedge, materials.head);
-  wedge.userData.detailMaterial = materials.head;
-  wedge.position.y = y;
-  wedge.position.x = 0.018 * direction;
-  wedge.castShadow = true;
-  wedge.receiveShadow = true;
-  parent.add(wedge);
-}
-
-function faceMesh(points, primitive) {
-  if (points.length < 3) return null;
-  const shape = points.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
-  const center = shape.reduce((sum, value) => sum.add(value), new THREE.Vector3()).multiplyScalar(1 / shape.length);
-  const vertices = [];
-  for (let i = 1; i < shape.length - 1; i++) {
-    vertices.push(
-      shape[0].clone().sub(center),
-      shape[i].clone().sub(center),
-      shape[i + 1].clone().sub(center)
-    );
-  }
-  const geometry = new THREE.BufferGeometry().setFromPoints(vertices);
-  geometry.setIndex(vertices.map((_, i) => i));
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, primitive.kind === 'plate' ? faceMaterial(points) : chooseMaterial(primitive));
-  mesh.position.copy(center);
-  mesh.castShadow = primitive.kind !== 'area';
-  mesh.receiveShadow = true;
-  enrichFace(mesh, points, primitive);
-  return mesh;
+function faceParts(primitive) {
+  if (primitive.pts.length < 3) return;
+  partes.push({ forma: 'cara', pts: primitive.pts, indice: primitive.index, origen: primitive.pts[0], primitiva: primitive, material: null });
 }
 
 function faceMaterial(points) {
-  const normal = new THREE.Vector3()
-    .crossVectors(
-      new THREE.Vector3().subVectors(new THREE.Vector3(...points[1]), new THREE.Vector3(...points[0])),
-      new THREE.Vector3().subVectors(new THREE.Vector3(...points[2]), new THREE.Vector3(...points[0]))
-    )
-    .normalize();
+  const o = vector(points[0]);
+  const normal = new THREE.Vector3().crossVectors(vector(points[1]).sub(o), vector(points[2]).sub(o)).normalize();
   return Math.abs(normal.y) > 0.7 ? materials.platformTop : materials.platform;
-}
-
-function enrichFace(mesh, points, primitive) {
-  const item = model.items[primitive.index];
-  if (item.category !== 'plataforma') return;
-  const xs = points.map((point) => point[0]);
-  const zs = points.map((point) => point[2]);
-  const ys = points.map((point) => point[1]);
-  const width = Math.max(...zs) - Math.min(...zs);
-  const length = Math.max(...xs) - Math.min(...xs);
-  if (width < 0.05 || length < 0.05) return;
-  const topY = Math.max(...ys);
-  const centerX = (Math.max(...xs) + Math.min(...xs)) / 2;
-  const centerZ = (Math.max(...zs) + Math.min(...zs)) / 2;
-  if (Math.abs(mesh.position.y - topY) > 0.04) return;
-  for (let x = Math.min(...xs) + 0.16; x < Math.max(...xs) - 0.05; x += 0.16) {
-    const rib = new THREE.Mesh(geometries.platformRib, materials.edge);
-    rib.userData.detailMaterial = materials.edge;
-    rib.scale.z = width;
-    rib.position.set(x - centerX, 0.012, centerZ - mesh.position.z);
-    rib.castShadow = false;
-    mesh.add(rib);
-  }
 }
 
 function chooseMaterial(primitive) {
@@ -352,66 +273,52 @@ function chooseMaterial(primitive) {
   return materials.tube;
 }
 
-function setMeshState(mesh, primitive) {
-  const item = model.items[primitive.index];
-  const visibleByCategory = !category || item.category === category;
-  mesh.visible = visibleByCategory;
-  if (!visibleByCategory) return;
-  setObjectMaterial(mesh, primitive.index === selected ? materials.selected : chooseMaterial(primitive));
-  const propia = primitive.kind === 'area' ? OPACIDAD_AREA : OPACIDAD_CHAPA[primitive.kind];
-  mesh.userData.baseOpacity = (selected < 0 || primitive.index === selected ? 1 : 0.2) * (propia ?? 1);
-  if (primitive.index !== selected || propia != null) {
-    setObjectOpacity(mesh, mesh.userData.baseOpacity);
+const variantes = new Map();
+function conOpacidad(material, opacidad) {
+  const clave = `${material.uuid}:${opacidad.toFixed(3)}`;
+  if (!variantes.has(clave)) {
+    const m = material.clone();
+    m.transparent = true;
+    m.opacity = opacidad;
+    m.depthWrite = false;
+    variantes.set(clave, m);
   }
-  const source = primitive.type === 'face' ? primitive.pts[0] : primitive.source ?? primitive.a;
-  const direction = new THREE.Vector3(
-    source[0] - model.center[0],
-    0,
-    source[2] - model.center[2]
-  );
-  if (direction.length() > 0.001) direction.normalize().multiplyScalar(explode);
-  mesh.position.add(direction);
+  const m = variantes.get(clave);
+  m.color.copy(material.color);
+  return m;
 }
 
-function setObjectMaterial(object, material) {
-  const isSelected = material === materials.selected;
-  object.traverse((child) => {
-    if (child.isMesh) child.material = isSelected ? material : (child.userData.detailMaterial ?? material);
-  });
+const pieceVisible = (index) => (!category || model.items[index].category === category) && !ocultos.has(sectores.de[index]);
+
+function materialDeParte(parte) {
+  if (parte.indice === selected) return materials.selected;
+  const p = parte.primitiva;
+  const base = parte.material ?? (p?.type === 'face' && p.kind === 'plate' && style !== 'technical' ? faceMaterial(parte.pts) : chooseMaterial(p));
+  const propia = p?.kind === 'area' ? OPACIDAD_AREA : OPACIDAD_CHAPA[p?.kind];
+  const opacidad = (selected < 0 ? 1 : 0.2) * (propia ?? 1);
+  return opacidad < 1 ? conOpacidad(base, opacidad) : base;
 }
 
-function setObjectOpacity(object, opacity) {
-  object.traverse((child) => {
-    if (!child.isMesh) return;
-    child.material = child.material.clone();
-    child.material.transparent = true;
-    child.material.opacity = opacity;
-  });
+function limpiarLotes() {
+  for (const lote of root.children) {
+    if (lote.isInstancedMesh) lote.dispose(); else lote.geometry.dispose();
+  }
+  root.clear();
 }
 
 function resetRoot() {
   labelLayer.children.forEach(sp => { sp.material.map?.dispose(); sp.material.dispose(); });
   labelLayer.clear();
-  root.clear();
+  limpiarLotes();
   dimensionLayer.clear();
   ghostLayer.clear();
-  pieceMeshes.clear();
+  partes = [];
 }
 
 function buildScene() {
   resetRoot();
   if (!model) return;
-  model.primitives.forEach((primitive) => {
-    const mesh = primitive.type === 'face'
-      ? faceMesh(primitive.pts, primitive)
-      : lineMesh(primitive.a, primitive.b, primitive.r, primitive);
-    if (!mesh) return;
-    mesh.userData.index = primitive.index;
-    mesh.userData.primitive = primitive;
-    root.add(mesh);
-    if (!pieceMeshes.has(primitive.index)) pieceMeshes.set(primitive.index, []);
-    pieceMeshes.get(primitive.index).push(mesh);
-  });
+  for (const primitive of model.primitives) (primitive.type === 'face' ? faceParts : lineParts)(primitive);
   addPieceSpecificGeometry();
   for (const l of model.labels ?? []) {
     const sp = rotuloSprite(l.text);
@@ -422,28 +329,87 @@ function buildScene() {
   referencia.position.set(model.min[0] - 1.2, 0, model.max[2] + 1.2);
   referencia.visible = mostrarPersona;
   buildDimensions();
+  ajustarAmbiente();
   applyVisualState();
   frameModel();
 }
 
+// Niebla, sombra y alcance de la cámara proporcionales al diseño abierto.
+function ajustarAmbiente() {
+  const c = vector(model.center);
+  const radio = Math.max(Math.hypot(...model.max.map((v, i) => v - model.min[i])) / 2, 3);
+  niebla.near = radio * 8;
+  niebla.far = radio * 26;
+  controls.maxDistance = Math.max(100, radio * 14);
+  key.position.set(c.x - radio * 0.7, c.y + radio * 1.3, c.z + radio * 0.9);
+  key.target.position.copy(c);
+  Object.assign(key.shadow.camera, { left: -radio, right: radio, top: radio, bottom: -radio, near: 0.5, far: radio * 4 });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.normalBias = radio / 600;
+  rim.position.set(c.x + radio, c.y + radio * 0.5, c.z - radio);
+  rim.distance = radio * 3;
+  floor.position.x = grid.position.x = c.x;
+  floor.position.z = grid.position.z = c.z;
+}
+
+function desplazamiento(parte) {
+  if (!explode) return [0, 0];
+  const dx = parte.origen[0] - model.center[0], dz = parte.origen[2] - model.center[2];
+  const l = Math.hypot(dx, dz);
+  return l > 0.001 ? [dx / l * explode, dz / l * explode] : [0, 0];
+}
+
 function applyVisualState() {
   if (!model) return;
-  root.children.forEach((mesh) => {
-    const primitive = mesh.userData.primitive;
-    const original = primitive.type === 'detail'
-      ? { meshPosition: primitive.position, meshQuaternion: primitive.quaternion }
-      : primitive.type === 'face'
-      ? centroid(primitive.pts)
-      : midpoint(primitive.a, primitive.b);
-    mesh.position.copy(original.meshPosition);
-    mesh.quaternion.copy(original.meshQuaternion ?? new THREE.Quaternion());
-    setMeshState(mesh, primitive);
-  });
+  limpiarLotes();
+  const lotes = new Map();
+  for (const parte of partes) {
+    if (!pieceVisible(parte.indice)) continue;
+    const material = materialDeParte(parte);
+    const clave = `${parte.forma}:${material.uuid}`;
+    if (!lotes.has(clave)) lotes.set(clave, { forma: parte.forma, material, partes: [] });
+    lotes.get(clave).partes.push(parte);
+  }
+  const m = new THREE.Matrix4();
+  for (const { forma, material, partes: lista } of lotes.values()) {
+    let lote;
+    const indices = [];
+    if (forma === 'cara') {
+      const pos = [];
+      for (const parte of lista) {
+        const [ox, oz] = desplazamiento(parte), p = parte.pts;
+        for (let i = 1; i < p.length - 1; i++) {
+          for (const v of [p[0], p[i], p[i + 1]]) pos.push(v[0] + ox, v[1], v[2] + oz);
+          indices.push(parte.indice);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geometry.computeVertexNormals();
+      lote = new THREE.Mesh(geometry, material);
+    } else {
+      lote = new THREE.InstancedMesh(formas[forma], material, lista.length);
+      lista.forEach((parte, i) => {
+        const [ox, oz] = desplazamiento(parte);
+        m.copy(parte.matriz);
+        m.elements[12] += ox;
+        m.elements[14] += oz;
+        lote.setMatrixAt(i, m);
+        indices.push(parte.indice);
+      });
+    }
+    lote.userData.indices = indices;
+    lote.castShadow = forma !== 'fino' && !material.transparent;
+    lote.receiveShadow = true;
+    root.add(lote);
+  }
   document.body.classList.toggle('technical', style === 'technical');
-  scene.background.set(style === 'technical' ? 0xf5f5f2 : 0x10100f);
+  scene.background.set(style === 'technical' ? 0xf5f5f2 : FONDO);
+  scene.environmentIntensity = style === 'technical' ? 0.5 : 0.85;
   niebla.color.copy(scene.background);
   floor.visible = style !== 'technical';
   grid.material.opacity = style === 'technical' ? 0.13 : 0.16;
+  renderer.shadowMap.needsUpdate = true;
   requestRender();
 }
 
@@ -535,44 +501,18 @@ function addOrientedBox(item, length, height, width, options = {}) {
   const y = Number(options.y ?? 0);
   const cross = Number(options.cross ?? 0);
   const material = options.material ?? materials.profile;
-  const geometry = p.orientacion === 'z'
-    ? new THREE.BoxGeometry(width, height, length)
-    : new THREE.BoxGeometry(length, height, width);
-  const mesh = new THREE.Mesh(geometry, material);
-  const center = pointOnPiece(p, u + length / 2, y, cross);
-  mesh.position.set(center[0], center[1], center[2]);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  addDetailObject(item, mesh, pointOnPiece(p, u, 0, cross), material);
+  const medidas = p.orientacion === 'z' ? new THREE.Vector3(width, height, length) : new THREE.Vector3(length, height, width);
+  const centro = vector(pointOnPiece(p, u + length / 2, y, cross));
+  partes.push({ forma: 'caja', matriz: matriz(centro, SIN_GIRO, medidas), indice: item.index, origen: pointOnPiece(p, u, 0, cross), primitiva: null, material });
 }
 
 function addDetailTube(item, a, b, radius, material) {
-  const start = new THREE.Vector3(...a);
-  const end = new THREE.Vector3(...b);
-  const dir = end.clone().sub(start);
+  const start = vector(a), dir = vector(b).sub(start);
   const length = dir.length();
   if (!length) return;
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 14, 1), material);
-  mesh.position.copy(start.clone().add(end).multiplyScalar(0.5));
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  addDetailObject(item, mesh, a, material);
-}
-
-function addDetailObject(item, object, source, material) {
-  object.userData.detailMaterial = material;
-  object.userData.index = item.index;
-  object.userData.primitive = {
-    type: 'detail',
-    index: item.index,
-    source,
-    position: object.position.clone(),
-    quaternion: object.quaternion.clone(),
-  };
-  root.add(object);
-  if (!pieceMeshes.has(item.index)) pieceMeshes.set(item.index, []);
-  pieceMeshes.get(item.index).push(object);
+  const mid = start.addScaledVector(dir, 0.5);
+  const giro = new THREE.Quaternion().setFromUnitVectors(EJE_Y, dir.normalize());
+  partes.push({ forma: radius < 0.0121 ? 'fino' : 'tubo', matriz: matriz(mid, giro, new THREE.Vector3(radius, length, radius)), indice: item.index, origen: a, primitiva: null, material });
 }
 
 function pointOnPiece(piece, u = 0, y = 0, cross = 0) {
@@ -582,21 +522,6 @@ function pointOnPiece(piece, u = 0, y = 0, cross = 0) {
   return piece.orientacion === 'z'
     ? [x + cross, baseY + y, z + u]
     : [x + u, baseY + y, z + cross];
-}
-
-function midpoint(a, b) {
-  const start = new THREE.Vector3(a[0], a[1], a[2]);
-  const end = new THREE.Vector3(b[0], b[1], b[2]);
-  const mid = start.clone().add(end).multiplyScalar(0.5);
-  const dir = end.clone().sub(start);
-  const quat = new THREE.Quaternion();
-  if (dir.length()) quat.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-  return { meshPosition: mid, meshQuaternion: quat };
-}
-
-function centroid(points) {
-  const point = points.reduce((sum, value) => sum.add(new THREE.Vector3(value[0], value[1], value[2])), new THREE.Vector3()).multiplyScalar(1 / points.length);
-  return { meshPosition: point };
 }
 
 function buildDimensions() {
@@ -627,6 +552,7 @@ function buildDimensions() {
 
 function frameModel(mode = 'iso') {
   if (!model) return;
+  encuadreAutomatico = mode === 'iso';
   const pose = poseForMode(mode);
   setCameraPose(pose);
   requestRender();
@@ -640,14 +566,24 @@ function poseForMode(mode = 'iso') {
   );
   const center = new THREE.Vector3(...model.center);
   const span = Math.max(size.x, size.y, size.z, 1);
+  if (mode === 'iso') return { ...posicionPerspectiva(center), mode };
   const positions = {
-    iso: [center.x + span * 0.85, center.y + span * 0.55, center.z + span * 1.05],
     front: [center.x, center.y, center.z + span * 4],
     top: [center.x, center.y + span * 4, center.z],
     side: [center.x + span * 4, center.y, center.z],
   };
-  const [x, y, z] = positions[mode] ?? positions.iso;
+  const [x, y, z] = positions[mode] ?? positions.front;
   return { position: [x, y, z], target: [center.x, center.y, center.z], mode };
+}
+
+const DIRECCION_ISO = [0.52, 0.42, 1];
+function posicionPerspectiva(center) {
+  const aspect = sceneHost.clientWidth / Math.max(sceneHost.clientHeight, 1);
+  const d = Math.max(distanciaEncuadre(model.min, model.max, DIRECCION_ISO, perspCam.fov, aspect, 1.14), 2);
+  // Se apunta algo por debajo del centro para que los controles no tapen la base.
+  const target = center.clone();
+  target.y -= d * Math.tan(THREE.MathUtils.degToRad(perspCam.fov / 2)) * 0.14;
+  return { position: target.clone().add(vector(DIRECCION_ISO).normalize().multiplyScalar(d)).toArray(), target: target.toArray() };
 }
 
 function usarCamara(mode) {
@@ -680,7 +616,7 @@ function setCameraPose(pose) {
     orthoCam.far = span * 12;
   } else {
     camera.near = Math.max(span / 500, 0.01);
-    camera.far = span * 12;
+    camera.far = Math.max(span * 12, controls.maxDistance * 2);
   }
   camera.position.set(x, y, z);
   controls.target.set(tx, ty, tz);
@@ -737,6 +673,7 @@ function updateCameraTween() {
 
 function animateCameraTo(view, duration = 900, interruptTour = true) {
   if (interruptTour) stopTour(false);
+  encuadreAutomatico = false;
   activePresentationView = view.name;
   // No se interpola entre proyecciones distintas: las vistas ortogonales se aplican directo.
   if (ORTOGONALES.has(view.mode) || modoOrto) {
@@ -761,6 +698,11 @@ function animateCameraTo(view, duration = 900, interruptTour = true) {
   category = view.category ?? '';
   $('#category').value = category;
   selected = view.selected ?? -1;
+  if (Array.isArray(view.ocultos)) {
+    ocultos.clear();
+    view.ocultos.filter((n) => sectores.nombres.some((x) => x.nombre === n)).forEach((n) => ocultos.add(n));
+    renderSectores();
+  }
   $('#selection').hidden = selected < 0;
   rebuildList();
   applyVisualState();
@@ -796,6 +738,7 @@ function viewFromCamera(name) {
     explode,
     category,
     selected,
+    ocultos: [...ocultos],
     custom: true,
   };
 }
@@ -959,6 +902,7 @@ document.addEventListener('fullscreenchange', () => {
   }
 });
 
+let aspectoPrevio = 0;
 function resize() {
   const { clientWidth, clientHeight } = sceneHost;
   const aspect = clientWidth / Math.max(clientHeight, 1);
@@ -967,11 +911,20 @@ function resize() {
   perspCam.updateProjectionMatrix();
   Object.assign(orthoCam, { left: -ortoMedioAlto * aspect, right: ortoMedioAlto * aspect, top: ortoMedioAlto, bottom: -ortoMedioAlto });
   orthoCam.updateProjectionMatrix();
+  // Al girar el teléfono, la perspectiva inicial se vuelve a encuadrar si nadie la movió.
+  if (model && encuadreAutomatico && !modoOrto && Math.abs(aspect - aspectoPrevio) > 0.05) {
+    aspectoPrevio = aspect;
+    const pose = posicionPerspectiva(vector(model.center));
+    camera.position.set(...pose.position);
+    controls.target.set(...pose.target);
+  }
+  aspectoPrevio = aspect;
   requestRender();
 }
 
 new ResizeObserver(resize).observe(sceneHost);
 controls.addEventListener('change', requestRender);
+controls.addEventListener('start', () => { encuadreAutomatico = false; });
 
 function fail(error) {
   $('#error').textContent = error.message || String(error);
@@ -984,6 +937,10 @@ function load(text, source) {
   selected = -1;
   category = '';
   explode = 0;
+  sectores = sectorizar(model.items);
+  ocultos.clear();
+  renderSectores();
+  $('#ficha').hidden = true;
   $('#explode').value = '0';
   $('#error').hidden = true;
   $('#empty').hidden = !!model.primitives.length;
@@ -1011,6 +968,29 @@ function load(text, source) {
   rebuildList();
   buildScene();
   setupPresentationViews();
+}
+
+function renderSectores() {
+  const host = $('#sectores');
+  host.hidden = sectores.nombres.length < 2;
+  const boton = (texto, activo, accion) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = texto;
+    b.setAttribute('aria-pressed', String(activo));
+    b.onclick = accion;
+    return b;
+  };
+  const cambio = () => { if (selected >= 0 && !pieceVisible(selected)) select(-1); else applyVisualState(); renderSectores(); };
+  const scroll = host.scrollLeft;
+  host.replaceChildren(
+    boton('Ver todo', !ocultos.size, () => { ocultos.clear(); cambio(); }),
+    ...sectores.nombres.map(({ nombre, cantidad }) => boton(`${nombre} (${cantidad})`, !ocultos.has(nombre), () => {
+      if (!ocultos.delete(nombre)) ocultos.add(nombre);
+      cambio();
+    })),
+  );
+  host.scrollLeft = scroll;
 }
 
 function rebuildList() {
@@ -1042,7 +1022,9 @@ function select(index) {
   if (index >= 0) {
     const item = model.items[index];
     $('#detail').textContent = `${item.name} · Ref. ${item.ref}. ${item.rendered ? 'Seleccionada en rojo.' : 'Esta pieza no está representada.'} Selección individual.`;
+    $('#ficha').textContent = `${item.name} · Ref. ${item.ref} · ${sectores.de[index]}`;
   }
+  $('#ficha').hidden = index < 0;
   rebuildList();
   applyVisualState();
 }
@@ -1053,11 +1035,19 @@ function pick(event) {
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(root.children, false).find((entry) => entry.object.visible);
-  select(hit ? hit.object.userData.index : -1);
+  const hit = raycaster.intersectObjects(root.children, false)[0];
+  select(hit ? hit.object.userData.indices[hit.instanceId ?? hit.faceIndex] : -1);
 }
 
-renderer.domElement.addEventListener('dblclick', pick);
+// Un toque o clic sin arrastrar selecciona; arrastrar orbita y dos dedos acercan.
+let toque = null;
+renderer.domElement.addEventListener('pointerdown', (event) => {
+  toque = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY, t: performance.now() } : null;
+});
+renderer.domElement.addEventListener('pointerup', (event) => {
+  if (toque && event.isPrimary && Math.hypot(event.clientX - toque.x, event.clientY - toque.y) < 6 && performance.now() - toque.t < 450) pick(event);
+  toque = null;
+});
 
 $('#clear').onclick = () => select(-1);
 $('#category').onchange = (event) => {
@@ -1138,9 +1128,11 @@ $('#explode').oninput = (event) => {
 };
 $('#focus').onclick = () => {
   stopTour(false);
-  if (!model || selected < 0 || !pieceMeshes.has(selected)) return;
+  if (!model || selected < 0) return;
   const box = new THREE.Box3();
-  pieceMeshes.get(selected).forEach((mesh) => box.expandByObject(mesh));
+  for (const p of model.primitives) if (p.index === selected) (p.type === 'face' ? p.pts : [p.a, p.b]).forEach((v) => box.expandByPoint(vector(v)));
+  if (box.isEmpty()) return;
+  encuadreAutomatico = false;
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
   const span = Math.max(size.x, size.y, size.z, 0.8);
@@ -1150,6 +1142,16 @@ $('#focus').onclick = () => {
   }
   controls.target.copy(center);
   camera.position.copy(center.clone().add(new THREE.Vector3(span * 1.8, span * 1.1, span * 1.8)));
+  controls.update();
+  requestRender();
+};
+// Los diseños no declaran de qué lado está el público: este botón pasa al lado opuesto.
+$('#lado').onclick = () => {
+  if (!model) return;
+  stopTour(false);
+  encuadreAutomatico = false;
+  const t = controls.target;
+  camera.position.set(2 * t.x - camera.position.x, camera.position.y, 2 * t.z - camera.position.z);
   controls.update();
   requestRender();
 };
