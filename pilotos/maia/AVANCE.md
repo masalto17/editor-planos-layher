@@ -110,3 +110,11 @@ En Validaciones se pueden localizar tornillones, collarines y parantes superpues
 Pasaron npm run build, pruebas de catálogo, panel, coincidencias, persistencia, MAIA y controles privados de R03 del plano anual. Chromium con emulación táctil a 360 y 390 px comprobó planta, alzado, edición, deshacer, guardado, reapertura, JSON 2.1 y PDF. El visor 3D original representó todas las piezas también en escritorio. Sigue pendiente el ajuste del encuadre vertical inicial y la prueba en Android físico.
 
 En una copia sintética aparte con tres pares agregados se verificaron los tres avisos, navegación, borrado manual del grupo elegido, deshacer y reapertura a ambos anchos. No se incorporaron esas piezas al modelo de referencia. Siguen excluidos los componentes sin especificación, incluidos techo y PA. Sin despliegue. Próximo paso: permitir seleccionar una sola pieza de un par coincidente para revisar y corregir sin eliminar ambas.
+
+## 25/12/2026 · Selección individual en cruces
+
+Validaciones permite elegir una sola pieza por número, código y tramo Y, o seleccionar el grupo. La guía explica ambas acciones. Pruebas del panel con las tres familias, solapes parciales, pares exactos e identificadores ambiguos. Pasaron catálogo, MAIA, coincidencias, persistencia y npm run build.
+
+En Chromium táctil a 360 y 390 px se añadió un par de parantes sólo a una copia de prueba de R03. Desde planta se eligió el segundo, se borró manualmente y se comprobó por identidad que el primero y las demás piezas sobrevivieron al guardado y reapertura, sin alerta residual. Deshacer restituyó el par. Regresión de la muestra privada del plano anual en planta, alzado, JSON 2.1, PDF y control de posiciones sin desvíos. El visor original representó todas las piezas también en escritorio, con recorte lateral en perspectiva móvil vertical.
+
+Sin cambios al modelo privado, al visor ni a la beta. Faltan Android físico y especificaciones para incorporar techo y PA. Próximo control: medir el encuadre de la perspectiva inicial contra los límites del modelo a ambos anchos, conservando el visor original.

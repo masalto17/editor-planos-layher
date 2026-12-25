@@ -198,6 +198,12 @@ export default function ValidacionesEstructura({ piezas, filas, setPiezasSelecci
 
   if (!visible) return null;
 
+  const porId = new Map(piezas.map(p => [p.id,p]))
+  const seleccionar = (grupo, ids) => {
+    if (grupo.fila) verFila?.(grupo.fila.id)
+    setPiezasSeleccionadas(ids)
+    onCerrar()
+  }
   const errores = avisos.filter(a => a.tipo === 'error').length;
   const advertencias = avisos.filter(a => a.tipo === 'advertencia').length + cruces.length;
 
@@ -223,11 +229,18 @@ export default function ValidacionesEstructura({ piezas, filas, setPiezasSelecci
             <p>{g.fila && 'Fila '+(g.fila.nombre || g.fila.id)+' · '}X {g.x} · Z {g.z} mm</p>
             <p>Grupo de Y {g.inicio} a {g.fin} mm</p>
             {g.seleccionable && setPiezasSeleccionadas
-              ? <button type="button" className="mt-1 bg-white rounded border px-3 py-3 font-semibold" onClick={()=>{
-                  if (g.fila) verFila?.(g.fila.id)
-                  setPiezasSeleccionadas(g.ids)
-                  onCerrar()
-                }}>Seleccionar grupo</button>
+              ? <div className="grid gap-1 mt-2">
+                  {g.ids.map((id,n) => {
+                    const p = porId.get(id)
+                    return <button key={n} type="button"
+                      className="bg-white rounded border p-2 text-left min-h-[44px]"
+                      onClick={()=>seleccionar(g,[id])}>
+                      <strong>Elegir {n+1} · {p.ref || p.tipoId || g.familia}</strong>
+                      <span className="block">Y {Math.round(p.y*1000)} a {Math.round((p.y+p.largo)*1000)} mm</span>
+                    </button>
+                  })}
+                  <button type="button" className="underline py-3" onClick={()=>seleccionar(g,g.ids)}>Seleccionar grupo</button>
+                </div>
               : <p>Revisá los identificadores antes de seleccionar.</p>}
           </div>)}
         </details>}
