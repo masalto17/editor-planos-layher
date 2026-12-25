@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>MasAlto Layout · Visualizador 3D</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3d9">
   </head>
   <body>
     <header>
@@ -47,9 +47,10 @@
             <button data-view="side" aria-pressed="false">Lateral</button>
           </div>
           <div class="bottomcontrols">
-            <span>Orbitá con el trackpad · doble click selecciona pieza · Home encuadra</span>
+            <span>Arrastrá para orbitar · tocá una pieza para identificarla · Home encuadra</span>
             <div>
               <button id="persona" aria-pressed="true" title="Mostrar u ocultar una figura humana de 1,75 m como referencia de escala">Figura 1,75 m</button>
+              <button id="lado" title="Ver el diseño desde el lado opuesto">Otro lado</button>
               <button id="tour">Recorrido</button>
               <button id="capture">Captura</button>
               <button id="present">Pantalla</button>
@@ -58,8 +59,11 @@
             </div>
           </div>
           <div class="escala" id="escala" hidden><i></i><b></b><span>Proyección ortogonal · escala uniforme</span></div>
+          <div class="ficha" id="ficha" role="status" hidden></div>
           <div id="error" role="alert" hidden></div>
         </div>
+
+        <div class="sectores" id="sectores" role="group" aria-label="Sectores visibles" hidden></div>
 
         <div class="status">
           <span id="dimensions">Sin diseño</span>
@@ -128,6 +132,6 @@
         }
       }
     </script>
-    <script type="module" src="viewer.mjs?v=3d8"></script>
+    <script type="module" src="viewer.mjs?v=3d9"></script>
   </body>
 </html>
