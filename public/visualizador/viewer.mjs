@@ -1,3 +1,4 @@
+import { distanciaEncuadre } from './encuadre.mjs';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/controls/OrbitControls.js';
 import { parseDesign } from './model.mjs';
@@ -646,6 +647,15 @@ function poseForMode(mode = 'iso') {
     top: [center.x, center.y + span * 4, center.z],
     side: [center.x + span * 4, center.y, center.z],
   };
+  if (mode === 'iso') {
+    const offset = new THREE.Vector3(...positions.iso).sub(center);
+    const fondo = offset.clone().normalize();
+    const derecha = new THREE.Vector3().crossVectors(perspCam.up, fondo).normalize();
+    const arriba = new THREE.Vector3().crossVectors(fondo, derecha);
+    const distancia = distanciaEncuadre(model, [derecha, arriba, fondo].map(v => v.toArray()),
+      sceneHost.clientWidth / sceneHost.clientHeight, perspCam.getEffectiveFOV(), offset.length());
+    positions.iso = offset.setLength(distancia).add(center).toArray();
+  }
   const [x, y, z] = positions[mode] ?? positions.iso;
   return { position: [x, y, z], target: [center.x, center.y, center.z], mode };
 }
@@ -680,7 +690,9 @@ function setCameraPose(pose) {
     orthoCam.far = span * 12;
   } else {
     camera.near = Math.max(span / 500, 0.01);
-    camera.far = span * 12;
+    const distancia = Math.hypot(x-tx,y-ty,z-tz);
+    controls.maxDistance = Math.max(100, distancia * 1.5);
+    camera.far = Math.max(span * 12, controls.maxDistance + span);
   }
   camera.position.set(x, y, z);
   controls.target.set(tx, ty, tz);
@@ -696,6 +708,10 @@ function render() {
   raf = 0;
   updateCameraTween();
   controls.update();
+  // Conservar el contraste del modelo cuando una pantalla angosta aleja la cámara.
+  const extra = Math.max(0, camera.position.distanceTo(controls.target) - 34);
+  niebla.near = 22 + extra;
+  niebla.far = 68 + extra;
   ajustarRotulos();
   renderer.render(scene, camera);
   actualizarEscala();

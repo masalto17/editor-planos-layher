@@ -118,3 +118,11 @@ Validaciones permite elegir una sola pieza por número, código y tramo Y, o sel
 En Chromium táctil a 360 y 390 px se añadió un par de parantes sólo a una copia de prueba de R03. Desde planta se eligió el segundo, se borró manualmente y se comprobó por identidad que el primero y las demás piezas sobrevivieron al guardado y reapertura, sin alerta residual. Deshacer restituyó el par. Regresión de la muestra privada del plano anual en planta, alzado, JSON 2.1, PDF y control de posiciones sin desvíos. El visor original representó todas las piezas también en escritorio, con recorte lateral en perspectiva móvil vertical.
 
 Sin cambios al modelo privado, al visor ni a la beta. Faltan Android físico y especificaciones para incorporar techo y PA. Próximo control: medir el encuadre de la perspectiva inicial contra los límites del modelo a ambos anchos, conservando el visor original.
+
+## 26/12/2026 · Perspectiva inicial de la muestra privada
+
+En la rama aislada, el visor original ajusta la distancia de la perspectiva inicial y de Encuadrar según el campo visual, la relación de aspecto y las ocho esquinas del modelo. Mantiene la dirección de observación y adapta el plano lejano y la niebla. Sin cambios a piezas, exportadores ni proyectos. Sin despliegue.
+
+Se comparó R03 del plano anual en Chromium táctil proyectando los vértices de las mallas por pieza. En 360 px pasaron de 82 a 0 las piezas con algún vértice fuera del cuadro y en 390 px de 57 a 0. Esto mide recorte, no oclusiones. Capturas privadas. Pasaron npm run build, encuadre.test.mjs, catálogo, controles de posiciones, MAIA, persistencia y regresión de planta, alzado, edición, deshacer, reapertura, JSON y PDF en ambos anchos. Android físico sin probar.
+
+Próximo control de la plantilla: verificar por fila y vano la correspondencia entre el despiece de la copia reabierta y los tramos relevados. Siguen excluidos los componentes sin detalle suficiente, incluidos techo y PA.
