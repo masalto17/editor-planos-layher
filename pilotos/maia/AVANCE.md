@@ -126,3 +126,11 @@ En la rama aislada, el visor original ajusta la distancia de la perspectiva inic
 Se comparó R03 del plano anual en Chromium táctil proyectando los vértices de las mallas por pieza. En 360 px pasaron de 82 a 0 las piezas con algún vértice fuera del cuadro y en 390 px de 57 a 0. Esto mide recorte, no oclusiones. Capturas privadas. Pasaron npm run build, encuadre.test.mjs, catálogo, controles de posiciones, MAIA, persistencia y regresión de planta, alzado, edición, deshacer, reapertura, JSON y PDF en ambos anchos. Android físico sin probar.
 
 Próximo control de la plantilla: verificar por fila y vano la correspondencia entre el despiece de la copia reabierta y los tramos relevados. Siguen excluidos los componentes sin detalle suficiente, incluidos techo y PA.
+
+## 27/12/2026 · Cotejo del despiece por tramo
+
+El control de catálogo compara la matriz relevada con el JSON reabierto sin regenerar una plantilla ni depender de sus ID. Cuenta cada tramo por origen, coordenadas en mm, sentido, referencia, familia, dimensiones y peso del catálogo. No certifica el relevamiento de origen.
+
+En R03 del plano anual, ambas copias reabiertas en Chromium táctil a 360 y 390 px coincidieron con la matriz privada. Al eliminar manualmente una diagonal el control ubicó el único faltante en ambas copias editadas. Pasaron npm run build, catálogo, MAIA, persistencia, posiciones y prueba del modelo original 3D. En el editor se verificaron planta, alzado, edición, deshacer, JSON y totales del PDF. No se repitió el render 3D ni se probó Android físico.
+
+PDF privado con lámina 4 frente al alzado de fila E y despiece por fila. Próximo paso: cotejar los extremos de las diagonales inferiores junto a los accesos con los trazos del original, sin asumir simetría. Cubierta y PA siguen excluidas. Sin despliegue.
