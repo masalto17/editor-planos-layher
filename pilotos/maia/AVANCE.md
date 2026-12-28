@@ -134,3 +134,11 @@ El control de catálogo compara la matriz relevada con el JSON reabierto sin reg
 En R03 del plano anual, ambas copias reabiertas en Chromium táctil a 360 y 390 px coincidieron con la matriz privada. Al eliminar manualmente una diagonal el control ubicó el único faltante en ambas copias editadas. Pasaron npm run build, catálogo, MAIA, persistencia, posiciones y prueba del modelo original 3D. En el editor se verificaron planta, alzado, edición, deshacer, JSON y totales del PDF. No se repitió el render 3D ni se probó Android físico.
 
 PDF privado con lámina 4 frente al alzado de fila E y despiece por fila. Próximo paso: cotejar los extremos de las diagonales inferiores junto a los accesos con los trazos del original, sin asumir simetría. Cubierta y PA siguen excluidas. Sin despliegue.
+
+## 28/12/2026 · Extremos de diagonales en alzados
+
+Se contrastó R03 con segmentos vectoriales del plano anual, láminas 3 a 5. El control por fila y página exige dos bordes independientes sin cruce ni reutilización, con extremos y sentido compatibles. La tolerancia de registro en puntos del PDF es solo gráfica. La calibración y el informe comparativo quedan privados.
+
+Todas las diagonales incluidas tienen correspondencia gráfica en la muestra y las dos copias reabiertas. Los trazos adicionales de los accesos no se computaron. Sin cambios de cantidades ni deducciones sobre uniones. Pasaron npm run build, catálogo, MAIA, persistencia, apoyos, modelo del visor original, planta, alzado, edición, deshacer, reapertura y PDF en Chromium táctil a 360 y 390 px. No se repitió el render 3D ni se probó Android físico. Sin publicación.
+
+Siguiente paso: contrastar la ubicación de celosías y horizontales de coronamiento en las mismas láminas, distinguiendo los cordones de las barras independientes. Siguen fuera techo y PA sin especificación suficiente.
