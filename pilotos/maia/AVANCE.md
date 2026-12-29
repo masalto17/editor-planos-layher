@@ -142,3 +142,11 @@ Se contrastó R03 con segmentos vectoriales del plano anual, láminas 3 a 5. El 
 Todas las diagonales incluidas tienen correspondencia gráfica en la muestra y las dos copias reabiertas. Los trazos adicionales de los accesos no se computaron. Sin cambios de cantidades ni deducciones sobre uniones. Pasaron npm run build, catálogo, MAIA, persistencia, apoyos, modelo del visor original, planta, alzado, edición, deshacer, reapertura y PDF en Chromium táctil a 360 y 390 px. No se repitió el render 3D ni se probó Android físico. Sin publicación.
 
 Siguiente paso: contrastar la ubicación de celosías y horizontales de coronamiento en las mismas láminas, distinguiendo los cordones de las barras independientes. Siguen fuera techo y PA sin especificación suficiente.
+
+## 29/12/2026 · R04 privada · Horizontales de la fila F
+
+La comparación de los alzados de las láminas 3 a 5 con R03 reveló tramos omitidos entre los laterales y el bastidor posterior. R04 recupera únicamente esos tramos. El código de Layout se eligió por correspondencia con los horizontales contiguos, sin atribuir al plano una referencia comercial. R03 permanece intacta. El control de cordones distingue la retícula de las barras independientes y detecta faltantes o superposiciones. Matriz, PDF comparativo, capturas y editable se mantienen privados.
+
+Pasaron npm run build, catálogo, MAIA, persistencia, control de apoyos, conservación de todas las piezas previas, despiece y visor original en escritorio y Chromium táctil de 360 y 390 px. En ambos anchos pasaron planta, alzado, edición, deshacer, reapertura JSON 2.1, totales PDF y cotejo superior de las copias. Sin Android físico ni despliegue. No hay dictamen estructural.
+
+Siguiente paso: contrastar los ejes en profundidad con la planta de la misma obra, sin extrapolar desde el alzado. Quedan fuera componentes sin detalle suficiente, incluida la cubierta y las torres PA.
