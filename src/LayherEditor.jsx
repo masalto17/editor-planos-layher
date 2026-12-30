@@ -13,13 +13,15 @@ import Onboarding from './ui/Onboarding.jsx';
 import StatusBar from './ui/StatusBar.jsx';
 import { CATALOGO } from './catalogo/piezas.js';
 import { uid } from './modelo/operaciones.js';
-import { resumenPeso } from './modelo/entidades.js';
+import { resumenPeso, asignarCodigos } from './modelo/entidades.js';
+import { armarEscenario } from './armado/armadoRapido.js';
 
 const Planta = lazy(() => import('./vistas/Planta.jsx'));
 const ModalCorte = lazy(() => import('./ui/ModalCorte.jsx'));
 const ModalExportPDF = lazy(() => import('./ui/ModalExportPDF.jsx'));
 const ModalImportDXF = lazy(() => import('./ui/ModalImportDXF.jsx'));
 const ModalPlantillas = lazy(() => import('./ui/ModalPlantillas.jsx'));
+const ArmadoRapido = lazy(() => import('./ui/ArmadoRapido.jsx'));
 const ValidacionesEstructura = lazy(() => import('./ui/ValidacionesEstructura.jsx'));
 const AtajosPanel = lazy(() => import('./ui/AtajosPanel.jsx'));
 
@@ -48,6 +50,7 @@ export default function LayherEditor() {
   const [mostrarAyuda, setMostrarAyuda] = useState(false);
   const [mostrarCorte, setMostrarCorte] = useState(false);
   const [mostrarPlantillas, setMostrarPlantillas] = useState(false);
+  const [mostrarArmado, setMostrarArmado] = useState(false);
   const [mostrarValidaciones, setMostrarValidaciones] = useState(false);
   const [mostrarAtajos, setMostrarAtajos] = useState(false);
   const [mostrarImportDXF, setMostrarImportDXF] = useState(false);
@@ -122,6 +125,19 @@ export default function LayherEditor() {
       }
     });
     setMostrarPlantillas(false);
+    setTimeout(() => setFitTrigger(t => t + 1), 100);
+  };
+
+  // Armado rápido: arma el escenario completo desde la ficha y reemplaza el diseño abierto.
+  const handleArmado = (ficha) => {
+    let n = 0; const base = `ar${Date.now().toString(36)}`;
+    const r = armarEscenario(ficha, () => `${base}_${(n++).toString(36)}`);
+    modelo.commit(asignarCodigos([], r.piezas));
+    modelo.setNombreDiseno(r.nombre);
+    r.filas.forEach(f => {
+      if (!modelo.filas.find(mf => mf.id === f.id || Math.abs(mf.z - f.z) < 0.01)) modelo.agregarFilaConDatos(f);
+    });
+    setMostrarArmado(false);
     setTimeout(() => setFitTrigger(t => t + 1), 100);
   };
 
@@ -262,6 +278,7 @@ export default function LayherEditor() {
         onAyuda={() => setMostrarAyuda(true)}
         onCorte={() => setMostrarCorte(true)}
         onPlantillas={() => setMostrarPlantillas(true)}
+        onArmadoRapido={() => setMostrarArmado(true)}
         onImportDXF={() => setMostrarImportDXF(true)}
         onValidaciones={() => setMostrarValidaciones(v => !v)}
         isMobile={isMobile}
@@ -403,6 +420,14 @@ export default function LayherEditor() {
         <ModalPlantillas
           onCargar={handleCargarPlantilla}
           onCerrar={() => setMostrarPlantillas(false)}
+        />
+      )}
+
+      {mostrarArmado && (
+        <ArmadoRapido
+          onArmar={handleArmado}
+          onCerrar={() => setMostrarArmado(false)}
+          hayDiseno={modelo.piezas.length > 0}
         />
       )}
 

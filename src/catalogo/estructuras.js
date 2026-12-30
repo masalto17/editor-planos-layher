@@ -38,9 +38,15 @@ export const ALTURAS_PISO = [0.50, 1.00, 1.50, 2.00];
 const EXT_MIN = 0.10;
 const EXT_ANDAMIO = 0.15;
 
+// Extensión máxima de cada tornillón (recorrido sobre la placa base).
+// Valores del catálogo público Layher: base 60 = 0,41 m, base 80 reforzada = 0,55 m.
+// [A confirmar con MasAlto] el valor que usan en obra: se cambia acá y todo el cálculo lo toma.
+export const EXT_MAX = { HUS060: 0.41, HUS080: 0.55 };
+
 // Rango de altura libre para escenario (con regulación de husillo).
-export const ALTURA_ESC_MIN = 0.60;
-export const ALTURA_ESC_MAX = 2.80;
+// Debajo de 0,60 m no hay parante: viga puente sobre la roseta del collarín [A confirmar].
+export const ALTURA_ESC_MIN = 0.40;
+export const ALTURA_ESC_MAX = 3.00;
 export const ALTURA_ESC_STEP = 0.05;
 
 // Máximos razonables.
@@ -66,12 +72,34 @@ export function calcularRegulacion(alturaDeseada) {
   for (let vertH = Math.floor(ad / 0.50) * 0.50; vertH >= 0; vertH = r3(vertH - 0.50)) {
     const ext = r3(ad - vertH);
     if (ext < EXT_MIN) continue;
-    const husId = ext <= 0.60 ? 'HUS060' : ext <= 0.80 ? 'HUS080' : null;
+    const husId = ext <= EXT_MAX.HUS060 + 1e-9 ? 'HUS060' : ext <= EXT_MAX.HUS080 + 1e-9 ? 'HUS080' : null;
     if (!husId) continue;
     const tramos = tramosVertical(vertH);
     if (tramos !== null) return { verticalH: vertH, extension: ext, husiloId: husId, tramos };
   }
   return null;
+}
+
+// Divide el tramo entre la horizontal de base y la del piso en partes que tengan diagonal de
+// catálogo (por ejemplo 2,50 m = 1,00 + 1,50). Devuelve las alturas de las horizontales
+// intermedias, contadas desde la base. Si no hay forma (p. ej. 0,50 m), devuelve [] y el
+// faltante se informa al poner las diagonales.
+export function horizontalesIntermedias(tramo, modulacion = 2.57) {
+  const t = Math.round(tramo * 2);
+  const altos = [...new Set(CATALOGO.diagonales
+    .filter(d => Math.abs(d.ancho - modulacion) < 0.01)
+    .map(d => Math.round(d.alto * 2)))].filter(a => a > 0).sort((a, b) => b - a);
+  if (t <= 0 || altos.includes(t)) return [];
+  // Menor cantidad de partes (programación dinámica en medios metros).
+  const mejor = Array(t + 1).fill(null); mejor[0] = [];
+  for (let s = 1; s <= t; s++) for (const a of altos) {
+    if (a <= s && mejor[s - a] && (!mejor[s] || mejor[s - a].length + 1 < mejor[s].length)) mejor[s] = [...mejor[s - a], a];
+  }
+  if (!mejor[t]) return [];
+  const partes = mejor[t].sort((a, b) => b - a);
+  const out = []; let acc = 0;
+  for (let i = 0; i < partes.length - 1; i++) { acc += partes[i]; out.push(r3(acc / 2)); }
+  return out;
 }
 
 // Niveles Y donde van horizontales, con offset de base (extensión de husillo).
@@ -326,8 +354,12 @@ export function generarEscenario({
     }
   }
 
-  // Horizontales O en base de vertical (ext) y en el nivel del piso (altoTotal).
-  const niveles = [ext, altoTotal];
+  // Horizontales O en la base (sobre el collarín) y en el nivel del piso. Piso bajo (sin parante):
+  // un solo nivel, la viga puente va en la roseta del collarín. Si el tramo no tiene diagonal de
+  // catálogo (p. ej. 2,50 m), se agregan horizontales intermedias.
+  const niveles = reg.tramos.length === 0
+    ? [altoTotal]
+    : [ext, ...horizontalesIntermedias(r3(altoTotal - ext), modulacion).map(d => r3(ext + d)), altoTotal];
   const hoMod = cat('horizontalesO', h => Math.abs(h.largo - modulacion) < 0.01);
   for (const y of niveles) {
     for (let mx = 0; mx < colXs.length - 1; mx++) {
@@ -364,7 +396,8 @@ export function generarEscenario({
       // Stringers separados ~0.60m dentro del módulo de ancho.
       const nStr = Math.max(2, Math.round(anchoMod / 0.60) + 1);
       const sepStr = anchoMod / (nStr - 1);
-      for (let si = 0; si < nStr; si++) {
+      // El stringer del borde entre dos vanos es uno solo: el vano siguiente no lo repite.
+      for (let si = mx === 0 ? 0 : 1; si < nStr; si++) {
         const sx = r3(xIni + si * sepStr);
         for (let mz = 0; mz < colZs.length - 1; mz++) {
           add(pieza(strMod, 'stringer', { largo: modulacion, x: sx, y: altoTotal, z: colZs[mz], orientacion: 'z' }));
