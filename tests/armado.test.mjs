@@ -12,7 +12,7 @@ function clave(p) {
   switch (p.categoria) {
     case 'base': case 'collarin': return `${p.categoria}|${k3(p.x)}|${k3(p.z)}`;
     case 'vertical': return `v|${k3(p.x)}|${k3(p.y)}|${k3(p.z)}`;
-    case 'horizontalO': case 'vigaPuente': case 'barandilla': case 'rodapie': case 'stringer':
+    case 'horizontalO': case 'vigaPuente': case 'barandilla': case 'rodapie': case 'stringer': case 'tarimita':
       return `${p.categoria}|${p.orientacion}|${k3(p.x)}|${k3(p.y)}|${k3(p.z)}`;
     case 'diagonal': return `d|${k3(Math.min(p.x1, p.x2))}|${k3(Math.min(p.y1, p.y2))}|${k3(p.z)}`;
     case 'diagonalLateral': return `dl|${k3(p.x)}|${k3(p.y)}|${k3(p.z)}`;
@@ -42,10 +42,29 @@ test('valores por defecto: arma sin piezas encimadas y cada parante tiene tornil
   assert.ok(!r.faltantes.some(f => /Rampa/.test(f)));
 });
 
-test('stringer de borde entre vanos no se cuenta dos veces', () => {
-  const r = generarEscenario({ modulacion: 2.57, modulosAncho: 5, modulosProfundidad: 3, alturaPiso: 1.5, grupoId: 'g', nuevoId: ids() });
-  assert.equal(contar(r.piezas, p => p.categoria === 'stringer'), (4 * 5 + 1) * 3);
+test('piso MasAlto: 4 tarimitas por módulo, ninguna sobre la línea de parantes', () => {
+  const r = generarEscenario({ modulacion: 2.57, modulosAncho: 6, modulosProfundidad: 4, alturaPiso: 1.5, grupoId: 'g', nuevoId: ids() });
+  assert.equal(contar(r.piezas, p => p.categoria === 'tarimita'), 4 * 6 * 4);
+  assert.equal(contar(r.piezas, p => p.categoria === 'stringer'), 0);
+  for (const t of r.piezas.filter(p => p.categoria === 'tarimita')) {
+    const resto = ((t.x % 2.57) + 2.57) % 2.57;
+    assert.ok(resto - t.ancho / 2 > 0.1 && resto + t.ancho / 2 < 2.47, `tarimita en x=${t.x}`);
+  }
   assert.deepEqual(encimadas(r.piezas), []);
+  // El sistema con stringers sigue disponible y sin duplicar el de borde.
+  const s = generarEscenario({ modulacion: 2.57, modulosAncho: 5, modulosProfundidad: 3, alturaPiso: 1.5, grupoId: 'g', nuevoId: ids(), sistemaPiso: 'stringers' });
+  assert.equal(contar(s.piezas, p => p.categoria === 'stringer'), (4 * 5 + 1) * 3);
+});
+
+test('a nivel de piso solo va la viga puente: ninguna horizontal en la misma posición', () => {
+  const r = generarEscenario({ modulacion: 2.57, modulosAncho: 6, modulosProfundidad: 4, alturaPiso: 1.5, grupoId: 'g', nuevoId: ids() });
+  assert.equal(contar(r.piezas, p => p.categoria === 'horizontalO'), 116 - 30);
+  const k = p => `${p.orientacion}|${k3(p.x)}|${k3(p.y)}|${k3(p.z)}`;
+  for (let c = 40; c <= 300; c += 5) for (const [torre, paredes] of [[true, true], [false, false]]) {
+    const a = armarEscenario({ ...FICHA_INICIAL, altura: c / 100, torre, paredes }, ids());
+    const vp = new Set(a.piezas.filter(p => p.categoria === 'vigaPuente').map(k));
+    assert.equal(contar(a.piezas, p => p.categoria === 'horizontalO' && vp.has(k(p))), 0, `h=${c / 100}`);
+  }
 });
 
 test('piso de 2,55 m o más: horizontal intermedia y sin diagonal faltante', () => {

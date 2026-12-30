@@ -29,7 +29,7 @@ const TECNICO_COLORS_PLANTA = {
   vertical: '#111', horizontalO: '#333', vigaPuente: '#222', horizontalU: '#333', horizontalUT14: '#222',
   plataforma: '#555', barandilla: '#444', rodapie: '#444', diagonal: '#333', diagonalPlanta: '#333',
   base: '#222', collarin: '#222', tacoMadera: '#333', vigaIPN: '#222', celosia: '#333', truss: '#333', cumbrera: '#444', techo: '#333',
-  mensula: '#222', escalera: '#222', fenolico: '#444', stringer: '#333',
+  mensula: '#222', escalera: '#222', fenolico: '#444', stringer: '#333', tarimita: '#333',
   lineArray: '#333', pantallaLED: '#333', luz: '#333', apoyaTecho: '#222',
 };
 
@@ -290,10 +290,11 @@ function PiezaPlanta({ pieza, worldToScreen, zoom, seleccionada, fantasma, otraA
   }
 
   // ── Stringer (caño 40×80) → rectángulo angosto (sección rectangular en planta) ──
-  if (pieza.categoria === 'stringer') {
+  if (pieza.categoria === 'stringer' || pieza.categoria === 'tarimita') {
     const { x1, z1, x2, z2 } = extremosXZ(pieza);
     const pL = worldToScreen(x1, z1), pR = worldToScreen(x2, z2);
-    const sep = Math.max(2, zoom * 0.03);
+    // Tarimita: se dibuja con su ancho real (≈0,30 m); stringer: caño angosto.
+    const sep = pieza.categoria === 'tarimita' ? Math.max(2, zoom * (pieza.ancho ?? 0.30) / 2) : Math.max(2, zoom * 0.03);
     const lineW = Math.max(0.6, zoom * 0.01);
     const dx = pR.x - pL.x, dy = pR.y - pL.y;
     const len = Math.hypot(dx, dy) || 1;
@@ -306,7 +307,7 @@ function PiezaPlanta({ pieza, worldToScreen, zoom, seleccionada, fantasma, otraA
           points={`${pL.x + nx},${pL.y + ny} ${pR.x + nx},${pR.y + ny} ${pR.x - nx},${pR.y - ny} ${pL.x - nx},${pL.y - ny}`}
           fill={sc} fillOpacity="0.25" stroke={sc} strokeWidth={lineW} />
         {zoom > 30 && <text x={(pL.x + pR.x) / 2} y={(pL.y + pR.y) / 2}
-          textAnchor="middle" dominantBaseline="central" fontSize={Math.max(6, zoom * 0.06)} fill={sc} fontWeight="bold" opacity="0.7">STR</text>}
+          textAnchor="middle" dominantBaseline="central" fontSize={Math.max(6, zoom * 0.06)} fill={sc} fontWeight="bold" opacity="0.7">{pieza.categoria === 'tarimita' ? 'TAR' : 'STR'}</text>}
       </g>
     );
   }

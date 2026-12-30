@@ -22,6 +22,7 @@ const CAT_COLOR = {
   horizontalUT14: '#92400e',
   mensula: '#6B21A8',
   stringer: '#64748b',
+  tarimita: '#8a6d3b',
   plataforma: '#9f1239',
   fenolico: '#92400e',
   barandilla: '#06b6d4',

@@ -358,7 +358,12 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   const nFilas = Math.max(f.fondo + (f.paredes ? 2 : 1), rampa ? f.fondo + rampa.n + 1 : 0);
   const filas = Array.from({ length: nFilas }, (_, k) => ({ id: String.fromCharCode(65 + k), nombre: String.fromCharCode(65 + k), z: Z(k) }));
 
-  const piezas = [...pisoFinal, ...extra];
+  // Donde hay viga puente no va horizontal en la misma roseta y dirección (MasAlto 30/12/2026):
+  // vale también cuando una pared o la rampa ponen su horizontal a la altura de una viga.
+  const kVP = p => `${p.orientacion}|${Math.round(p.x * 1000)}|${Math.round(p.y * 1000)}|${Math.round(p.z * 1000)}`;
+  const conViga = new Set([...pisoFinal, ...extra].filter(p => p.categoria === 'vigaPuente').map(kVP));
+  const piezas = [...pisoFinal, ...extra].filter(p => !(p.categoria === 'horizontalO' && conViga.has(kVP(p))));
+  avisos.push('Piso con 4 tarimitas por módulo: ancho (≈0,30 m), alto y peso de la tarimita a confirmar.');
   return {
     piezas, filas, faltantes: [...new Set(faltantes)], avisos,
     nombre: `Escenario ${fmt(B)} × ${fmt(F)} m, piso ${fmt(h)} m`,

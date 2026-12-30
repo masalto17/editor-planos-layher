@@ -10,7 +10,7 @@ export const DRAG_UMBRAL_PX = 4;
 const HORIZONTAL_CATS = new Set([
   'horizontalO', 'vigaPuente', 'horizontalU', 'horizontalUT14', 'plataforma', 'barandilla', 'rodapie',
   'vigaIPN', 'celosia', 'truss', 'techo',
-  'mensula', 'escalera', 'fenolico', 'stringer',
+  'mensula', 'escalera', 'fenolico', 'stringer', 'tarimita',
   'lineArray', 'pantallaLED', 'luz',  // elementos de evento colgados de la estructura
   'importada',  // piezas importadas se tratan como horizontales por defecto
 ]);
@@ -24,7 +24,7 @@ export const Z_ORDER = {
   horizontalO: 3, vigaIPN: 3.5, celosia: 3.5, truss: 3.5,
   mensula: 3.2, apoyaTecho: 1.5, escalera: 2.5,
   tacoMadera: -0.5,
-  vigaPuente: 4, horizontalU: 5, horizontalUT14: 5.1, stringer: 5.2,
+  vigaPuente: 4, horizontalU: 5, horizontalUT14: 5.1, stringer: 5.2, tarimita: 5.2,
   plataforma: 6, fenolico: 6.2, rodapie: 7, barandilla: 8,
   cumbrera: 9, techo: 9.5,
   lineArray: 10, pantallaLED: 10.2, luz: 10.5,
@@ -33,7 +33,7 @@ export const Z_ORDER = {
 
 export const DESPIECE_ORDER = {
   tacoMadera: -1, base: 0, collarin: 1, vertical: 2, horizontalO: 3, vigaPuente: 4, horizontalU: 5, horizontalUT14: 5.2,
-  mensula: 5.5, stringer: 5.8, plataforma: 6, fenolico: 6.2, barandilla: 7, rodapie: 8,
+  mensula: 5.5, stringer: 5.8, tarimita: 5.9, plataforma: 6, fenolico: 6.2, barandilla: 7, rodapie: 8,
   diagonal: 9, diagonalPlanta: 9.5, escalera: 9.7,
   apoyaTecho: 10, celosia: 10.2, cumbrera: 10.5, techo: 10.7, truss: 11, vigaIPN: 12,
   lineArray: 14, pantallaLED: 15, luz: 16,
