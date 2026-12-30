@@ -149,6 +149,15 @@ export const CATALOGO = {
     { id: 'STR257', nombre: 'Stringer 2.57m',  largo: 2.57, peso: 11.4, ref: 'STR-40x80-257', color: '#6b5b3a' },
   ],
 
+  // ─── STRINGERS DE RAMPA (especiales MasAlto) ────────────
+  // La rampa baja 0,50 m cada módulo de 2,57 m. En lugar de stringers comunes van stringers
+  // largos que copian la inclinación cada 2 módulos (dato MasAlto 30/12/2026, plano Landia).
+  // Largo = largo real inclinado. Peso estimado con 4,45 kg/m del caño 40×80 [A confirmar].
+  stringersRampa: [
+    { id: 'STRR514', nombre: 'Stringer de rampa 2 módulos (5,24 m)', largo: 5.24, peso: 23.3, ref: 'A confirmar', color: '#6b5b3a' },
+    { id: 'STRR257', nombre: 'Stringer de rampa 1 módulo (2,62 m)', largo: 2.62, peso: 11.7, ref: 'A confirmar', color: '#6b5b3a' },
+  ],
+
   // ─── COMPLEMENTOS ───────────────────────────────────────
   // Vigas IPN para rigging de sonido, pantallas, etc.
   vigasIPN: [

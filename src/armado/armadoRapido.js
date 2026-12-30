@@ -2,7 +2,7 @@
 // Armado rápido de escenarios (entrega 1).
 // Recibe la ficha del formulario y devuelve las piezas Layher reales del escenario completo:
 // piso, torre de PA por lado, paredes laterales y de fondo, estructura para pantalla,
-// barandas, escalera y avisos de lo que falta confirmar.
+// barandas, escalera, rampa y avisos de lo que falta confirmar.
 //
 // Todo va con la misma regulación de tornillón que el piso, así las rosetas de las torres y
 // paredes coinciden con las horizontales del piso. Las columnas, horizontales y diagonales
@@ -13,7 +13,7 @@
 // ============================================================
 
 import { CATALOGO, elegirDiagonalPlanta } from '../catalogo/piezas.js';
-import { generarEscenario, calcularRegulacion, ALTURA_ESC_MIN, ALTURA_ESC_MAX } from '../catalogo/estructuras.js';
+import { generarEscenario, calcularRegulacion, piezaFenolico, ALTURA_ESC_MIN, ALTURA_ESC_MAX } from '../catalogo/estructuras.js';
 
 export const MOD = 2.57;
 export const PISO_TORRE = 2.00; // alto de cada piso de torre, pared y pantalla
@@ -30,8 +30,27 @@ export const FICHA_INICIAL = {
   paredes: true, pisosParedes: 5,
   pantalla: true, pantallaAncho: 3, pantallaPisos: 5,
   escaleras: 1, ladoEscalera: 'atras-der',
-  rampa: true, ladoRampa: 'izq',
+  rampa: true, ladoRampa: 'atras-izq',
 };
+
+// La rampa baja 0,50 m por cada módulo de 2,57 m (regla MasAlto 30/12/2026, plano Landia).
+export const RAMPA_BAJA = 0.50;
+
+// Fichas guardadas antes de la rampa armada: el lado viejo pasa a una esquina de atrás.
+const LADO_RAMPA_VIEJO = { izq: 'atras-izq', der: 'atras-der', atras: 'atras-izq' };
+export function normalizarFicha(ficha) {
+  const f = { ...FICHA_INICIAL, ...ficha };
+  if (LADO_RAMPA_VIEJO[f.ladoRampa]) f.ladoRampa = LADO_RAMPA_VIEJO[f.ladoRampa];
+  return f;
+}
+
+const vanoEsquina = (lado, boca) => (lado === 'atras-izq' ? 0 : boca - 1);
+function vanosEscalera(f) {
+  const v = [];
+  if (f.escaleras > 0) v.push(vanoEsquina(f.ladoEscalera, f.boca));
+  if (f.escaleras > 1) v.push(vanoEsquina(f.ladoEscalera === 'atras-izq' ? 'atras-der' : 'atras-izq', f.boca));
+  return v;
+}
 
 export const ALTURAS_RAPIDAS = [0.40, 0.50, 0.60, 0.80, 1.00, 1.20, 1.50, 1.80, 2.00, 2.50];
 
@@ -56,6 +75,8 @@ export function validarFicha(f) {
   if (f.torre) entero('pisosTorre');
   if (f.paredes) entero('pisosParedes');
   if (f.pantalla) { entero('pantallaAncho'); entero('pantallaPisos'); }
+  if (f.rampa && !['atras-izq', 'atras-der'].includes(f.ladoRampa)) err.push('rampa: atrás a la izquierda o atrás a la derecha');
+  else if (f.rampa && vanosEscalera(f).includes(vanoEsquina(f.ladoRampa, f.boca))) err.push('rampa: va en la misma esquina que una escalera; elegí la otra esquina o menos escaleras');
   const [hMin, hMax] = LIMITES.altura;
   if (!(f.altura >= hMin - 1e-9 && f.altura <= hMax + 1e-9) || Math.abs(f.altura * 20 - Math.round(f.altura * 20)) > 1e-6) err.push(`altura: de ${fmt(hMin)} a ${fmt(hMax)} m, cada 5 cm`);
   return err;
@@ -111,7 +132,7 @@ function armarGrilla(estructuras, ext) {
 }
 
 export function armarEscenario(fichaEntrada, nuevoId) {
-  const f = { ...FICHA_INICIAL, ...fichaEntrada };
+  const f = normalizarFicha(fichaEntrada);
   const errores = validarFicha(f);
   if (errores.length) throw Error('Ficha inválida: ' + errores.join('; '));
 
@@ -149,9 +170,38 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   }
 
   const grilla = armarGrilla(est, ext);
+  const X = i => r3(i * MOD), Z = j => r3(j * MOD);
+
+  // ── Rampa: vano y líneas de apoyo ──
+  // Sale del borde de atrás del piso, en una esquina, con 1 módulo de ancho. Cada línea de
+  // apoyo k (a k módulos del borde) tiene el piso de la rampa a h − 0,50·k. Como la altura del
+  // piso es tornillón + parantes (múltiplo de 0,50), todas las líneas usan la misma regulación
+  // y el último apoyo queda en la roseta del collarín. De ahí al suelo sigue un tramo final
+  // con la misma pendiente.
+  const rampa = f.rampa ? (() => {
+    const i = vanoEsquina(f.ladoRampa, f.boca);
+    const n = Math.round(reg.verticalH / RAMPA_BAJA);
+    const cola = r3(ext / RAMPA_BAJA * MOD);
+    return { i, n, cola, recorrido: r3(n * MOD + cola) };
+  })() : null;
+
+  // Con pared de fondo, la rampa pasa por debajo: se abre el paso en su vano sacando las
+  // horizontales, diagonales y diagonales de planta que cruzan el paso hasta 2,00 m sobre el piso.
+  if (rampa && f.paredes) {
+    const techoPaso = r3(h + 2.0);
+    const pisoEnCara = { [f.fondo]: h, [f.fondo + 1]: r3(h - RAMPA_BAJA) };
+    for (const [k, e] of grilla.ho) {
+      if (e.o === 'x' && e.i === rampa.i && e.j in pisoEnCara && e.y > pisoEnCara[e.j] + 0.01 && e.y < techoPaso - 0.01) grilla.ho.delete(k);
+    }
+    for (const [k, d] of grilla.diag) {
+      if (d.cara === 'x' && d.i === rampa.i && d.j in pisoEnCara && d.y0 + PISO_TORRE > pisoEnCara[d.j] + 0.01 && d.y0 < techoPaso - 0.01) grilla.diag.delete(k);
+    }
+    for (const [k, p] of grilla.plan) {
+      if (p.i === rampa.i && p.j === f.fondo && p.y > h - RAMPA_BAJA + 0.01 && p.y < techoPaso - 0.01) grilla.plan.delete(k);
+    }
+  }
   const extra = [];
   const add = (p, grupo) => extra.push({ id: nuevoId(), ...p, ...(grupo ? { grupo } : {}) });
-  const X = i => r3(i * MOD), Z = j => r3(j * MOD);
 
   const husillo = cat('bases', b => b.id === reg.husiloId), collarin = cat('collarines', c => c.id === 'CO');
   for (const c of grilla.cols.values()) {
@@ -199,12 +249,11 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   for (let j = 0; j < f.fondo; j++) { if (libreLateral(j)) { bordes.push({ o: 'z', i: 0, j }); bordes.push({ o: 'z', i: f.boca, j }); } }
   if (!f.paredes) for (let i = 0; i < f.boca; i++) bordes.push({ o: 'x', i, j: f.fondo });
   // La escalera deja libre su vano.
-  const vanoEsc = [];
-  if (f.escaleras > 0) {
-    vanoEsc.push(f.ladoEscalera === 'atras-izq' ? 0 : f.boca - 1);
-    if (f.escaleras > 1) vanoEsc.push(f.ladoEscalera === 'atras-izq' ? f.boca - 1 : 0);
-  }
-  const bordesFinal = bordes.filter(b => !(b.o === 'x' && vanoEsc.includes(b.i)));
+  // La escalera se elige antes de las barandas: si no hay escalera de catálogo para esta altura,
+  // la baranda de ese vano se queda (no se deja un hueco).
+  const esc = f.escaleras > 0 ? [...CATALOGO.escaleras].sort((a, b) => a.alto - b.alto).find(e => e.alto >= h - 1e-9) : null;
+  const vanoEsc = esc ? vanosEscalera(f) : [];
+  const bordesFinal = bordes.filter(b => !(b.o === 'x' && (vanoEsc.includes(b.i) || b.i === rampa?.i)));
   const grupoBaranda = g('baranda', 'BR', 'Barandas y rodapiés');
   if (h >= 1.00 - 1e-9 && bordesFinal.length) {
     const ba = cat('barandillas', q => Math.abs(q.largo - MOD) < 0.01), rp = cat('rodapies', q => Math.abs(q.largo - MOD) < 0.01);
@@ -225,8 +274,7 @@ export function armarEscenario(fichaEntrada, nuevoId) {
 
   // ── Escaleras ──
   if (f.escaleras > 0) {
-    const esc = [...CATALOGO.escaleras].sort((a, b) => a.alto - b.alto).find(e => e.alto >= h - 1e-9);
-    if (!esc) faltantes.push(`Escalera para piso de ${fmt(h)} m: no hay en catálogo (a confirmar cuál usa MYD).`);
+    if (!esc) faltantes.push(`Escalera para piso de ${fmt(h)} m: no hay en catálogo (a confirmar cuál usa MYD). La baranda de ese borde se deja puesta.`);
     else {
       if (Math.abs(esc.alto - h) > 0.01) avisos.push(`Escalera de ${fmt(esc.alto)} m para un piso de ${fmt(h)} m: a confirmar.`);
       const grupoEsc = g('escalera', 'ES', 'Escaleras de acceso');
@@ -234,11 +282,80 @@ export function armarEscenario(fichaEntrada, nuevoId) {
       if (f.paredes) avisos.push('La escalera sube por atrás: hay que dejar un paso en la pared de fondo. A confirmar.');
     }
   }
-  if (f.rampa) faltantes.push(`Rampa de acceso (${{ izq: 'lateral izquierdo', der: 'lateral derecho', atras: 'atrás' }[f.ladoRampa] ?? f.ladoRampa}): faltan pendiente, ancho y material para despiezarla.`);
-  if (reg.husiloId === 'HUS080') avisos.push(`Con piso de ${fmt(h)} m hace falta el tornillón de 0,80 m extendido ${fmt(reg.extension)} m. El máximo de extensión se toma del catálogo y está a confirmar.`);
+  // ── Rampa de acceso ──
+  if (rampa) {
+    const grupoRampa = g('rampa', 'RA', `Rampa de acceso ${fmt(MOD)} m de ancho, baja ${fmt(RAMPA_BAJA)} m cada ${fmt(MOD)} m`);
+    const xa = X(rampa.i), xb = X(rampa.i + 1);
+    const yLinea = k => r3(h - RAMPA_BAJA * k);
+    const zLinea = k => r3(F + MOD * k);
+    // Columnas en cada línea de apoyo (las que ya pone una pared no se repiten).
+    for (let k = 1; k <= rampa.n; k++) {
+      for (const ii of [rampa.i, rampa.i + 1]) {
+        if (grilla.cols.has(`${ii},${f.fondo + k}`)) continue;
+        add(pieza(husillo, 'base', { largo: ext, x: X(ii), y: 0, z: zLinea(k) }), grupoRampa);
+        add(pieza(collarin, 'collarin', { largo: collarin.largo, x: X(ii), y: ext, z: zLinea(k) }), grupoRampa);
+        let y = ext;
+        for (const l of tramos(r3(yLinea(k) - ext))) { add(pieza(cat('verticales', v => v.largo === l), 'vertical', { largo: l, x: X(ii), y, z: zLinea(k) }), grupoRampa); y = r3(y + l); }
+      }
+      // Viga puente a lo ancho en el nivel del piso de la rampa; horizontal en la base.
+      const vpR = cat('vigasPuente', v => Math.abs(v.largo - MOD) < 0.01);
+      add(pieza(vpR, 'vigaPuente', { largo: MOD, x: xa, y: yLinea(k), z: zLinea(k), orientacion: 'x' }), grupoRampa);
+      if (yLinea(k) - ext > 0.01 && !grilla.ho.has(`x,${rampa.i},${f.fondo + k},${Math.round(ext * 100)}`)) add(pieza(hoMod, 'horizontalO', { largo: MOD, x: xa, y: ext, z: zLinea(k), orientacion: 'x' }), grupoRampa);
+    }
+    // A lo largo, entre líneas: horizontal en la base y en el nivel del apoyo más bajo; diagonal
+    // en las dos caras cuando el tramo tiene diagonal de catálogo (0,50 m no lleva).
+    const hk = (o, i, j, y) => `${o},${i},${j},${Math.round(y * 100)}`;
+    for (let k = 0; k < rampa.n; k++) {
+      const yBajo = yLinea(k + 1);
+      const niveles = [...new Set([ext, yBajo])].filter(y => y >= ext - 1e-9);
+      for (const ii of [rampa.i, rampa.i + 1]) {
+        for (const y of niveles) {
+          if (grilla.ho.has(hk('z', ii, f.fondo + k, y))) continue;
+          add(pieza(hoMod, 'horizontalO', { largo: MOD, x: X(ii), y, z: zLinea(k), orientacion: 'z' }), grupoRampa);
+        }
+        const alto = r3(yBajo - ext);
+        const dR = alto > RAMPA_BAJA + 1e-9 ? cat('diagonales', q => Math.abs(q.ancho - MOD) < 0.01 && Math.abs(q.alto - alto) < 0.01) : null;
+        const yaTiene = [...Array(8).keys()].some(q => grilla.diag.has(`fz,${ii},${f.fondo + k},${q}`));
+        if (dR && !yaTiene) add(pieza(dR, 'diagonalLateral', { ancho: MOD, alto, x: X(ii), y: ext, z: zLinea(k), invertida: k % 2 === 1 }), grupoRampa);
+        else if (!dR && alto > RAMPA_BAJA + 1e-9 && !yaTiene) faltantes.push(`Diagonal ${fmt(MOD)} × ${fmt(alto)} m (costado de la rampa): no está en catálogo`);
+      }
+    }
+    // Stringers especiales que copian la pendiente: de a 2 módulos desde el borde del piso;
+    // si queda un módulo suelto, uno de 1 módulo; el tramo final hasta el suelo, a medida.
+    const pend = RAMPA_BAJA / MOD;
+    const tramosStr = [];
+    let k = 0;
+    while (k < rampa.n) { const m = rampa.n - k >= 2 ? 2 : 1; tramosStr.push({ z0: zLinea(k), largo: r3(m * MOD), tipo: m === 2 ? 'STRR514' : 'STRR257' }); k += m; }
+    if (rampa.cola > 0.01) tramosStr.push({ z0: zLinea(rampa.n), largo: rampa.cola, tipo: Math.abs(rampa.cola - MOD) < 0.01 ? 'STRR257' : null });
+    const nStr = Math.max(2, Math.round(MOD / 0.60) + 1);
+    for (const t of tramosStr) {
+      const desnivel = r3(t.largo * pend);
+      const real = Math.hypot(t.largo, desnivel);
+      const def = t.tipo ? cat('stringersRampa', s => s.id === t.tipo)
+        : { id: `STRR-${Math.round(real * 100)}`, nombre: `Stringer de rampa tramo final (${fmt(real)} m)`, peso: Math.round(real * 4.45 * 10) / 10, ref: 'A confirmar', color: '#6b5b3a' };
+      for (let si = 0; si < nStr; si++) {
+        add(pieza(def, 'stringer', { largo: t.largo, desnivel, x: r3(xa + si * MOD / (nStr - 1)), y: r3(h - (t.z0 - F) * pend), z: t.z0, orientacion: 'z' }), grupoRampa);
+      }
+    }
+    // Fenólico sobre toda la rampa, con la misma pendiente (largo 2,44 a lo largo de la rampa).
+    const fen = CATALOGO.fenolicos[0];
+    const cos = MOD / Math.hypot(MOD, RAMPA_BAJA);
+    const paso = r3(fen.largo * cos);
+    for (let zz = F; zz < F + rampa.recorrido - 0.01; zz = r3(zz + paso)) {
+      const largo = r3(Math.min(paso, F + rampa.recorrido - zz));
+      for (let xx = xa; xx < xb - 0.01; xx = r3(xx + fen.anchoPlat)) {
+        const ancho = r3(Math.min(fen.anchoPlat, xb - xx));
+        // La placa va inclinada: su largo real es el de planta dividido por el coseno.
+        add(piezaFenolico(fen, r3(largo / cos), ancho, { largo, desnivel: r3(largo * pend), x: r3(xx + ancho / 2), y: r3(h - (zz - F) * pend), z: zz, orientacion: 'z' }), grupoRampa);
+      }
+    }
+    avisos.push(`Rampa: ${rampa.n} módulo${rampa.n === 1 ? '' : 's'} con apoyos y un tramo final de ${fmt(rampa.cola)} m apoyado en el suelo (${fmt(rampa.recorrido)} m en total, pendiente ${Math.round(pend * 100)} %). Stringers de rampa: largo y peso a confirmar; barandas de la rampa a confirmar.`);
+    if (f.paredes) avisos.push('La rampa pasa por debajo de la pared de fondo: se abre el paso en su vano hasta 2,00 m sobre el piso. A confirmar.');
+  }
+  if (reg.husiloId === 'HUS080') avisos.push(`Con piso de ${fmt(h)} m va el tornillón de 0,80 m extendido ${fmt(reg.extension)} m (límite: marca roja del tornillón).`);
 
   // Filas (líneas de parantes en Z) para el editor.
-  const nFilas = f.fondo + (f.paredes ? 2 : 1);
+  const nFilas = Math.max(f.fondo + (f.paredes ? 2 : 1), rampa ? f.fondo + rampa.n + 1 : 0);
   const filas = Array.from({ length: nFilas }, (_, k) => ({ id: String.fromCharCode(65 + k), nombre: String.fromCharCode(65 + k), z: Z(k) }));
 
   const piezas = [...pisoFinal, ...extra];
@@ -246,6 +363,7 @@ export function armarEscenario(fichaEntrada, nuevoId) {
     piezas, filas, faltantes: [...new Set(faltantes)], avisos,
     nombre: `Escenario ${fmt(B)} × ${fmt(F)} m, piso ${fmt(h)} m`,
     regulacion: reg,
+    rampa,
   };
 }
 

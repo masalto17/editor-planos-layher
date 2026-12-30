@@ -84,18 +84,23 @@ npm run dev
    grid de filas A-B-C, diagonales visibles en planta, selección compartida resaltada entre vistas)
 2. **Export a PDF** con membrete corporativo MásAlto/MYD, cuadro de datos, sellos legales (stub en `src/export/pdfExporter.js`)
 
-### Armado rápido de escenarios — entrega 1 (dic 2026, en rama `claude/armado-rapido-01`)
+### Armado rápido de escenarios — entrega 1 (publicada dic 2026) + rampa (rama `claude/rampa-y-correcciones-02`)
 - `src/armado/armadoRapido.js`: arma el escenario completo desde una ficha (boca y fondo en módulos de 2,57,
   altura libre 0,40–3,00 m cada 5 cm, torre de PA 1 por lado, paredes laterales + fondo, estructura para pantalla
-  en módulos de ancho × pisos de 2,00 m, barandas, escaleras; rampa queda como faltante hasta tener sus medidas).
+  en módulos de ancho × pisos de 2,00 m, barandas, escaleras y rampa).
   Todo con la misma regulación de tornillón que el piso; lo compartido se cuenta una vez. Pruebas: `tests/armado.test.mjs`.
+- Rampa (regla MasAlto, plano Landia): 1 módulo de ancho, sale del borde de atrás en una esquina y baja 0,50 m cada
+  2,57 m (19 %). Líneas de apoyo con la misma regulación que el piso; el último apoyo queda en la roseta del collarín y
+  sigue un tramo final hasta el suelo. Stringers especiales de 2 módulos (`stringersRampa`: STRR514, STRR257; tramo
+  final a medida) con campo `desnivel` (el visor 3D los inclina). Con pared de fondo se abre el paso en su vano hasta
+  2,00 m sobre el piso. Largo y peso de los stringers de rampa y sus barandas: a confirmar.
 - `src/ui/ArmadoRapido.jsx`: asistente de 4 pasos para celular (menú móvil y barra: «Armado rápido»).
 - Correcciones en `estructuras.js`: stringer de borde sin duplicar, horizontales intermedias cuando el tramo no tiene
-  diagonal (2,50 m = 1,00 + 1,50), piso bajo (< 0,60 m) sin parante, extensión máxima de tornillón `EXT_MAX`
-  (catálogo: 0,41 / 0,55 m, a confirmar con MasAlto).
-- Pendientes: diagonal 2,57 × 0,50 (pisos de 0,60 a 1,05 m), paso en la pared de fondo para la escalera, rampa,
-  reglas de barandas y diagonales de paredes a confirmar. Entrega 2: sonido colgado/volado y áreas de trabajo.
-  Entrega 3: techos (Keder, cassette, celosías, techo propio). Las plantillas viejas se reemplazan en otra entrega.
+  diagonal (2,50 m = 1,00 + 1,50), piso bajo (< 0,60 m) sin parante, tramos de 0,50 m sin diagonal (regla MasAlto),
+  extensión máxima de tornillón `EXT_MAX` (0,41 / 0,55 m: marca roja del tornillón según manual Layher).
+- Pendientes: paso en la pared de fondo para la escalera, reglas de barandas y diagonales de paredes a confirmar.
+  Entrega 2: plantillas nuevas, sonido colgado/volado y áreas de trabajo (referencia: plano Landia en
+  /mnt/project-files/referencias/). Entrega 3: techos (Keder, cassette, celosías, techo propio a 2 aguas del plano Landia).
 
 ### Catálogo integral para festivales (requerimiento MasAlto 29/09/2026)
 Diagnóstico, matriz de cobertura (133 filas) y plan: https://claude.ai/artifact/UDS22PNb66jdEN2ThiFja7

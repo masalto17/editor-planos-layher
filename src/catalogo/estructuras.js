@@ -28,6 +28,16 @@ const pieza = (c, categoria, extra) => ({
   tipoId: c.id, nombre: c.nombre, categoria, peso: c.peso, ref: c.ref, color: c.color, ...extra,
 });
 
+// Fenólico: una placa entera lleva su peso de catálogo. Un recorte va en su propio renglón
+// (FEN18-REC) con el peso proporcional a su superficie, así el total no cuenta placas enteras
+// donde hay recortes.
+export function piezaFenolico(fen, largo, ancho, extra) {
+  const entera = largo >= fen.largo - 0.005 && ancho >= fen.anchoPlat - 0.005;
+  if (entera) return pieza(fen, 'fenolico', { largo, anchoPlat: ancho, ...extra });
+  const peso = Math.round(fen.peso * (largo * ancho) / (fen.largo * fen.anchoPlat) * 10) / 10;
+  return pieza({ ...fen, id: `${fen.id}-REC`, nombre: `Recorte de fenólico 18mm (de placa ${String(fen.largo).replace('.', ',')} × ${String(fen.anchoPlat).replace('.', ',')})`, peso }, 'fenolico', { largo, anchoPlat: ancho, ...extra });
+}
+
 // Modulaciones disponibles = largos de horizontal O del catálogo.
 export const MODULACIONES = CATALOGO.horizontalesO.map(h => h.largo);
 
@@ -40,7 +50,7 @@ const EXT_ANDAMIO = 0.15;
 
 // Extensión máxima de cada tornillón (recorrido sobre la placa base).
 // Valores del catálogo público Layher: base 60 = 0,41 m, base 80 reforzada = 0,55 m.
-// [A confirmar con MasAlto] el valor que usan en obra: se cambia acá y todo el cálculo lo toma.
+// En obra el límite es la marca roja del tornillón, según el manual Layher (MasAlto 30/12/2026).
 export const EXT_MAX = { HUS060: 0.41, HUS080: 0.55 };
 
 // Rango de altura libre para escenario (con regulación de husillo).
@@ -128,6 +138,8 @@ function agregarDiagonalesFachada(piezas, faltantes, colXs, colZs, niveles, add)
       const x1 = colXs[mx], x2 = colXs[mx + 1], ancho = r3(x2 - x1);
       // Espejo: módulos de la primera mitad suben, los de la segunda bajan.
       const sube = mx < centroX;
+      // Tramos de 0,50 m o menos no llevan diagonal (regla MasAlto 30/12/2026).
+      if (h <= 0.5 + 1e-9) continue;
       const d = cat('diagonales', q => Math.abs(q.ancho - ancho) < 0.01 && Math.abs(q.alto - h) < 0.01);
       if (d) {
         for (const cz of [colZs[0], colZs[colZs.length - 1]]) {
@@ -141,6 +153,7 @@ function agregarDiagonalesFachada(piezas, faltantes, colXs, colZs, niveles, add)
     for (let mz = 0; mz < nModZ; mz++) {
       const z1 = colZs[mz], z2 = colZs[mz + 1], fondo = r3(z2 - z1);
       const sube = mz < centroZ;
+      if (h <= 0.5 + 1e-9) continue;
       const d = cat('diagonales', q => Math.abs(q.ancho - fondo) < 0.01 && Math.abs(q.alto - h) < 0.01);
       if (d) {
         for (const cx of [colXs[0], colXs[colXs.length - 1]]) {
@@ -420,7 +433,7 @@ export function generarEscenario({
       let fz = z;
       while (fz < z + profTotal - 0.01) {
         const anchoReal = r3(Math.min(fenAncho, z + profTotal - fz));
-        add(pieza(fen, 'fenolico', { largo: largoReal, anchoPlat: anchoReal, x: fx, y: altoTotal, z: fz, orientacion: 'x' }));
+        add(piezaFenolico(fen, largoReal, anchoReal, { x: fx, y: altoTotal, z: fz, orientacion: 'x' }));
         fz = r3(fz + fenAncho);
       }
       fx = r3(fx + fenLargo);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { armarEscenario, FICHA_INICIAL, ALTURAS_RAPIDAS } from '../src/armado/armadoRapido.js';
+import { armarEscenario, FICHA_INICIAL, ALTURAS_RAPIDAS, RAMPA_BAJA, MOD } from '../src/armado/armadoRapido.js';
 import { generarEscenario, calcularRegulacion, EXT_MAX } from '../src/catalogo/estructuras.js';
 
 const ids = () => { let n = 0; return () => 'p' + (n++); };
@@ -38,7 +38,8 @@ test('valores por defecto: arma sin piezas encimadas y cada parante tiene tornil
   assert.ok(r.piezas.some(p => p.grupo?.tipo === 'pared'));
   assert.ok(r.piezas.some(p => p.grupo?.tipo === 'pantalla'));
   assert.ok(r.piezas.some(p => p.categoria === 'escalera'));
-  assert.ok(r.faltantes.some(f => /Rampa/.test(f)));
+  assert.ok(r.piezas.some(p => p.grupo?.tipo === 'rampa'));
+  assert.ok(!r.faltantes.some(f => /Rampa/.test(f)));
 });
 
 test('stringer de borde entre vanos no se cuenta dos veces', () => {
@@ -91,4 +92,86 @@ test('alturas rápidas: todas válidas', () => {
 test('ficha inválida da error claro', () => {
   assert.throws(() => armarEscenario({ ...FICHA_INICIAL, boca: 1 }, ids()), /boca/);
   assert.throws(() => armarEscenario({ ...FICHA_INICIAL, altura: 1.23 }, ids()), /altura/);
+});
+
+test('tramos de 0,50 m no llevan diagonal ni la piden como faltante', () => {
+  for (let c = 60; c <= 105; c += 5) {
+    const r = generarEscenario({ modulacion: 2.57, modulosAncho: 3, modulosProfundidad: 2, alturaPiso: c / 100, grupoId: 'g', nuevoId: ids() });
+    assert.ok(!r.faltantes.some(f => /Diagonal/.test(f)), `h=${c / 100}: ${r.faltantes}`);
+  }
+});
+
+test('rampa: baja 0,50 por módulo, último apoyo en el collarín y llega al suelo con la misma pendiente', () => {
+  for (let c = 40; c <= 300; c += 5) {
+    const h = c / 100, reg = calcularRegulacion(h);
+    const r = armarEscenario({ ...FICHA_INICIAL, altura: h, paredes: false }, ids());
+    const F = FICHA_INICIAL.fondo * MOD;
+    const vps = r.piezas.filter(p => p.grupo?.tipo === 'rampa' && p.categoria === 'vigaPuente').sort((a, b) => a.z - b.z);
+    assert.equal(vps.length, r.rampa.n, `h=${h}`);
+    vps.forEach((vp, k) => assert.ok(Math.abs(vp.y - (h - RAMPA_BAJA * (k + 1))) < 1e-6, `h=${h} línea ${k + 1}`));
+    if (vps.length) assert.ok(Math.abs(vps.at(-1).y - reg.extension) < 1e-6, `h=${h}: último apoyo`);
+    else assert.equal(reg.verticalH, 0, `h=${h}: sin apoyos solo en piso bajo`);
+    // Stringers: cubren todo el recorrido y terminan en el suelo.
+    const strs = r.piezas.filter(p => p.grupo?.tipo === 'rampa' && p.categoria === 'stringer');
+    const fin = Math.max(...strs.map(p => p.z + p.largo));
+    assert.ok(Math.abs(fin - (F + r.rampa.recorrido)) < 0.01, `h=${h}: recorrido`);
+    for (const s of strs) assert.ok(Math.abs(s.desnivel / s.largo - RAMPA_BAJA / MOD) < 1e-3, `h=${h}: pendiente`);
+    const ultimo = strs.find(p => Math.abs(p.z + p.largo - fin) < 0.01);
+    assert.ok(Math.abs(ultimo.y - ultimo.desnivel) < 0.01, `h=${h}: no llega al suelo`);
+    assert.ok(!r.faltantes.some(f => /rampa/i.test(f)), `h=${h}: ${r.faltantes}`);
+  }
+});
+
+test('rampa con stringers de 2 módulos: piso de 2,32 m como en Landia', () => {
+  const r = armarEscenario({ ...FICHA_INICIAL, altura: 2.30, paredes: false }, ids());
+  assert.equal(r.rampa.n, 4);
+  const strs = r.piezas.filter(p => p.grupo?.tipo === 'rampa' && p.categoria === 'stringer');
+  assert.equal(contar(strs, p => p.tipoId === 'STRR514'), 2 * 5);
+});
+
+test('rampa bajo la pared de fondo: paso libre hasta 2,00 m sobre el piso', () => {
+  for (const h of [0.6, 1.0, 1.5, 2.0, 2.5, 3.0]) {
+    const r = armarEscenario({ ...FICHA_INICIAL, altura: h }, ids());
+    const F = FICHA_INICIAL.fondo * MOD, x0 = 0;
+    const cruzan = r.piezas.filter(p => p.grupo?.tipo === 'pared' && (
+      (p.categoria === 'horizontalO' && p.orientacion === 'x' && Math.abs(p.x - x0) < 1e-6 &&
+        ((Math.abs(p.z - F) < 1e-6 && p.y > h + 0.01) || (Math.abs(p.z - F - MOD) < 1e-6 && p.y > h - RAMPA_BAJA + 0.01)) && p.y < h + 2.0 - 0.01) ||
+      (p.categoria === 'diagonal' && Math.abs(Math.min(p.x1, p.x2) - x0) < 1e-6 &&
+        ((Math.abs(p.z - F) < 1e-6 && Math.max(p.y1, p.y2) > h + 0.01) || (Math.abs(p.z - F - MOD) < 1e-6 && Math.max(p.y1, p.y2) > h - RAMPA_BAJA + 0.01)) &&
+        Math.min(p.y1, p.y2) < h + 2.0 - 0.01)));
+    assert.deepEqual(cruzan.map(p => `${p.categoria} y=${p.y ?? p.y1} z=${p.z}`), [], `h=${h}`);
+    assert.deepEqual(encimadas(r.piezas), [], `h=${h}`);
+  }
+});
+
+test('rampa y escalera no van en la misma esquina; fichas viejas se adaptan', () => {
+  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, ladoRampa: 'atras-der' }, ids()), /rampa/);
+  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, escaleras: 2 }, ids()), /rampa/);
+  for (const viejo of ['izq', 'atras']) assert.ok(armarEscenario({ ...FICHA_INICIAL, ladoRampa: viejo }, ids()).rampa);
+});
+
+test('escalera que no existe para la altura: la baranda de ese borde se queda', () => {
+  for (const h of [2.05, 2.5, 3.0]) {
+    const con = armarEscenario({ ...FICHA_INICIAL, altura: h, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 1 }, ids());
+    const sin = armarEscenario({ ...FICHA_INICIAL, altura: h, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 0 }, ids());
+    assert.equal(contar(con.piezas, p => p.categoria === 'escalera'), 0);
+    assert.equal(contar(con.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla'), `h=${h}`);
+    assert.ok(con.faltantes.some(f => /Escalera/.test(f)));
+  }
+  const ok = armarEscenario({ ...FICHA_INICIAL, altura: 1.5, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 1 }, ids());
+  const sin = armarEscenario({ ...FICHA_INICIAL, altura: 1.5, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 0 }, ids());
+  assert.equal(contar(ok.piezas, p => p.categoria === 'escalera'), 1);
+  assert.equal(contar(ok.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla') - 2);
+});
+
+test('fenólico: recortes con peso por superficie y en su propio renglón', () => {
+  const r = generarEscenario({ modulacion: 2.57, modulosAncho: 6, modulosProfundidad: 4, alturaPiso: 1.5, grupoId: 'g', nuevoId: ids() });
+  const fen = r.piezas.filter(p => p.categoria === 'fenolico');
+  const enteras = fen.filter(p => p.tipoId === 'FEN18'), recortes = fen.filter(p => p.tipoId === 'FEN18-REC');
+  assert.equal(enteras.length + recortes.length, fen.length);
+  assert.equal(recortes.length, 15);
+  for (const p of enteras) assert.equal(p.peso, 34.8);
+  for (const p of recortes) assert.ok(Math.abs(p.peso - 34.8 * p.largo * p.anchoPlat / (2.44 * 1.22)) < 0.06, `${p.largo}x${p.anchoPlat}: ${p.peso}`);
+  const area = fen.reduce((s, p) => s + p.largo * p.anchoPlat, 0), peso = fen.reduce((s, p) => s + p.peso, 0);
+  assert.ok(Math.abs(peso - 34.8 * area / (2.44 * 1.22)) < 1, `peso ${peso}`);
 });

@@ -67,7 +67,15 @@ function PesoBar({ peso, maxPeso }) {
   );
 }
 
-export default function Despiece({ piezas, piezasSeleccionadas, setPiezasSeleccionadas, copiar, duplicar, eliminarSeleccion, isMobile }) {
+// Suma cantidad y peso por pieza: los recortes de un mismo renglón pueden pesar distinto.
+function sumarPeso(it, peso, cantidad = 1) {
+  it.cantidad += cantidad;
+  if (peso == null || it.peso == null) { it.peso = null; return; }
+  it.pesoTotal = (it.pesoTotal ?? 0) + peso * cantidad;
+  if (Math.abs(peso - it.peso) > 1e-9) it.pesoVaria = true;
+}
+
+export default function Despiece({ piezas, piezasSeleccionadas, setPiezasSeleccionadas, copiar, duplicar, eliminarSeleccion, isMobile, armado }) {
   const [gruposColapsados, setGruposColapsados] = useState(() => {
     try { return JSON.parse(localStorage.getItem('masalto_despiece_collapsed') || '{}'); } catch { return {}; }
   });
@@ -91,13 +99,13 @@ export default function Despiece({ piezas, piezasSeleccionadas, setPiezasSelecci
             : c.tipoId.startsWith('CUMB') ? 'cumbrera'
             : c.tipoId.startsWith('V') ? 'vertical' : 'otro';
           if (!ag[c.tipoId]) ag[c.tipoId] = { nombre: c.nombre, categoria: cat, peso: c.peso, ref: c.ref, cantidad: 0 };
-          ag[c.tipoId].cantidad += c.cantidad;
+          sumarPeso(ag[c.tipoId], c.peso, c.cantidad);
         });
         return;
       }
       // Agrupa por modelo + variante + acabado (en festival, cada variante tiene su propio id).
       if (!ag[p.tipoId]) ag[p.tipoId] = { nombre: p._def?.nombre ?? p.nombre, categoria: p.categoria === 'diagonalLateral' ? 'diagonal' : p.categoria, peso: p.peso ?? null, ref: p.ref, cantidad: 0, estado: p._def?.estado ?? p.estado };
-      ag[p.tipoId].cantidad += 1;
+      sumarPeso(ag[p.tipoId], p.peso);
     });
     const lista = Object.values(ag).sort((a, b) => (DESPIECE_ORDER[a.categoria] ?? 99) - (DESPIECE_ORDER[b.categoria] ?? 99));
     const grupos = [];
@@ -108,7 +116,7 @@ export default function Despiece({ piezas, piezasSeleccionadas, setPiezasSelecci
         grupos.push(grupoActual);
       }
       grupoActual.items.push(it);
-      if (it.peso == null) grupoActual.sinDato += it.cantidad; else grupoActual.pesoGrupo += it.cantidad * it.peso;
+      if (it.peso == null) grupoActual.sinDato += it.cantidad; else grupoActual.pesoGrupo += it.pesoTotal;
       grupoActual.cantGrupo += it.cantidad;
     });
     const peso = resumenPeso(piezas);
@@ -123,7 +131,7 @@ export default function Despiece({ piezas, piezasSeleccionadas, setPiezasSelecci
     const rows = [['Categoría', 'Pieza', 'Referencia', 'Cantidad', 'Peso unitario (kg)', 'Peso total (kg)']];
     despiece.grupos.forEach(g => {
       g.items.forEach(it => {
-        rows.push([g.label, it.nombre, it.ref || '', it.cantidad, it.peso ?? 'Sin dato', it.peso == null ? 'Sin dato' : (it.cantidad * it.peso).toFixed(1)]);
+        rows.push([g.label, it.nombre, it.ref || '', it.cantidad, it.peso == null ? 'Sin dato' : it.pesoVaria ? 'Variable' : it.peso, it.peso == null ? 'Sin dato' : it.pesoTotal.toFixed(1)]);
       });
     });
     rows.push([]);
@@ -216,6 +224,20 @@ export default function Despiece({ piezas, piezasSeleccionadas, setPiezasSelecci
         </div>
       )}
 
+      {/* Faltantes y avisos del armado rápido: se guardan con el proyecto */}
+      {armado && ((armado.faltantes?.length ?? 0) + (armado.avisos?.length ?? 0)) > 0 && (
+        <details className="px-2 py-1.5 border-b border-amber-200 bg-amber-50 text-[10px] text-amber-900">
+          <summary className="cursor-pointer font-semibold">
+            Armado rápido: {armado.faltantes?.length ?? 0} faltante{armado.faltantes?.length === 1 ? '' : 's'} · {armado.avisos?.length ?? 0} a confirmar
+          </summary>
+          <ul className="mt-1 space-y-0.5 list-disc pl-4">
+            {(armado.faltantes || []).map((t, i) => <li key={'f' + i}><b>Falta:</b> {t}</li>)}
+            {(armado.avisos || []).map((t, i) => <li key={'a' + i}>{t}</li>)}
+          </ul>
+          <div className="mt-1 text-amber-700">Del armado del {new Date(armado.fecha).toLocaleDateString('es-AR')}. Si después editaste piezas a mano, puede no reflejar esos cambios.</div>
+        </details>
+      )}
+
       {/* Resumen rápido */}
       {despiece.grupos.length > 0 && (
         <div className="px-2 py-1.5 border-b border-gray-200 bg-gray-50">
@@ -279,8 +301,8 @@ export default function Despiece({ piezas, piezasSeleccionadas, setPiezasSelecci
                             <div className="text-[9px] text-gray-400 font-mono">{it.ref}{it.estado && it.estado !== 'validado' && <span className="ml-1 text-amber-700 font-sans font-bold">{it.estado === 'esquematico' ? 'ESQ' : 'PEND'}</span>}</div>
                           </td>
                           <td className="text-right py-0.5 font-mono w-6 text-gray-500" title="Cantidad">×{it.cantidad}</td>
-                          <td className={`text-right py-0.5 font-mono w-10 text-[10px] ${it.peso == null ? 'text-amber-700' : 'text-gray-400'}`} title="Peso unitario">{it.peso == null ? 's/d' : `${it.peso}kg`}</td>
-                          <td className={`text-right py-0.5 font-mono font-semibold w-14 ${it.peso == null ? 'text-amber-700' : 'text-gray-700'}`} title={it.peso == null ? 'Sin dato' : 'Peso total'}>{it.peso == null ? 's/d' : (it.cantidad * it.peso).toFixed(1)}</td>
+                          <td className={`text-right py-0.5 font-mono w-10 text-[10px] ${it.peso == null ? 'text-amber-700' : 'text-gray-400'}`} title="Peso unitario">{it.peso == null ? 's/d' : it.pesoVaria ? 'var.' : `${it.peso}kg`}</td>
+                          <td className={`text-right py-0.5 font-mono font-semibold w-14 ${it.peso == null ? 'text-amber-700' : 'text-gray-700'}`} title={it.peso == null ? 'Sin dato' : 'Peso total'}>{it.peso == null ? 's/d' : it.pesoTotal.toFixed(1)}</td>
                         </tr>
                       ))}</tbody>
                     </table>
