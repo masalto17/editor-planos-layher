@@ -84,6 +84,19 @@ npm run dev
    grid de filas A-B-C, diagonales visibles en planta, selección compartida resaltada entre vistas)
 2. **Export a PDF** con membrete corporativo MásAlto/MYD, cuadro de datos, sellos legales (stub en `src/export/pdfExporter.js`)
 
+### Armado rápido de escenarios — entrega 1 (dic 2026, en rama `claude/armado-rapido-01`)
+- `src/armado/armadoRapido.js`: arma el escenario completo desde una ficha (boca y fondo en módulos de 2,57,
+  altura libre 0,40–3,00 m cada 5 cm, torre de PA 1 por lado, paredes laterales + fondo, estructura para pantalla
+  en módulos de ancho × pisos de 2,00 m, barandas, escaleras; rampa queda como faltante hasta tener sus medidas).
+  Todo con la misma regulación de tornillón que el piso; lo compartido se cuenta una vez. Pruebas: `tests/armado.test.mjs`.
+- `src/ui/ArmadoRapido.jsx`: asistente de 4 pasos para celular (menú móvil y barra: «Armado rápido»).
+- Correcciones en `estructuras.js`: stringer de borde sin duplicar, horizontales intermedias cuando el tramo no tiene
+  diagonal (2,50 m = 1,00 + 1,50), piso bajo (< 0,60 m) sin parante, extensión máxima de tornillón `EXT_MAX`
+  (catálogo: 0,41 / 0,55 m, a confirmar con MasAlto).
+- Pendientes: diagonal 2,57 × 0,50 (pisos de 0,60 a 1,05 m), paso en la pared de fondo para la escalera, rampa,
+  reglas de barandas y diagonales de paredes a confirmar. Entrega 2: sonido colgado/volado y áreas de trabajo.
+  Entrega 3: techos (Keder, cassette, celosías, techo propio). Las plantillas viejas se reemplazan en otra entrega.
+
 ### Catálogo integral para festivales (requerimiento MasAlto 29/09/2026)
 Diagnóstico, matriz de cobertura (133 filas) y plan: https://claude.ai/artifact/UDS22PNb66jdEN2ThiFja7
 

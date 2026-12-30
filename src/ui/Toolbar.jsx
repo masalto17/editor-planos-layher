@@ -3,7 +3,7 @@ import {
   Save, FolderOpen, Trash2, Grid3x3, Undo2, Redo2, Info, Copy, ClipboardPaste,
   CopyPlus, CheckSquare, LayoutPanelTop, Rows3, RotateCw, Plus, Minus, Pencil,
   Ruler, PenTool, Check, X, FileDown, Maximize2, HelpCircle, Menu, SaveAll, Scissors,
-  FilePlus2, LayoutTemplate, AlertTriangle, FlipHorizontal2, FileUp,
+  FilePlus2, LayoutTemplate, AlertTriangle, FlipHorizontal2, FileUp, Wand2,
 } from 'lucide-react';
 import { TIENE_ORIENTACION } from '../catalogo/constantes.js';
 
@@ -19,7 +19,7 @@ export default function Toolbar({
   mostrarCotas, setMostrarCotas,
   modoTecnico, setModoTecnico,
   pesoTotal, pesoCompleto = true, cantPiezas,
-  onAyuda, onCorte, onPlantillas, onImportDXF, onValidaciones,
+  onAyuda, onCorte, onPlantillas, onArmadoRapido, onImportDXF, onValidaciones,
   isMobile, onTogglePaleta, onToggleDespiece,
 }) {
   const filaActiva = filas.find(f => f.id === filaActivaId);
@@ -103,6 +103,8 @@ export default function Toolbar({
           <>
             <div className="fixed inset-0 z-50" onClick={() => setMobileMenuOpen(false)} />
             <div className="absolute right-2 top-12 z-50 bg-white rounded-lg shadow-xl border border-gray-300 py-1 w-48">
+              <button onClick={() => { onArmadoRapido?.(); setMobileMenuOpen(false); }}
+                className="w-full flex items-center gap-2 px-3 py-2.5 text-sm font-bold text-red-700 hover:bg-red-50"><Wand2 size={15} /> Armado rápido</button>
               <button onClick={() => { nuevo(); setMobileMenuOpen(false); }}
                 className="w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-gray-100"><FilePlus2 size={14} /> Nuevo</button>
               <button onClick={() => { onPlantillas?.(); setMobileMenuOpen(false); }}
@@ -187,6 +189,7 @@ export default function Toolbar({
         <a href={`${import.meta.env.BASE_URL}inicio/index.html`} target="_blank" rel="noopener noreferrer" title="Abrir Inicio conservando este plano" className="px-2.5 py-1 text-xs text-gray-700 border border-gray-300 rounded">Inicio ↗</a>
         <button onClick={verEn3D} title="Abrir una vista del diseño actual; podés seguir editando en esta pestaña" className="px-2.5 py-1 text-xs bg-black text-white rounded">Ver en 3D ↗</button>
         <button onClick={exportarPDF} disabled={exportando} className="flex items-center gap-1 px-2.5 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded border border-red-700 disabled:opacity-50"><FileDown size={13} /> {exportando ? 'Exportando…' : 'PDF'}</button>
+        <button onClick={onArmadoRapido} title="Armar un escenario completo cargando medidas" className="flex items-center gap-1 px-2.5 py-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 font-bold rounded border border-red-300"><Wand2 size={13} /> Armado rápido</button>
         <button onClick={onPlantillas} title="Plantillas de arranque" className="flex items-center gap-1 px-2.5 py-1 text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 rounded border border-amber-300"><LayoutTemplate size={13} /> Plantillas</button>
         <button onClick={onImportDXF} title="Importar archivo DXF (SketchUp, AutoCAD...)" className="flex items-center gap-1 px-2.5 py-1 text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 rounded border border-blue-300"><FileUp size={13} /> DXF</button>
         <div className="w-px h-5 bg-gray-300 mx-0.5" />
