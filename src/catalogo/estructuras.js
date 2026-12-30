@@ -325,6 +325,8 @@ export function generarEscenario({
   alturaPiso = 2.00,
   x = 0, z = 0,
   grupoId, nuevoId,
+  // 'tarimitas' (MasAlto: 4 por módulo) o 'stringers' (5 por viga a 0,60 m, plano de ingeniería).
+  sistemaPiso = 'tarimitas',
 }) {
   if (!MODULACIONES.includes(modulacion)) throw Error(`Modulación ${modulacion} no disponible en catálogo.`);
   if (modulosAncho < 1 || modulosAncho > MAX_MODULOS_ANCHO) throw Error(`Módulos de ancho: 1 a ${MAX_MODULOS_ANCHO}.`);
@@ -374,8 +376,11 @@ export function generarEscenario({
     ? [altoTotal]
     : [ext, ...horizontalesIntermedias(r3(altoTotal - ext), modulacion).map(d => r3(ext + d)), altoTotal];
   const hoMod = cat('horizontalesO', h => Math.abs(h.largo - modulacion) < 0.01);
+  const vpPiso = cat('vigasPuente', v => Math.abs(v.largo - modulacion) < 0.01);
   for (const y of niveles) {
-    for (let mx = 0; mx < colXs.length - 1; mx++) {
+    // En el nivel del piso la viga puente reemplaza a la horizontal en X (MasAlto 30/12/2026).
+    const soloViga = vpPiso && Math.abs(y - altoTotal) < 1e-6;
+    for (let mx = 0; mx < colXs.length - 1 && !soloViga; mx++) {
       for (const cz of colZs) {
         add(pieza(hoMod, 'horizontalO', { largo: modulacion, x: colXs[mx], y, z: cz, orientacion: 'x' }));
       }
@@ -399,10 +404,27 @@ export function generarEscenario({
     faltantes.push(`Viga Puente U ${fmt(modulacion)} m: no está en catálogo`);
   }
 
+  // Tarimitas (piso MasAlto): 4 por módulo, centradas en cada cuarto del vano, sobre las vigas
+  // puente y a lo largo del fondo. Ninguna cae sobre la línea de parantes.
+  const tar = sistemaPiso === 'tarimitas' ? cat('tarimitas', t => Math.abs(t.largo - modulacion) < 0.01) : null;
+  if (sistemaPiso === 'tarimitas' && !tar) faltantes.push(`Tarimita ${fmt(modulacion)} m: no está en catálogo`);
+  if (tar) {
+    const porModulo = 4;
+    for (let mx = 0; mx < colXs.length - 1; mx++) {
+      const paso = (colXs[mx + 1] - colXs[mx]) / porModulo;
+      for (let k = 0; k < porModulo; k++) {
+        const tx = r3(colXs[mx] + paso * (k + 0.5));
+        for (let mz = 0; mz < colZs.length - 1; mz++) {
+          add(pieza(tar, 'tarimita', { largo: modulacion, ancho: tar.ancho, x: tx, y: altoTotal, z: colZs[mz], orientacion: 'z' }));
+        }
+      }
+    }
+  }
+
   // Stringers perpendiculares a las vigas puente (orientación Z), separados ~0.60m.
   // Van sobre las vigas puente, cubriendo cada módulo de profundidad.
-  const strMod = cat('stringers', s => Math.abs(s.largo - modulacion) < 0.01);
-  if (strMod) {
+  const strMod = sistemaPiso === 'stringers' ? cat('stringers', s => Math.abs(s.largo - modulacion) < 0.01) : null;
+  if (sistemaPiso === 'stringers' && strMod) {
     for (let mx = 0; mx < colXs.length - 1; mx++) {
       const xIni = colXs[mx], xFin = colXs[mx + 1];
       const anchoMod = r3(xFin - xIni);
@@ -417,7 +439,7 @@ export function generarEscenario({
         }
       }
     }
-  } else {
+  } else if (sistemaPiso === 'stringers') {
     faltantes.push(`Stringer ${fmt(modulacion)} m: no está en catálogo`);
   }
 

@@ -6,7 +6,7 @@ const FAMILIAS = [
   ['Parantes', ['vertical']],
   ['Horizontales y vigas', ['horizontalO', 'horizontalU', 'horizontalUT14', 'vigaPuente', 'mensula', 'vigaIPN']],
   ['Diagonales', ['diagonal', 'diagonalPlanta', 'diagonalLateral']],
-  ['Piso', ['plataforma', 'fenolico', 'stringer']],
+  ['Piso', ['plataforma', 'fenolico', 'stringer', 'tarimita']],
   ['Barandas y rodapiés', ['barandilla', 'rodapie']],
   ['Escaleras', ['escalera']],
   ['Celosías y techo', ['celosia', 'truss', 'techo', 'cumbrera', 'apoyaTecho']],

@@ -15,7 +15,7 @@ const GRUPOS = [
   { id: 'estructura', label: 'Estructura', icon: '🏗️',
     cats: ['bases', 'collarines', 'verticales', 'horizontalesO', 'diagonales', 'diagonalesPlanta'] },
   { id: 'pisos', label: 'Pisos y Vigas', icon: '🪵',
-    cats: ['vigasPuente', 'horizontalesU', 'stringers', 'plataformas', 'fenolicos'] },
+    cats: ['vigasPuente', 'horizontalesU', 'tarimitas', 'stringers', 'plataformas', 'fenolicos'] },
   { id: 'proteccion', label: 'Protección y Acceso', icon: '🛡️',
     cats: ['rodapies', 'barandillas', 'escaleras'] },
   { id: 'complementos', label: 'Complementos', icon: '🔧',
@@ -97,7 +97,7 @@ function PiezaPreview({ pieza, selected, size = 24 }) {
         <line x1={s/2-4} y1={m+2} x2={s/2+4} y2={m+2} stroke={c} strokeWidth={sw} strokeLinecap="round" />
       </>}
       {cat === 'fenolico' && <rect x={m} y={m+3} width={s-2*m} height={s-2*m-6} fill="#5D3A1A" opacity={0.35} stroke="#5D3A1A" strokeWidth={sw*0.6} rx={1} />}
-      {cat === 'stringer' && <rect x={m} y={s/2-2} width={s-2*m} height={4} fill={c} opacity={0.3} stroke={c} strokeWidth={sw*0.6} rx={0.5} />}
+      {(cat === 'stringer' || cat === 'tarimita') && <rect x={m} y={s/2-2} width={s-2*m} height={4} fill={c} opacity={0.3} stroke={c} strokeWidth={sw*0.6} rx={0.5} />}
       {(cat === 'celosia' || cat === 'truss') && <>
         <line x1={m} y1={m+2} x2={s-m} y2={m+2} stroke={c} strokeWidth={sw*0.7} />
         <line x1={m} y1={s-m-2} x2={s-m} y2={s-m-2} stroke={c} strokeWidth={sw*0.7} />
@@ -139,7 +139,7 @@ function PiezaPreview({ pieza, selected, size = 24 }) {
         <circle cx={s/2} cy={s/2+2.5} r={2.6} fill={c} opacity={0.9} />
       </>}
       {/* Fallback para categorías no dibujadas arriba */}
-      {!['vertical','horizontalO','vigaPuente','horizontalU','plataforma','barandilla','rodapie','diagonal','diagonalPlanta','base','collarin','mensula','escalera','apoyaTecho','fenolico','stringer','celosia','truss','cumbrera','techo','vigaIPN','lineArray','pantallaLED','luz'].includes(cat) &&
+      {!['vertical','horizontalO','vigaPuente','horizontalU','plataforma','barandilla','rodapie','diagonal','diagonalPlanta','base','collarin','mensula','escalera','apoyaTecho','fenolico','stringer','tarimita','celosia','truss','cumbrera','techo','vigaIPN','lineArray','pantallaLED','luz'].includes(cat) &&
         <rect x={m} y={m} width={s-2*m} height={s-2*m} fill={c} opacity={0.2} stroke={c} strokeWidth={sw*0.5} rx={2} />
       }
     </svg>

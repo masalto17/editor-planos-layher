@@ -98,6 +98,10 @@ npm run dev
 - Correcciones en `estructuras.js`: stringer de borde sin duplicar, horizontales intermedias cuando el tramo no tiene
   diagonal (2,50 m = 1,00 + 1,50), piso bajo (< 0,60 m) sin parante, tramos de 0,50 m sin diagonal (regla MasAlto),
   extensión máxima de tornillón `EXT_MAX` (0,41 / 0,55 m: marca roja del tornillón según manual Layher).
+- Piso MasAlto (datos de Hugo 30/12/2026): 4 tarimitas por módulo (`tarimitas`, categoría `tarimita`, ancho ≈0,30, alto y
+  peso a confirmar) en lugar de stringers (`generarEscenario({ sistemaPiso: 'stringers' })` mantiene el sistema viejo).
+  A nivel de piso solo va la viga puente, sin horizontal O en la misma roseta y dirección. La altura de piso cargada
+  es la de la viga puente.
 - Pendientes: paso en la pared de fondo para la escalera, reglas de barandas y diagonales de paredes a confirmar.
   Entrega 2: plantillas nuevas, sonido colgado/volado y áreas de trabajo (referencia: plano Landia en
   /mnt/project-files/referencias/). Entrega 3: techos (Keder, cassette, celosías, techo propio a 2 aguas del plano Landia).

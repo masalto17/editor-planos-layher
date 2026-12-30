@@ -149,6 +149,13 @@ export const CATALOGO = {
     { id: 'STR257', nombre: 'Stringer 2.57m',  largo: 2.57, peso: 11.4, ref: 'STR-40x80-257', color: '#6b5b3a' },
   ],
 
+  // ─── TARIMITAS (piso MasAlto) ──────────────────────────
+  // MasAlto arma el piso con 4 tarimitas por módulo de 2,57 sobre las vigas puente y el fenólico
+  // encima (dato MasAlto 30/12/2026). Ancho ≈ 0,30 m; alto, peso y encastre [A confirmar].
+  tarimitas: [
+    { id: 'TAR257', nombre: 'Tarimita 2,57 m (≈0,30 m de ancho)', largo: 2.57, ancho: 0.30, alto: 0.08, peso: null, ref: 'A confirmar', color: '#8a6d3b' },
+  ],
+
   // ─── STRINGERS DE RAMPA (especiales MasAlto) ────────────
   // La rampa baja 0,50 m cada módulo de 2,57 m. En lugar de stringers comunes van stringers
   // largos que copian la inclinación cada 2 módulos (dato MasAlto 30/12/2026, plano Landia).
@@ -247,6 +254,7 @@ export const CAT_KEYS = [
   { key: 'vigasPuente',      cat: 'vigaPuente',     label: '🟠 Vigas Puente U' },
   { key: 'horizontalesU',    cat: 'horizontalU',    label: '🟤 Horizontales U' },
   { key: 'horizontalesUT14', cat: 'horizontalUT14', label: '🟤 Horizontales U T14 (reforzadas)' },
+  { key: 'tarimitas',        cat: 'tarimita',       label: '🪵 Tarimitas (piso MasAlto)', tooltip: '4 por módulo de 2,57 sobre las vigas puente, fenólico encima' },
   { key: 'stringers',        cat: 'stringer',       label: '📏 Stringers (40×80)', tooltip: 'Caño estr. 40×80×2.50mm entre viga puente y fenólico, sep. 0.60m' },
   { key: 'plataformas',      cat: 'plataforma',     label: '🟥 Plataformas' },
   { key: 'rodapies',         cat: 'rodapie',        label: '🛡️ Rodapiés' },

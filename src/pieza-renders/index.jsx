@@ -69,6 +69,7 @@ const RENDERERS = {
   apoyaTecho: ApoyaTecho,
   fenolico: Fenolico,
   stringer: Stringer,
+  tarimita: Stringer,
   lineArray: LineArray,
   pantallaLED: PantallaLED,
   luz: MovingHead,
@@ -81,7 +82,7 @@ const TECNICO_COLORS = {
   vertical: '#111', horizontalO: '#333', vigaPuente: '#222', horizontalU: '#333', horizontalUT14: '#222',
   plataforma: '#555', barandilla: '#444', rodapie: '#444', diagonal: '#333', diagonalLateral: '#333', base: '#222', collarin: '#222', tacoMadera: '#333',
   vigaIPN: '#222', celosia: '#333', truss: '#333', cumbrera: '#444', techo: '#333',
-  mensula: '#333', escalera: '#222', apoyaTecho: '#333', fenolico: '#444', stringer: '#333',
+  mensula: '#333', escalera: '#222', apoyaTecho: '#333', fenolico: '#444', stringer: '#333', tarimita: '#333',
   diagonalPlanta: '#333',
   lineArray: '#333', pantallaLED: '#333', luz: '#333',
 };

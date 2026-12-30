@@ -2,7 +2,7 @@ import { roofGeometry } from './roof.mjs';
 import { importedGeometry } from './imported.mjs';
 import { geometriaPredio } from './predio.mjs';
 import { esFestival, esTrazo, computaMaterial } from '../compartido/entidades.js';
-export const SUPPORTED=new Set(['vertical','horizontalO','barandilla','diagonal','diagonalPlanta','diagonalLateral','plataforma','base','collarin','tacoMadera','celosia','truss','rodapie','horizontalU','horizontalUT14','vigaPuente','vigaIPN','techo','mensula','apoyaTecho','fenolico','escalera','stringer','lineArray','pantallaLED','luz']);
+export const SUPPORTED=new Set(['vertical','horizontalO','barandilla','diagonal','diagonalPlanta','diagonalLateral','plataforma','base','collarin','tacoMadera','celosia','truss','rodapie','horizontalU','horizontalUT14','vigaPuente','vigaIPN','techo','mensula','apoyaTecho','fenolico','escalera','stringer','tarimita','lineArray','pantallaLED','luz']);
 const n=(v,key,fallback)=>{const a=v[key]??fallback;if(typeof a!=='number'||!Number.isFinite(a)||Math.abs(a)>1000)throw Error(`Dato inválido: ${key}.`);return a;};
 export function parseDesign(text){
  let doc;try{doc=JSON.parse(text)}catch{throw Error('El archivo no contiene JSON válido.')}
@@ -105,6 +105,12 @@ export function parseDesign(text){
  // Caño estructural 40×80×2.50mm — apoya sobre viga puente (offset +0.055m)
  y+=0.055;
  box(len,.08,.04);
+ }else if(p.categoria==='tarimita'){
+ // Tarimita MasAlto sobre la viga puente; ancho real, alto de referencia 0,08 m [a confirmar].
+ const ancho=n(p,'ancho',.3);if(ancho<=0||ancho>1)throw Error('Ancho de tarimita inválido.');
+ y+=0.055;
+ const start=primitives.length;box(len,.08,ancho);for(let k=start;k<primitives.length;k++)primitives[k].kind='wood';
+ issues.push(`${item.name}: tarimita de referencia; alto y encastre a confirmar.`);
  }else if(['vigaPuente','horizontalU','horizontalUT14','vigaIPN'].includes(p.categoria)){
  // Schematic profiles only; not fabricated catalogue sections.
  const pr=p.categoria==='horizontalUT14'?.016:.012; // T14 usa radio de tubo mayor (reforzado)
