@@ -150,3 +150,11 @@ La comparación de los alzados de las láminas 3 a 5 con R03 reveló tramos omit
 Pasaron npm run build, catálogo, MAIA, persistencia, control de apoyos, conservación de todas las piezas previas, despiece y visor original en escritorio y Chromium táctil de 360 y 390 px. En ambos anchos pasaron planta, alzado, edición, deshacer, reapertura JSON 2.1, totales PDF y cotejo superior de las copias. Sin Android físico ni despliegue. No hay dictamen estructural.
 
 Siguiente paso: contrastar los ejes en profundidad con la planta de la misma obra, sin extrapolar desde el alzado. Quedan fuera componentes sin detalle suficiente, incluida la cubierta y las torres PA.
+
+## 30/12/2026 · R04 privada · Ejes inferiores en planta
+
+Se compararon los horizontales inferiores en ancho y profundidad con los bordes vectoriales de la planta de lámina 1. Se registró la fila frontal como origen con sentido de profundidad opuesto en pantalla. Sin modificar el diseño. El control exige dos bordes en lados distintos, detecta reutilización y devuelve bordes sin asignar. La planta verifica posición y dirección, no la altura del eje ni la especificación comercial. La calibración, el plano y la comparación visual se mantienen privados.
+
+Coincidencia completa del subconjunto cotejado en la muestra y en ambas copias JSON 2.1 reabiertas. Pasaron npm run build, catálogo, apoyos, MAIA, persistencia, lector del visor original y Chromium táctil a 360 y 390 px con planta, alzado, edición, deshacer, guardar, reabrir y PDF. No se repitió el render 3D ni se probó Android físico. Sin publicación.
+
+Siguiente paso: buscar en archivos complementarios de la misma obra una sección acotada del asiento de los perfiles para resolver el desfase ya medido el 21/12. Mantener la geometría sin correcciones supuestas. Techo y PA siguen sin detalle suficiente.
