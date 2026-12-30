@@ -24,7 +24,31 @@ let activePresentationView = '';
 let cameraTween = null;
 let tour = { running: false, index: 0, timer: 0 };
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+// Sin WebGL la página quedaba en blanco y sin aviso: se explica y se corta la carga del visor.
+function sinVista3D() {
+  const aviso = 'Este equipo o navegador no puede mostrar la vista 3D (WebGL desactivado o no disponible). Probá con Chrome actualizado, activá la aceleración por hardware o abrí el diseño en otro equipo.';
+  const vacio = $('#empty');
+  if (vacio) {
+    vacio.hidden = false;
+    vacio.innerHTML = '<strong>Vista 3D no disponible</strong><p></p>';
+    vacio.querySelector('p').textContent = aviso;
+  }
+  $('#error').textContent = aviso;
+  $('#error').hidden = false;
+  document.querySelectorAll('header button, .views button, .bottomcontrols button').forEach((b) => { b.disabled = true; });
+  const archivo = $('#file');
+  if (archivo) archivo.disabled = true;
+  throw Error('WebGL no disponible');
+}
+let renderer;
+try {
+  const prueba = document.createElement('canvas');
+  if (!(prueba.getContext('webgl2') || prueba.getContext('webgl'))) sinVista3D();
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+} catch (error) {
+  if (error.message !== 'WebGL no disponible') sinVista3D();
+  throw error;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(sceneHost.clientWidth, sceneHost.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;

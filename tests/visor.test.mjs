@@ -41,3 +41,12 @@ test('encuadre: las ocho esquinas entran en pantalla horizontal y vertical', () 
     assert.ok(borde <= 1 && borde > 0.85, `aspect ${aspect}: ${borde}`);
   }
 });
+
+test('ejemplo con piezas especiales: existe y se representa completo', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { parseDesign } = await import('../public/visualizador/model.mjs');
+  const r = parseDesign(await readFile(new URL('../public/visualizador/ejemplo-especiales.masalto.json', import.meta.url), 'utf8'));
+  assert.ok(r.items.length > 0);
+  assert.equal(r.items.filter((i) => i.rendered).length, r.items.length);
+  assert.ok(r.items.some((i) => i.raw._importada), 'debe incluir piezas importadas');
+});
