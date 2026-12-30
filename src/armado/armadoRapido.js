@@ -13,7 +13,7 @@
 // ============================================================
 
 import { CATALOGO, elegirDiagonalPlanta } from '../catalogo/piezas.js';
-import { generarEscenario, calcularRegulacion, ALTURA_ESC_MIN, ALTURA_ESC_MAX } from '../catalogo/estructuras.js';
+import { generarEscenario, calcularRegulacion, piezaFenolico, ALTURA_ESC_MIN, ALTURA_ESC_MAX } from '../catalogo/estructuras.js';
 
 export const MOD = 2.57;
 export const PISO_TORRE = 2.00; // alto de cada piso de torre, pared y pantalla
@@ -249,7 +249,10 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   for (let j = 0; j < f.fondo; j++) { if (libreLateral(j)) { bordes.push({ o: 'z', i: 0, j }); bordes.push({ o: 'z', i: f.boca, j }); } }
   if (!f.paredes) for (let i = 0; i < f.boca; i++) bordes.push({ o: 'x', i, j: f.fondo });
   // La escalera deja libre su vano.
-  const vanoEsc = vanosEscalera(f);
+  // La escalera se elige antes de las barandas: si no hay escalera de catálogo para esta altura,
+  // la baranda de ese vano se queda (no se deja un hueco).
+  const esc = f.escaleras > 0 ? [...CATALOGO.escaleras].sort((a, b) => a.alto - b.alto).find(e => e.alto >= h - 1e-9) : null;
+  const vanoEsc = esc ? vanosEscalera(f) : [];
   const bordesFinal = bordes.filter(b => !(b.o === 'x' && (vanoEsc.includes(b.i) || b.i === rampa?.i)));
   const grupoBaranda = g('baranda', 'BR', 'Barandas y rodapiés');
   if (h >= 1.00 - 1e-9 && bordesFinal.length) {
@@ -271,8 +274,7 @@ export function armarEscenario(fichaEntrada, nuevoId) {
 
   // ── Escaleras ──
   if (f.escaleras > 0) {
-    const esc = [...CATALOGO.escaleras].sort((a, b) => a.alto - b.alto).find(e => e.alto >= h - 1e-9);
-    if (!esc) faltantes.push(`Escalera para piso de ${fmt(h)} m: no hay en catálogo (a confirmar cuál usa MYD).`);
+    if (!esc) faltantes.push(`Escalera para piso de ${fmt(h)} m: no hay en catálogo (a confirmar cuál usa MYD). La baranda de ese borde se deja puesta.`);
     else {
       if (Math.abs(esc.alto - h) > 0.01) avisos.push(`Escalera de ${fmt(esc.alto)} m para un piso de ${fmt(h)} m: a confirmar.`);
       const grupoEsc = g('escalera', 'ES', 'Escaleras de acceso');
@@ -343,7 +345,8 @@ export function armarEscenario(fichaEntrada, nuevoId) {
       const largo = r3(Math.min(paso, F + rampa.recorrido - zz));
       for (let xx = xa; xx < xb - 0.01; xx = r3(xx + fen.anchoPlat)) {
         const ancho = r3(Math.min(fen.anchoPlat, xb - xx));
-        add(pieza(fen, 'fenolico', { largo, desnivel: r3(largo * pend), anchoPlat: ancho, x: r3(xx + ancho / 2), y: r3(h - (zz - F) * pend), z: zz, orientacion: 'z' }), grupoRampa);
+        // La placa va inclinada: su largo real es el de planta dividido por el coseno.
+        add(piezaFenolico(fen, r3(largo / cos), ancho, { largo, desnivel: r3(largo * pend), x: r3(xx + ancho / 2), y: r3(h - (zz - F) * pend), z: zz, orientacion: 'z' }), grupoRampa);
       }
     }
     avisos.push(`Rampa: ${rampa.n} módulo${rampa.n === 1 ? '' : 's'} con apoyos y un tramo final de ${fmt(rampa.cola)} m apoyado en el suelo (${fmt(rampa.recorrido)} m en total, pendiente ${Math.round(pend * 100)} %). Stringers de rampa: largo y peso a confirmar; barandas de la rampa a confirmar.`);

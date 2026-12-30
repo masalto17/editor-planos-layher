@@ -117,6 +117,7 @@ export default function LayherEditor() {
 
   const handleCargarPlantilla = (tpl) => {
     modelo.commit(tpl.piezas);
+    modelo.setArmado(null);
     modelo.setNombreDiseno(tpl.nombre);
     // Sincronizar filas de la plantilla
     tpl.filas.forEach(f => {
@@ -134,6 +135,7 @@ export default function LayherEditor() {
     const r = armarEscenario(ficha, () => `${base}_${(n++).toString(36)}`);
     modelo.commit(asignarCodigos([], r.piezas));
     modelo.setNombreDiseno(r.nombre);
+    modelo.setArmado({ motor: 'armado-rapido', fecha: new Date().toISOString(), ficha, faltantes: r.faltantes, avisos: r.avisos });
     r.filas.forEach(f => {
       if (!modelo.filas.find(mf => mf.id === f.id || Math.abs(mf.z - f.z) < 0.01)) modelo.agregarFilaConDatos(f);
     });
@@ -233,7 +235,7 @@ export default function LayherEditor() {
         filas: modelo.filas,
         svgAlzado: svgAlzadoRef.current,
         svgPlanta: datosProyecto.incluirPlanta ? svgPlantaRef.current : null,
-        datosProyecto,
+        datosProyecto: { ...datosProyecto, armado: modelo.armado },
       });
       setModalPDF(false);
     } catch (err) {
@@ -331,6 +333,7 @@ export default function LayherEditor() {
               </div>
               <div className="overflow-y-auto overflow-x-hidden h-[calc(100%-44px)]">
                 <Despiece
+                  armado={modelo.armado}
                   piezas={modelo.piezas} piezasSeleccionadas={modelo.piezasSeleccionadas}
                   setPiezasSeleccionadas={modelo.setPiezasSeleccionadas}
                   copiar={modelo.copiar} duplicar={duplicarEnVista} eliminarSeleccion={modelo.eliminarSeleccion}
@@ -341,6 +344,7 @@ export default function LayherEditor() {
           </>
         ) : (
           <Despiece
+            armado={modelo.armado}
             piezas={modelo.piezas} piezasSeleccionadas={modelo.piezasSeleccionadas}
             setPiezasSeleccionadas={modelo.setPiezasSeleccionadas}
             copiar={modelo.copiar} duplicar={duplicarEnVista} eliminarSeleccion={modelo.eliminarSeleccion}

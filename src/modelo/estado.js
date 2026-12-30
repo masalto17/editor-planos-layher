@@ -45,6 +45,8 @@ export function useDisenoState() {
   const [orientacionActiva, setOrientacionActiva] = useState('x'); // 'x' | 'z' para horizontales; tecla R alterna
   const [diagonalPlantaOrigen, setDiagonalPlantaOrigen] = useState(null); // primer clic de diagonal en Planta
   const [nombreDiseno, setNombreDiseno] = useState('Diseño sin título');
+  // Ficha, faltantes y avisos del último armado rápido; viajan con el proyecto al guardar.
+  const [armado, setArmado] = useState(null);
   const [mensajeGuardado, setMensajeGuardado] = useState('');
   const [clipboardOrigY, setClipboardOrigY] = useState(0);
   const [clipboardOrigZ, setClipboardOrigZ] = useState(0);
@@ -52,7 +54,7 @@ export function useDisenoState() {
   const [rotacionActiva, setRotacionActiva] = useState(0); // grados, para piezas de festival
 
   const stateRef = useRef({});
-  stateRef.current = { piezas, piezasSeleccionadas, clipboard, clipboardOrigY, clipboardOrigZ, historialIdx, historial, filaZ, alturaY, orientacionActiva, filas, filaActivaId, capas, rotacionActiva, herramientaActiva, nombreDiseno };
+  stateRef.current = { piezas, piezasSeleccionadas, clipboard, clipboardOrigY, clipboardOrigZ, historialIdx, historial, filaZ, alturaY, orientacionActiva, filas, filaActivaId, capas, rotacionActiva, herramientaActiva, nombreDiseno, armado };
 
   const setHerramientaActiva = useCallback((h) => { setHerramientaActivaRaw(h); setDiagonalOrigen(null); setDiagonalPlantaOrigen(null); }, []);
   const toggleOrientacion = useCallback(() => { setOrientacionActiva(o => (o === 'x' ? 'z' : 'x')); }, []);
@@ -323,7 +325,7 @@ export function useDisenoState() {
 
   const borrarTodo = useCallback(() => {
     if (stateRef.current.piezas.length === 0) return;
-    commit([]); setPiezasSeleccionadas([]);
+    commit([]); setPiezasSeleccionadas([]); setArmado(null);
   }, [commit]);
 
   const nuevoDiseno = useCallback(() => {
@@ -342,6 +344,7 @@ export function useDisenoState() {
     setRotacionActiva(0);
     setCapas(normalizarCapas(null, CAPA_IDS));
     setNombreDiseno('Diseño sin título');
+    setArmado(null);
     setMensajeGuardado('');
     idbDel('autosave').catch(() => {});
     try { localStorage.removeItem('layher:autosave'); } catch { /* ignorar */ }
@@ -466,7 +469,7 @@ export function useDisenoState() {
   }, []);
   const guardar = useCallback(async (nombre) => {
     const { piezas: pz, filas: fl, capas: cp } = stateRef.current;
-    const payload = { nombre, piezas: pz, filas: fl, capas: cp, fecha: new Date().toISOString(), version: VERSION_DISENO };
+    const payload = { nombre, piezas: pz, filas: fl, capas: cp, fecha: new Date().toISOString(), version: VERSION_DISENO, ...(stateRef.current.armado ? { armado: stateRef.current.armado } : {}) };
     try {
       await idbSet(`diseno:${nombre}`, payload);
       setNombreDiseno(nombre);
@@ -487,6 +490,7 @@ export function useDisenoState() {
     const d = migrarDiseno(doc);
     commit(d.piezas);
     setNombreDiseno(d.nombre || nombreFallback);
+    setArmado(d.armado && typeof d.armado === 'object' ? d.armado : null);
     setCapas(normalizarCapas(d.capas, CAPA_IDS));
     if (Array.isArray(d.filas) && d.filas.length) {
       setFilas(d.filas); setFilaActivaId(d.filas[0].id);
@@ -531,6 +535,7 @@ export function useDisenoState() {
       fecha: new Date().toISOString(),
       version: VERSION_DISENO,
       app: 'MasAlto Layout',
+      ...(stateRef.current.armado ? { armado: stateRef.current.armado } : {}),
     };
     const json = JSON.stringify(payload, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
@@ -630,6 +635,7 @@ export function useDisenoState() {
       const data = {
         piezas: pz, filas: fl, capas: cp, nombre: stateRef.current.nombreDiseno || 'Diseño sin título',
         fecha: new Date().toISOString(), version: VERSION_DISENO,
+        ...(stateRef.current.armado ? { armado: stateRef.current.armado } : {}),
       };
       idbSet('autosave', data).catch(() => {});
       // Respaldo en localStorage (solo diseños chicos)
@@ -677,7 +683,7 @@ export function useDisenoState() {
     agregarFila, agregarFilaConDatos, eliminarFila, infoFila, renombrarFila, moverFila,
     alturaY, setAlturaY,
     orientacionActiva, setOrientacionActiva, toggleOrientacion,
-    nombreDiseno, setNombreDiseno, mensajeGuardado,
+    nombreDiseno, setNombreDiseno, mensajeGuardado, armado, setArmado,
     commit, undo, redo, copiar, pegar, duplicar, eliminarSeleccion, seleccionarTodo, flipMensulas,
     colocarPiezaAlzado, colocarDiagonalAlzado, colocarPiezaPlanta, colocarDiagonalPlanta, borrarTodo, nuevoDiseno,
     calcularSnapAlzado, calcularSnapPlanta, moverPiezas, moverPiezasZ, commitPiezasActuales,

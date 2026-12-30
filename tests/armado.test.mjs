@@ -149,3 +149,29 @@ test('rampa y escalera no van en la misma esquina; fichas viejas se adaptan', ()
   assert.throws(() => armarEscenario({ ...FICHA_INICIAL, escaleras: 2 }, ids()), /rampa/);
   for (const viejo of ['izq', 'atras']) assert.ok(armarEscenario({ ...FICHA_INICIAL, ladoRampa: viejo }, ids()).rampa);
 });
+
+test('escalera que no existe para la altura: la baranda de ese borde se queda', () => {
+  for (const h of [2.05, 2.5, 3.0]) {
+    const con = armarEscenario({ ...FICHA_INICIAL, altura: h, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 1 }, ids());
+    const sin = armarEscenario({ ...FICHA_INICIAL, altura: h, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 0 }, ids());
+    assert.equal(contar(con.piezas, p => p.categoria === 'escalera'), 0);
+    assert.equal(contar(con.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla'), `h=${h}`);
+    assert.ok(con.faltantes.some(f => /Escalera/.test(f)));
+  }
+  const ok = armarEscenario({ ...FICHA_INICIAL, altura: 1.5, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 1 }, ids());
+  const sin = armarEscenario({ ...FICHA_INICIAL, altura: 1.5, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 0 }, ids());
+  assert.equal(contar(ok.piezas, p => p.categoria === 'escalera'), 1);
+  assert.equal(contar(ok.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla') - 2);
+});
+
+test('fenólico: recortes con peso por superficie y en su propio renglón', () => {
+  const r = generarEscenario({ modulacion: 2.57, modulosAncho: 6, modulosProfundidad: 4, alturaPiso: 1.5, grupoId: 'g', nuevoId: ids() });
+  const fen = r.piezas.filter(p => p.categoria === 'fenolico');
+  const enteras = fen.filter(p => p.tipoId === 'FEN18'), recortes = fen.filter(p => p.tipoId === 'FEN18-REC');
+  assert.equal(enteras.length + recortes.length, fen.length);
+  assert.equal(recortes.length, 15);
+  for (const p of enteras) assert.equal(p.peso, 34.8);
+  for (const p of recortes) assert.ok(Math.abs(p.peso - 34.8 * p.largo * p.anchoPlat / (2.44 * 1.22)) < 0.06, `${p.largo}x${p.anchoPlat}: ${p.peso}`);
+  const area = fen.reduce((s, p) => s + p.largo * p.anchoPlat, 0), peso = fen.reduce((s, p) => s + p.peso, 0);
+  assert.ok(Math.abs(peso - 34.8 * area / (2.44 * 1.22)) < 1, `peso ${peso}`);
+});

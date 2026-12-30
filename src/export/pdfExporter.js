@@ -94,6 +94,13 @@ async function cargarLogos() {
   return results;
 }
 
+// Suma cantidad y peso por pieza: los recortes de un mismo renglón pueden pesar distinto.
+function sumarPeso(it, peso, cantidad = 1) {
+  it.cantidad += cantidad;
+  if (peso == null || it.peso == null) { it.peso = null; return; }
+  it.pesoTotal = (it.pesoTotal ?? 0) + peso * cantidad;
+}
+
 /** Calcula despiece agrupado. */
 function calcularDespiece(todas) {
   const ag = {};
@@ -102,12 +109,12 @@ function calcularDespiece(todas) {
     if (p.categoria === 'techo' && Array.isArray(p.componentes)) {
       p.componentes.forEach(c => {
         if (!ag[c.tipoId]) ag[c.tipoId] = { nombre: c.nombre, categoria: c.tipoId.startsWith('CEL') ? 'celosia' : 'cumbrera', peso: c.peso, ref: c.ref, cantidad: 0 };
-        ag[c.tipoId].cantidad += c.cantidad;
+        sumarPeso(ag[c.tipoId], c.peso, c.cantidad);
       });
       return;
     }
     if (!ag[p.tipoId]) ag[p.tipoId] = { nombre: p._def?.nombre ?? p.nombre, categoria: p.categoria === 'diagonalLateral' ? 'diagonal' : p.categoria, peso: p.peso ?? null, ref: p.ref, cantidad: 0 };
-    ag[p.tipoId].cantidad += 1;
+    sumarPeso(ag[p.tipoId], p.peso);
   });
   const lista = Object.values(ag).sort((a, b) => (DESPIECE_ORDER[a.categoria] ?? 99) - (DESPIECE_ORDER[b.categoria] ?? 99));
   const peso = resumenPeso(piezas);
@@ -332,6 +339,25 @@ function dibujarCuadroDatos(doc, datos, x0, y0) {
     y += 1;
   }
 
+  // ─── Faltantes y avisos del armado rápido (viajan con el proyecto) ───
+  const notasArmado = datos.armado ? [...(datos.armado.faltantes || []).map(t => `Falta: ${t}`), ...(datos.armado.avisos || []).map(t => `A confirmar: ${t}`)] : [];
+  if (notasArmado.length) {
+    doc.setFillColor(255, 247, 237);
+    doc.rect(x0, y, w, 3.5, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(4.5);
+    doc.setTextColor(GRIS);
+    doc.text('ARMADO RÁPIDO: FALTANTES Y AVISOS', x0 + 1.5, y + 2.5);
+    y += 4;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(4.5);
+    doc.setTextColor(NEGRO);
+    const lines = notasArmado.flatMap(t => doc.splitTextToSize(`• ${t}`, w - 3));
+    lines.slice(0, 12).forEach(ln => { doc.text(ln, x0 + 1.5, y + 1); y += 2.5; });
+    if (lines.length > 12) { doc.text(`… y ${lines.length - 12} líneas más (ver el proyecto)`, x0 + 1.5, y + 1); y += 2.5; }
+    y += 1;
+  }
+
   // ─── Borde exterior del cuadro completo ───
   doc.setDrawColor(NEGRO);
   doc.setLineWidth(0.5);
@@ -387,7 +413,7 @@ function dibujarDespiece(doc, despiece, x0, y0, maxH) {
     doc.setTextColor(NEGRO);
     doc.setFontSize(5.5);
     doc.text(String(it.cantidad), x0 + 58, y, { align: 'right' });
-    doc.text(it.peso == null ? 'Sin dato' : (it.cantidad * it.peso).toFixed(1), x0 + w - 1.5, y, { align: 'right' });
+    doc.text(it.peso == null ? 'Sin dato' : it.pesoTotal.toFixed(1), x0 + w - 1.5, y, { align: 'right' });
     y += 3.5;
   });
 
@@ -842,6 +868,7 @@ export async function exportarPDF({ nombreDiseno, piezas, filas, svgAlzado, svgP
     sobrecargaUso: datosProyecto.sobrecargaUso || 150,
     clasificacionViento: datosProyecto.clasificacionViento || '',
     observaciones: datosProyecto.observaciones || '',
+    armado: datosProyecto.armado || null,
   };
 
   // === PÁGINA 1: Alzado + Despiece ===

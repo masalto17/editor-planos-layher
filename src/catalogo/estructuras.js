@@ -28,6 +28,16 @@ const pieza = (c, categoria, extra) => ({
   tipoId: c.id, nombre: c.nombre, categoria, peso: c.peso, ref: c.ref, color: c.color, ...extra,
 });
 
+// Fenólico: una placa entera lleva su peso de catálogo. Un recorte va en su propio renglón
+// (FEN18-REC) con el peso proporcional a su superficie, así el total no cuenta placas enteras
+// donde hay recortes.
+export function piezaFenolico(fen, largo, ancho, extra) {
+  const entera = largo >= fen.largo - 0.005 && ancho >= fen.anchoPlat - 0.005;
+  if (entera) return pieza(fen, 'fenolico', { largo, anchoPlat: ancho, ...extra });
+  const peso = Math.round(fen.peso * (largo * ancho) / (fen.largo * fen.anchoPlat) * 10) / 10;
+  return pieza({ ...fen, id: `${fen.id}-REC`, nombre: `Recorte de fenólico 18mm (de placa ${String(fen.largo).replace('.', ',')} × ${String(fen.anchoPlat).replace('.', ',')})`, peso }, 'fenolico', { largo, anchoPlat: ancho, ...extra });
+}
+
 // Modulaciones disponibles = largos de horizontal O del catálogo.
 export const MODULACIONES = CATALOGO.horizontalesO.map(h => h.largo);
 
@@ -423,7 +433,7 @@ export function generarEscenario({
       let fz = z;
       while (fz < z + profTotal - 0.01) {
         const anchoReal = r3(Math.min(fenAncho, z + profTotal - fz));
-        add(pieza(fen, 'fenolico', { largo: largoReal, anchoPlat: anchoReal, x: fx, y: altoTotal, z: fz, orientacion: 'x' }));
+        add(piezaFenolico(fen, largoReal, anchoReal, { x: fx, y: altoTotal, z: fz, orientacion: 'x' }));
         fz = r3(fz + fenAncho);
       }
       fx = r3(fx + fenLargo);
