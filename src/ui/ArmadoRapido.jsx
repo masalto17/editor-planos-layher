@@ -3,7 +3,7 @@
 // onArmar(resultado) con las piezas que arma src/armado/armadoRapido.js.
 import { useMemo, useState } from 'react';
 import { X, Minus, Plus } from 'lucide-react';
-import { armarEscenario, FICHA_INICIAL, LIMITES, ALTURAS_RAPIDAS, MOD, PISO_TORRE } from '../armado/armadoRapido.js';
+import { armarEscenario, FICHA_INICIAL, LIMITES, ALTURAS_RAPIDAS, MOD, PISO_TORRE, RAMPA_BAJA, normalizarFicha } from '../armado/armadoRapido.js';
 import { calcularRegulacion } from '../catalogo/estructuras.js';
 
 const PASOS = ['Plataforma', 'Torres y pantalla', 'Accesos', 'Revisar'];
@@ -11,7 +11,7 @@ const f2 = v => Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, ma
 const CLAVE = 'masalto-armado-rapido';
 
 function cargarFicha() {
-  try { return { ...FICHA_INICIAL, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch { return { ...FICHA_INICIAL }; }
+  try { return normalizarFicha(JSON.parse(localStorage.getItem(CLAVE) || '{}')); } catch { return { ...FICHA_INICIAL }; }
 }
 
 function Contador({ valor, min, max, onCambiar, detalle, unidad = 'módulos' }) {
@@ -130,8 +130,9 @@ export default function ArmadoRapido({ onArmar, onCerrar, hayDiseno }) {
             <Titulo>Escaleras de acceso</Titulo>
             <Opciones valor={ficha.escaleras} opciones={[[0, 'Ninguna'], [1, '1'], [2, '2']]} onCambiar={v => set('escaleras', v)} />
             {ficha.escaleras > 0 && <div className="mt-2"><Opciones valor={ficha.ladoEscalera} opciones={[['atras-der', 'Atrás derecha'], ['atras-izq', 'Atrás izquierda']]} onCambiar={v => set('ladoEscalera', v)} /></div>}
-            <Interruptor activo={ficha.rampa} onCambiar={v => set('rampa', v)} titulo="Rampa de acceso" detalle="Se anota en la lista hasta tener pendiente, ancho y material" />
-            {ficha.rampa && <div className="mt-2"><Opciones valor={ficha.ladoRampa} opciones={[['izq', 'Lateral izquierdo'], ['der', 'Lateral derecho'], ['atras', 'Atrás']]} onCambiar={v => set('ladoRampa', v)} /></div>}
+            <Interruptor activo={ficha.rampa} onCambiar={v => set('rampa', v)} titulo="Rampa de acceso" detalle={`1 módulo de ancho, baja ${f2(RAMPA_BAJA)} m cada ${f2(MOD)} m${resultado?.rampa ? ` · ${f2(resultado.rampa.recorrido)} m de largo` : ''}`} />
+            {ficha.rampa && <div className="mt-2"><Opciones valor={ficha.ladoRampa} opciones={[['atras-izq', 'Atrás izquierda'], ['atras-der', 'Atrás derecha']]} onCambiar={v => set('ladoRampa', v)} /></div>}
+            {resultado?.error && <div className="mt-3 p-3 rounded-lg bg-red-50 text-red-800 text-sm">{resultado.error}</div>}
           </>}
 
           {paso === 3 && <>

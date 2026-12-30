@@ -43,7 +43,9 @@ export function parseDesign(text){
  else{
  let x=n(p,'x'),y=n(p,'y'),len=n(p,'largo',p.categoria==='collarin'?.1:undefined);if(len<=0||len>50)throw Error('Largo fuera del rango admitido (0–50 m).');
  if(p.orientacion!=null&&!['x','z'].includes(p.orientacion))throw Error('Orientación no admitida.');
- const P=(u=0,v=0,w=0)=>p.orientacion==='z'?[x+w,y+v,z+u]:[x+u,y+v,z+w];
+ // Stringer y fenólico de rampa: 'desnivel' es lo que bajan a lo largo de su largo en planta.
+ const pend=(['stringer','fenolico'].includes(p.categoria)&&p.desnivel!=null)?n(p,'desnivel')/len:0;
+ const P=(u=0,v=0,w=0)=>p.orientacion==='z'?[x+w,y+v-u*pend,z+u]:[x+u,y+v-u*pend,z+w];
  const box=(l,h,w)=>{const a=P(0,0,-w/2),b=P(l,0,-w/2),c=P(l,h,-w/2),d=P(0,h,-w/2),e=P(0,0,w/2),f=P(l,0,w/2),g=P(l,h,w/2),j=P(0,h,w/2);[ [a,b,c,d],[e,f,g,j],[d,c,g,j],[a,b,f,e],[a,d,j,e],[b,c,g,f] ].forEach(v=>face(v));};
  if(p.categoria==='techo'){
  roofGeometry(p,len,P,line);
