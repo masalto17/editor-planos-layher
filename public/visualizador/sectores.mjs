@@ -8,7 +8,7 @@ const FAMILIAS = [
   ['Diagonales', ['diagonal', 'diagonalPlanta', 'diagonalLateral']],
   ['Piso', ['plataforma', 'fenolico', 'stringer', 'tarimita']],
   ['Barandas y rodapiés', ['barandilla', 'rodapie']],
-  ['Escaleras', ['escalera']],
+  ['Escaleras', ['escalera', 'zanca']],
   ['Celosías y techo', ['celosia', 'truss', 'techo', 'cumbrera', 'apoyaTecho']],
   ['Sonido, video y luz', ['lineArray', 'pantallaLED', 'luz']],
   ['Piezas especiales', ['importada']],

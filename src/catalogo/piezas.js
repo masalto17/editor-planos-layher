@@ -152,6 +152,13 @@ export const CATALOGO = {
   // ─── TARIMITAS (piso MasAlto) ──────────────────────────
   // MasAlto arma el piso con 4 tarimitas por módulo de 2,57 sobre las vigas puente y el fenólico
   // encima (dato MasAlto 30/12/2026). Ancho ≈ 0,30 m; alto, peso y encastre [A confirmar].
+  // Zanca de escalera Allround para la escalera de escenario de 2,57 m de ancho (MasAlto 31/12/2026):
+  // engancha en horizontales a 2,00 m de diferencia en un módulo de 2,57; los escalones son
+  // plataformas perforadas de acero 0,32 × 2,57. Código y peso a confirmar.
+  zancasEscalera: [
+    { id: 'ZAN257200', nombre: 'Zanca de escalera Allround 2,57 × 2,00 m', largo: 2.57, alto: 2.00, peso: null, ref: 'A confirmar', color: '#475569' },
+  ],
+
   tarimitas: [
     { id: 'TAR257', nombre: 'Tarimita 2,57 m (≈0,30 m de ancho)', largo: 2.57, ancho: 0.30, alto: 0.08, peso: null, ref: 'A confirmar', color: '#8a6d3b' },
   ],
@@ -254,6 +261,7 @@ export const CAT_KEYS = [
   { key: 'vigasPuente',      cat: 'vigaPuente',     label: '🟠 Vigas Puente U' },
   { key: 'horizontalesU',    cat: 'horizontalU',    label: '🟤 Horizontales U' },
   { key: 'horizontalesUT14', cat: 'horizontalUT14', label: '🟤 Horizontales U T14 (reforzadas)' },
+  { key: 'zancasEscalera',   cat: 'zanca',          label: '🪜 Zancas de escalera de escenario', tooltip: 'Escalera de 2,57 m de ancho con escalones de plataforma perforada' },
   { key: 'tarimitas',        cat: 'tarimita',       label: '🪵 Tarimitas (piso MasAlto)', tooltip: '4 por módulo de 2,57 sobre las vigas puente, fenólico encima' },
   { key: 'stringers',        cat: 'stringer',       label: '📏 Stringers (40×80)', tooltip: 'Caño estr. 40×80×2.50mm entre viga puente y fenólico, sep. 0.60m' },
   { key: 'plataformas',      cat: 'plataforma',     label: '🟥 Plataformas' },

@@ -6,7 +6,7 @@ import { esTrazo } from '../modelo/entidades.js';
 const CAT_COLOR = {
   base: '#8B4513', collarin: '#5C3317', vertical: '#3b82f6',
   horizontalO: '#22c55e', vigaPuente: '#f59e0b', horizontalU: '#f59e0b',
-  mensula: '#38bdf8', stringer: '#94a3b8', tarimita: '#a16207', plataforma: '#e11d48',
+  mensula: '#38bdf8', stringer: '#94a3b8', tarimita: '#a16207', zanca: '#64748b', plataforma: '#e11d48',
   fenolico: '#b45309', barandilla: '#22d3ee', rodapie: '#f59e0b',
   diagonal: '#a78bfa', diagonalPlanta: '#a78bfa', diagonalLateral: '#a78bfa', escalera: '#818cf8',
   apoyaTecho: '#6b7280', celosia: '#64748b', cumbrera: '#a8a29e',
@@ -16,7 +16,7 @@ const CAT_COLOR = {
 const CAT_NOMBRE = {
   base: 'Husillo', collarin: 'Collarín', vertical: 'Vertical',
   horizontalO: 'Horizontal O', vigaPuente: 'Viga Puente U', horizontalU: 'Horizontal U',
-  mensula: 'Ménsula', stringer: 'Stringer', tarimita: 'Tarimita', plataforma: 'Plataforma',
+  mensula: 'Ménsula', stringer: 'Stringer', tarimita: 'Tarimita', zanca: 'Zanca de escalera', plataforma: 'Plataforma',
   fenolico: 'Fenólico', barandilla: 'Barandilla', rodapie: 'Rodapié',
   diagonal: 'Diagonal', diagonalPlanta: 'Diagonal Planta', diagonalLateral: 'Diagonal lateral', escalera: 'Escalera',
   apoyaTecho: 'Apoyo Techo', celosia: 'Celosía', cumbrera: 'Cumbrera',

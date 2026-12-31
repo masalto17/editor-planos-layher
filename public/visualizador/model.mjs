@@ -2,7 +2,7 @@ import { roofGeometry } from './roof.mjs';
 import { importedGeometry } from './imported.mjs';
 import { geometriaPredio } from './predio.mjs';
 import { esFestival, esTrazo, computaMaterial } from '../compartido/entidades.js';
-export const SUPPORTED=new Set(['vertical','horizontalO','barandilla','diagonal','diagonalPlanta','diagonalLateral','plataforma','base','collarin','tacoMadera','celosia','truss','rodapie','horizontalU','horizontalUT14','vigaPuente','vigaIPN','techo','mensula','apoyaTecho','fenolico','escalera','stringer','tarimita','lineArray','pantallaLED','luz']);
+export const SUPPORTED=new Set(['vertical','horizontalO','barandilla','diagonal','diagonalPlanta','diagonalLateral','plataforma','base','collarin','tacoMadera','celosia','truss','rodapie','horizontalU','horizontalUT14','vigaPuente','vigaIPN','techo','mensula','apoyaTecho','fenolico','escalera','zanca','stringer','tarimita','lineArray','pantallaLED','luz']);
 const n=(v,key,fallback)=>{const a=v[key]??fallback;if(typeof a!=='number'||!Number.isFinite(a)||Math.abs(a)>1000)throw Error(`Dato inválido: ${key}.`);return a;};
 export function parseDesign(text){
  let doc;try{doc=JSON.parse(text)}catch{throw Error('El archivo no contiene JSON válido.')}
@@ -64,6 +64,11 @@ export function parseDesign(text){
  // Pasamanos
  line(P(0,.9,-hw),P(eLen,desn+.9,-hw),.008,'rail');line(P(0,.9,hw),P(eLen,desn+.9,hw),.008,'rail');
  issues.push(`${item.name}: zancas, peldaños y pasamanos esquemáticos; ancho ${anchoE}m.`);
+ }else if(p.categoria==='zanca'){
+ // Zanca de escalera de escenario: sube 'desnivel' a lo largo de 'largo'; flip invierte el sentido.
+ const desn=n(p,'desnivel');const zDir=p.flip?-1:1;
+ line(P(0,0,0),P(len*zDir,desn,0),.035,'tube');
+ issues.push(`${item.name}: zanca esquemática; enganches a confirmar.`);
  }else if(p.categoria==='apoyaTecho'){
  line(P(),P(0,len));line(P(-.05,len),P(.05,len),.008,'head');
  issues.push(`${item.name}: soporte y pasador esquemáticos.`);

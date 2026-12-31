@@ -108,6 +108,12 @@ npm run dev
   da errores (mismo módulo, se pisan, torre o pantalla en el módulo 1 de un costado, módulo inexistente) y avisos
   (cruza pared: se abre el paso hasta piso + 2,00 m, también para escaleras; acceso por el frente). Las fichas viejas
   (`escaleras`, `ladoEscalera`, `rampa`, `ladoRampa`) se convierten en `normalizarFicha`.
+- Escalera de escenario (Hugo 31/12/2026, fotos y plano Landia): 2,57 m de ancho, zancas Allround (`zancasEscalera`,
+  categoría `zanca`, ZAN257200 2,57 × 2,00; código y peso a confirmar) que enganchan en horizontales, y escalones de
+  plataforma perforada PL032_257 cada ≈0,20 m (`peldano: true`). Cada tramo ocupa un módulo y sube hasta 2,00 m; el
+  último termina en la roseta del collarín (`escaleraArmada(h)`). Con parante de menos de 1,00 m va la escalera chica
+  de catálogo. Dos accesos vecinos comparten columnas y horizontales de la línea del medio. Barandas de la escalera,
+  descanso y otros tipos (andamio) a confirmar.
 - Pendientes: reglas de barandas y diagonales de paredes a confirmar.
   Entrega 2: plantillas nuevas, sonido colgado/volado y áreas de trabajo (referencia: plano Landia en
   /mnt/project-files/referencias/). Entrega 3: techos (Keder, cassette, celosías, techo propio a 2 aguas del plano Landia).

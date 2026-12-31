@@ -23,6 +23,7 @@ const CAT_COLOR = {
   mensula: '#6B21A8',
   stringer: '#64748b',
   tarimita: '#8a6d3b',
+  zanca: '#475569',
   plataforma: '#9f1239',
   fenolico: '#92400e',
   barandilla: '#06b6d4',

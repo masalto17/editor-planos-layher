@@ -3,7 +3,7 @@
 // onArmar(resultado) con las piezas que arma src/armado/armadoRapido.js.
 import { useMemo, useState } from 'react';
 import { X, Minus, Plus } from 'lucide-react';
-import { armarEscenario, LIMITES, ALTURAS_RAPIDAS, MOD, PISO_TORRE, RAMPA_BAJA, normalizarFicha, revisarAccesos, huellaAcceso, planEstructuras, modulosLado, LADOS_ACCESO } from '../armado/armadoRapido.js';
+import { armarEscenario, LIMITES, ALTURAS_RAPIDAS, MOD, PISO_TORRE, RAMPA_BAJA, normalizarFicha, revisarAccesos, huellaAcceso, planEstructuras, modulosLado, LADOS_ACCESO, escaleraArmada } from '../armado/armadoRapido.js';
 import { calcularRegulacion } from '../catalogo/estructuras.js';
 
 const PASOS = ['Plataforma', 'Torres y pantalla', 'Accesos', 'Revisar'];
@@ -116,6 +116,7 @@ export default function ArmadoRapido({ onArmar, onCerrar, hayDiseno }) {
   const revision = revisarAccesos(ficha);
   const malos = accesosConError(revision.errores);
   const largoRampa = ficha.altura / RAMPA_BAJA * MOD;
+  const escArmada = escaleraArmada(ficha.altura);
 
   const fijarAltura = (txt) => {
     let v = parseFloat(String(txt).replace(',', '.'));
@@ -186,7 +187,7 @@ export default function ArmadoRapido({ onArmar, onCerrar, hayDiseno }) {
           </>}
 
           {paso === 2 && <>
-            <p className="text-sm text-gray-500">Escaleras y rampas, las que necesites. La rampa baja {f2(RAMPA_BAJA)} m cada {f2(MOD)} m: con este piso mide {f2(largoRampa)} m.</p>
+            <p className="text-sm text-gray-500">Escaleras y rampas, las que necesites. La escalera es de {f2(MOD)} m de ancho, con zancas Layher y escalones de plataforma perforada{escArmada ? `: ${escArmada.n} tramo${escArmada.n === 1 ? '' : 's'} de ${f2(MOD)} m con este piso` : ' (en pisos bajos va la escalera chica de catálogo)'}. La rampa baja {f2(RAMPA_BAJA)} m cada {f2(MOD)} m: con este piso mide {f2(largoRampa)} m.</p>
             {ficha.accesos.map((a, i) => {
               const n = modulosLado(ficha, a.lado), abierto = i === sel;
               return (
