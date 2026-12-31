@@ -3,7 +3,7 @@
 // onArmar(resultado) con las piezas que arma src/armado/armadoRapido.js.
 import { useMemo, useState } from 'react';
 import { X, Minus, Plus } from 'lucide-react';
-import { armarEscenario, LIMITES, ALTURAS_RAPIDAS, MOD, PISO_TORRE, RAMPA_BAJA, normalizarFicha, revisarAccesos, huellaAcceso, planEstructuras, modulosLado, LADOS_ACCESO } from '../armado/armadoRapido.js';
+import { armarEscenario, LIMITES, ALTURAS_RAPIDAS, MOD, PISO_TORRE, RAMPA_BAJA, normalizarFicha, revisarAccesos, huellaAcceso, planEstructuras, modulosLado, LADOS_ACCESO, escaleraArmada } from '../armado/armadoRapido.js';
 import { calcularRegulacion } from '../catalogo/estructuras.js';
 
 const PASOS = ['Plataforma', 'Torres y pantalla', 'Accesos', 'Revisar'];
@@ -116,6 +116,7 @@ export default function ArmadoRapido({ onArmar, onCerrar, hayDiseno }) {
   const revision = revisarAccesos(ficha);
   const malos = accesosConError(revision.errores);
   const largoRampa = ficha.altura / RAMPA_BAJA * MOD;
+  const escArmada = escaleraArmada(ficha.altura);
 
   const fijarAltura = (txt) => {
     let v = parseFloat(String(txt).replace(',', '.'));
@@ -186,19 +187,20 @@ export default function ArmadoRapido({ onArmar, onCerrar, hayDiseno }) {
           </>}
 
           {paso === 2 && <>
-            <p className="text-sm text-gray-500">Escaleras y rampas, las que necesites. La rampa baja {f2(RAMPA_BAJA)} m cada {f2(MOD)} m: con este piso mide {f2(largoRampa)} m.</p>
+            <p className="text-sm text-gray-500">Escaleras y rampas, las que necesites. La escalera es de {f2(MOD)} m de ancho, con zancas Layher y escalones de plataforma perforada{escArmada ? `: ${escArmada.n} tramo${escArmada.n === 1 ? '' : 's'} de ${f2(MOD)} m con este piso` : ' (en pisos bajos va la escalera chica de catálogo)'}. La rampa baja {f2(RAMPA_BAJA)} m cada {f2(MOD)} m: con este piso mide {f2(largoRampa)} m.</p>
             {ficha.accesos.map((a, i) => {
               const n = modulosLado(ficha, a.lado), abierto = i === sel;
               return (
                 <div key={i} className={`mt-2 rounded-xl border-2 ${abierto ? 'border-red-600' : 'border-gray-200'}`}>
                   <button type="button" onClick={() => setSel(abierto ? -1 : i)} aria-expanded={abierto} className="w-full min-h-12 px-3 flex items-center justify-between gap-2 text-left">
-                    <span className="text-sm"><span className={`text-xs font-bold text-white px-2 py-0.5 rounded ${a.tipo === 'rampa' ? 'bg-pink-700' : 'bg-amber-700'}`}>{a.tipo === 'rampa' ? 'Rampa' : 'Escalera'}</span> {LADO_CORTO[a.lado] ?? a.lado}, módulo {a.modulo}</span>
+                    <span className="text-sm"><span className={`text-xs font-bold text-white px-2 py-0.5 rounded ${a.tipo === 'rampa' ? 'bg-pink-700' : 'bg-amber-700'}`}>{a.tipo === 'rampa' ? 'Rampa' : 'Escalera'}</span> {LADO_CORTO[a.lado] ?? a.lado}, módulo {a.modulo}{a.tipo === 'escalera' && a.descanso && escArmada?.tramos.length > 1 ? ', con descanso' : ''}</span>
                     {malos.has(i) && <span className="text-xs font-bold text-red-600">Choca</span>}
                   </button>
                   {abierto && <div className="px-3 pb-3 grid gap-2">
                     <Opciones valor={a.tipo} opciones={[['escalera', 'Escalera'], ['rampa', 'Rampa']]} onCambiar={v => setAcceso(i, { tipo: v })} />
                     <Opciones valor={a.lado} opciones={LADOS_ACCESO.map(l => [l, LADO_CHIP[l]])} onCambiar={v => setAcceso(i, { lado: v, modulo: Math.min(a.modulo, modulosLado(ficha, v)) })} />
                     <Contador valor={a.modulo} min={1} max={n} unidad="" onCambiar={v => setAcceso(i, { modulo: v })} detalle={`módulo de ${n}`} />
+                    {a.tipo === 'escalera' && escArmada?.tramos.length > 1 && <Opciones valor={!!a.descanso} opciones={[[false, 'Sin descanso'], [true, 'Con descanso']]} onCambiar={v => setAcceso(i, { descanso: v })} />}
                     <button type="button" onClick={() => quitarAcceso(i)} className="justify-self-end min-h-10 px-2 text-sm font-semibold text-red-600">Quitar</button>
                   </div>}
                 </div>

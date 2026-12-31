@@ -29,7 +29,7 @@ const TECNICO_COLORS_PLANTA = {
   vertical: '#111', horizontalO: '#333', vigaPuente: '#222', horizontalU: '#333', horizontalUT14: '#222',
   plataforma: '#555', barandilla: '#444', rodapie: '#444', diagonal: '#333', diagonalPlanta: '#333',
   base: '#222', collarin: '#222', tacoMadera: '#333', vigaIPN: '#222', celosia: '#333', truss: '#333', cumbrera: '#444', techo: '#333',
-  mensula: '#222', escalera: '#222', fenolico: '#444', stringer: '#333', tarimita: '#333',
+  mensula: '#222', escalera: '#222', zanca: '#222', fenolico: '#444', stringer: '#333', tarimita: '#333',
   lineArray: '#333', pantallaLED: '#333', luz: '#333', apoyaTecho: '#222',
 };
 
@@ -285,6 +285,20 @@ function PiezaPlanta({ pieza, worldToScreen, zoom, seleccionada, fantasma, otraA
           <line x1={p.x + s * 0.6} y1={p.y - s * 0.6} x2={p.x - s * 0.6} y2={p.y + s * 0.6}
             stroke={sc} strokeWidth={sw * 0.6} opacity="0.3" />
         </>}
+      </g>
+    );
+  }
+
+  // ── Zanca de escalera → línea gruesa desde el arranque, en el sentido de subida (flip) ──
+  if (pieza.categoria === 'zanca') {
+    const dir = pieza.flip ? -1 : 1, l = (pieza.largo || 0) * dir;
+    const pA = worldToScreen(pieza.x, z);
+    const pB = pieza.orientacion === 'z' ? worldToScreen(pieza.x, z + l) : worldToScreen(pieza.x + l, z);
+    const sw = Math.max(1.2, zoom * 0.03);
+    return (
+      <g opacity={op} onMouseDown={onMouseDown} style={{ cursor: cur }}>
+        {seleccionada && <line x1={pA.x} y1={pA.y} x2={pB.x} y2={pB.y} stroke="#E30613" strokeWidth={sw + 6} opacity="0.2" strokeLinecap="round" />}
+        <line x1={pA.x} y1={pA.y} x2={pB.x} y2={pB.y} stroke={sc} strokeWidth={sw} strokeLinecap="round" />
       </g>
     );
   }

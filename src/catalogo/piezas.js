@@ -152,6 +152,15 @@ export const CATALOGO = {
   // ─── TARIMITAS (piso MasAlto) ──────────────────────────
   // MasAlto arma el piso con 4 tarimitas por módulo de 2,57 sobre las vigas puente y el fenólico
   // encima (dato MasAlto 30/12/2026). Ancho ≈ 0,30 m; alto, peso y encastre [A confirmar].
+  // Vigas escalera (zancas) Layher LW del catálogo MasAlto (31/12/2026), para la escalera de escenario
+  // de 2,57 m de ancho con escalones de plataforma perforada de acero 0,32 × 2,57.
+  // alto = subida, largo = largo en planta, peldanos = escalones por tramo.
+  zancasEscalera: [
+    { id: 'VE2639009', nombre: 'Viga escalera 9 peldaños 2,00 × 2,57 m (500 kg/m²) LW', largo: 2.57, alto: 2.00, peldanos: 9, peso: 34.0, ref: '2.639.009', color: '#475569' },
+    { id: 'VE2639008', nombre: 'Viga escalera 8 peldaños 1,50 × 2,57 m (750 kg/m²) LW', largo: 2.57, alto: 1.50, peldanos: 8, peso: 36.4, ref: '2.639.008', color: '#475569' },
+    { id: 'VE2639005', nombre: 'Viga escalera 5 peldaños 1,00 × 1,57 m (750 kg/m²) LW', largo: 1.57, alto: 1.00, peldanos: 5, peso: 28.7, ref: '2.639.005', color: '#475569' },
+  ],
+
   tarimitas: [
     { id: 'TAR257', nombre: 'Tarimita 2,57 m (≈0,30 m de ancho)', largo: 2.57, ancho: 0.30, alto: 0.08, peso: null, ref: 'A confirmar', color: '#8a6d3b' },
   ],
@@ -254,6 +263,7 @@ export const CAT_KEYS = [
   { key: 'vigasPuente',      cat: 'vigaPuente',     label: '🟠 Vigas Puente U' },
   { key: 'horizontalesU',    cat: 'horizontalU',    label: '🟤 Horizontales U' },
   { key: 'horizontalesUT14', cat: 'horizontalUT14', label: '🟤 Horizontales U T14 (reforzadas)' },
+  { key: 'zancasEscalera',   cat: 'zanca',          label: '🪜 Zancas de escalera de escenario', tooltip: 'Escalera de 2,57 m de ancho con escalones de plataforma perforada' },
   { key: 'tarimitas',        cat: 'tarimita',       label: '🪵 Tarimitas (piso MasAlto)', tooltip: '4 por módulo de 2,57 sobre las vigas puente, fenólico encima' },
   { key: 'stringers',        cat: 'stringer',       label: '📏 Stringers (40×80)', tooltip: 'Caño estr. 40×80×2.50mm entre viga puente y fenólico, sep. 0.60m' },
   { key: 'plataformas',      cat: 'plataforma',     label: '🟥 Plataformas' },

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { armarEscenario, FICHA_INICIAL, ALTURAS_RAPIDAS, RAMPA_BAJA, MOD, normalizarFicha, revisarAccesos } from '../src/armado/armadoRapido.js';
+import { armarEscenario, FICHA_INICIAL, ALTURAS_RAPIDAS, RAMPA_BAJA, MOD, normalizarFicha, revisarAccesos, escaleraArmada, ESC_SUBE } from '../src/armado/armadoRapido.js';
 import { generarEscenario, calcularRegulacion, EXT_MAX } from '../src/catalogo/estructuras.js';
 
 const ids = () => { let n = 0; return () => 'p' + (n++); };
@@ -37,7 +37,7 @@ test('valores por defecto: arma sin piezas encimadas y cada parante tiene tornil
   assert.ok(r.piezas.some(p => p.grupo?.tipo === 'torre'));
   assert.ok(r.piezas.some(p => p.grupo?.tipo === 'pared'));
   assert.ok(r.piezas.some(p => p.grupo?.tipo === 'pantalla'));
-  assert.ok(r.piezas.some(p => p.categoria === 'escalera'));
+  assert.ok(r.piezas.some(p => p.categoria === 'zanca'));
   assert.ok(r.piezas.some(p => p.grupo?.tipo === 'rampa'));
   assert.ok(!r.faltantes.some(f => /Rampa/.test(f)));
 });
@@ -191,19 +191,71 @@ test('accesos: choques que no se arman', () => {
   assert.deepEqual(revisarAccesos(normalizarFicha({ ...FICHA_INICIAL, ...sinNada, accesos: [RAM('frente', 1), RAM('izq', 1)] })).errores, []);
 });
 
-test('escalera que no existe para la altura: la baranda de ese borde se queda', () => {
-  for (const h of [2.05, 2.5, 3.0]) {
-    const con = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [ESC('fondo', 5)] }, ids());
-    const sin = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [] }, ids());
-    assert.equal(contar(con.piezas, p => p.categoria === 'escalera'), 0);
-    assert.equal(contar(con.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla'), `h=${h}`);
-    assert.ok(con.faltantes.some(f => /Escalera/.test(f)));
+test('escalera de escenario: vigas escalera del catálogo según la subida, escalones de plataforma perforada y baranda', () => {
+  const zancasDe = sube => ({ 2: ['VE2639009', 9, 2.57], 1.5: ['VE2639008', 8, 2.57], 1: ['VE2639005', 5, 1.57] })[sube];
+  for (let c = 40; c <= 300; c += 5) {
+    const h = c / 100, reg = calcularRegulacion(h);
+    for (const descanso of [false, true]) {
+      const arm = escaleraArmada(h, descanso);
+      const r = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [{ ...ESC('fondo', 2), descanso }] }, ids());
+      const sin = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [] }, ids());
+      const zancas = r.piezas.filter(p => p.categoria === 'zanca');
+      const tag = `h=${h} descanso=${descanso}`;
+      if (reg.verticalH < 1 - 1e-9) {
+        assert.equal(arm, null, tag);
+        assert.equal(zancas.length, 0, tag);
+        assert.equal(contar(r.piezas, p => p.categoria === 'escalera'), 1, `${tag}: escalera chica`);
+        continue;
+      }
+      const F = FICHA_INICIAL.fondo * MOD;
+      assert.ok(Math.abs(arm.tramos.reduce((t, x) => t + x.sube, 0) - reg.verticalH) < 1e-6, `${tag}: los tramos suman la subida`);
+      assert.ok(Math.abs(arm.nivel(arm.n) - reg.extension) < 1e-6, `${tag}: el último tramo termina en el collarín`);
+      assert.equal(zancas.length, 2 * arm.tramos.length, tag);
+      let peldanos = 0;
+      for (const sg of arm.segs.filter(x => x.tipo === 'tramo')) {
+        const [id, p, largo] = zancasDe(sg.t.sube);
+        const zs = zancas.filter(z => Math.abs(z.z - (F + arm.dist[sg.k])) < 1e-6);
+        assert.equal(zs.length, 2, `${tag} línea ${sg.k}`);
+        for (const z of zs) {
+          assert.equal(z.tipoId, id, tag);
+          assert.ok(Math.abs(z.largo - largo) < 1e-6 && z.flip, tag);
+          assert.ok(Math.abs(z.y - arm.nivel(sg.k)) < 1e-6 && Math.abs(z.y + z.desnivel - arm.nivel(sg.k - 1)) < 1e-6, `${tag}: niveles`);
+        }
+        peldanos += p;
+      }
+      assert.equal(r.piezas.filter(p => p.peldano).length, peldanos, tag);
+      // Descanso: plataformas de línea a línea a la altura del descanso, solo si hay más de un tramo.
+      const desc = r.piezas.filter(p => p.descanso);
+      assert.equal(desc.length, descanso && arm.tramos.length > 1 ? 8 * (arm.tramos.length - 1) : 0, tag);
+      // Baranda: una diagonal por costado y por tramo (si hay diagonal de catálogo de ese tamaño).
+      const bar = r.piezas.filter(p => p.baranda);
+      const conDiag = arm.tramos.filter(t => t.largo === MOD).length;
+      assert.equal(bar.length, 2 * conDiag, tag);
+      assert.equal(r.faltantes.some(t => /baranda de la escalera/.test(t)), arm.tramos.some(t => t.largo !== MOD), tag);
+      if (h >= 1) assert.equal(contar(r.piezas, p => p.categoria === 'barandilla') - contar(r.piezas, p => p.categoria === 'barandilla' && p.grupo?.tipo === 'escalera'), contar(sin.piezas, p => p.categoria === 'barandilla') - 2, `${tag}: baranda abierta`);
+      assert.deepEqual(encimadas(r.piezas), [], tag);
+      assert.ok(Math.abs(arm.recorrido - (arm.tramos.reduce((t, x) => t + x.largo, 0) + (arm.descanso ? MOD * (arm.tramos.length - 1) : 0))) < 1e-6, tag);
+    }
   }
-  const sin = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: 1.5, accesos: [] }, ids());
-  for (const lado of ['fondo', 'izq', 'der']) {
-    const ok = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: 1.5, accesos: [ESC(lado, 2)] }, ids());
-    assert.equal(contar(ok.piezas, p => p.categoria === 'escalera'), 1);
-    assert.equal(contar(ok.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla') - 2, lado);
+});
+
+test('torres, paredes y pantalla sin tope de módulos: arman sin encimar y avisan pasando los 12 m', () => {
+  const r = armarEscenario({ ...FICHA_INICIAL, boca: 8, fondo: 4, pisosTorre: 15, pisosParedes: 10, pantallaAncho: 8, pantallaPisos: 12, accesos: [ESC('izq', 3), RAM('der', 3)] }, ids());
+  assert.deepEqual(encimadas(r.piezas), []);
+  const altos = g => Math.max(...r.piezas.filter(p => p.grupo?.tipo === g && p.categoria === 'vertical').map(p => p.y + p.largo));
+  assert.ok(Math.abs(altos('torre') - (calcularRegulacion(FICHA_INICIAL.altura).extension + 30)) < 1e-6);
+  assert.equal(r.avisos.filter(a => /pasa los 12,00 m/.test(a)).length, 3);
+  const chico = armarEscenario({ ...FICHA_INICIAL, pisosTorre: 1, pisosParedes: 1, pantallaPisos: 1, pantallaAncho: 1 }, ids());
+  assert.deepEqual(encimadas(chico.piezas), []);
+  assert.ok(!chico.avisos.some(a => /pasa los 12/.test(a)));
+});
+
+test('escalera de escenario al lado de la rampa: comparten la línea de columnas sin repetir piezas', () => {
+  for (const h of [1.5, 2.3, 3.0]) {
+    for (const lado of ['fondo', 'izq', 'frente', 'der']) {
+      const r = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [RAM(lado, 2), ESC(lado, 3)] }, ids());
+      assert.deepEqual(encimadas(r.piezas), [], `h=${h} ${lado}`);
+    }
   }
 });
 
@@ -218,14 +270,16 @@ test('accesos en los cuatro lados: escaleras al borde y rampas que bajan 0,50 po
       const tag = `h=${h} ${torre}/${paredes}/${pantalla}`;
       assert.deepEqual(encimadas(r.piezas), [], tag);
       assert.equal(r.rampas.length, 4, tag);
-      const escs = r.piezas.filter(p => p.categoria === 'escalera');
-      assert.equal(escs.length, h <= 2 + 1e-9 ? 4 : 0, tag);
-      for (const e of escs) {
-        // La escalera llega al borde: su punta alta está en la línea del borde.
-        const lado = e.orientacion === 'x' ? (e.x < B / 2 ? 'izq' : 'der') : (e.z < F / 2 ? 'frente' : 'fondo');
+      // Escaleras de escenario: cada zanca llega al borde a la altura del piso en su primer tramo.
+      const arm = escaleraArmada(h);
+      const zancas = r.piezas.filter(p => p.categoria === 'zanca');
+      assert.equal(zancas.length, arm ? 4 * 2 * arm.n : 0, tag);
+      assert.equal(contar(r.piezas, p => p.categoria === 'escalera'), arm ? 0 : 4, tag);
+      for (const zc of zancas) {
+        const lado = zc.orientacion === 'x' ? (zc.x < B / 2 ? 'izq' : 'der') : (zc.z < F / 2 ? 'frente' : 'fondo');
         const [coord, pos] = borde[lado];
-        const alto = coord(e) + (e.flip ? -1 : 1) * e.largo;
-        assert.ok(Math.abs(alto - pos) < 1e-6, `${tag} escalera ${lado}`);
+        const punta = coord(zc) + (zc.flip ? -1 : 1) * zc.largo;
+        if (Math.abs(zc.y + zc.desnivel - h) < 1e-6) assert.ok(Math.abs(punta - pos) < 1e-6, `${tag} zanca ${lado}`);
       }
       for (const R of r.rampas) {
         const grupo = r.piezas.filter(p => p.grupo?.tipo === 'rampa' && p.grupo.nombre.includes(`módulo ${R.modulo}`) && p.grupo.nombre.includes(R.lado === 'izq' ? 'izquierdo' : R.lado === 'der' ? 'derecho' : R.lado));

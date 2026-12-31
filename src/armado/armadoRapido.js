@@ -20,8 +20,10 @@ export const PISO_TORRE = 2.00; // alto de cada piso de torre, pared y pantalla
 
 export const LIMITES = {
   boca: [2, 20], fondo: [2, 10], altura: [ALTURA_ESC_MIN, ALTURA_ESC_MAX],
-  pisosTorre: [2, 8], pisosParedes: [2, 8], pantallaAncho: [1, 6], pantallaPisos: [2, 8],
+  pisosTorre: [1, 40], pisosParedes: [1, 40], pantallaAncho: [1, 20], pantallaPisos: [1, 40],
 };
+
+const MAX_PISOS = 41; // cubre el máximo de pisos de torre, paredes y pantalla
 
 // Valores por defecto aprobados por MasAlto (30/12/2026).
 export const FICHA_INICIAL = {
@@ -45,6 +47,38 @@ export const LADOS_ACCESO = ['frente', 'fondo', 'izq', 'der'];
 export const NOMBRE_LADO = { frente: 'el frente', fondo: 'el fondo', izq: 'el costado izquierdo', der: 'el costado derecho' };
 export const modulosLado = (f, lado) => (lado === 'frente' || lado === 'fondo' ? f.boca : f.fondo);
 export const escaleraPara = h => [...CATALOGO.escaleras].sort((a, b) => a.alto - b.alto).find(e => e.alto >= h - 1e-9) ?? null;
+// Escalera de escenario (MasAlto 31/12/2026): armada con piezas Layher, 2,57 m de ancho, vigas escalera
+// (zancas) que enganchan en horizontales y escalones de plataforma perforada de acero. Zancas del
+// catálogo MasAlto: 2,00 × 2,57 (9 peldaños), 1,50 × 2,57 (8) y 1,00 × 1,57 (5), subida × largo en
+// planta. Del piso baja tramo a tramo (primero los de 2,00) y el último termina en la roseta del
+// collarín. Se usa cuando el parante sube 1,00 m o más; en pisos más bajos va la escalera chica.
+export const ESC_SUBE = 2.00;
+export const ALTO_BARANDA_ESC = 1.00;
+export function tramosEscalera(sube) {
+  const r = Math.round(sube * 2) / 2, n2 = Math.floor(r / 2 + 1e-9), resto = r3(r - 2 * n2);
+  if (resto < 1e-9) return Array(n2).fill(2);
+  if (Math.abs(resto - 1) < 1e-9) return [...Array(n2).fill(2), 1];
+  if (Math.abs(resto - 1.5) < 1e-9) return [...Array(n2).fill(2), 1.5];
+  return n2 >= 1 ? [...Array(n2 - 1).fill(2), 1.5, 1] : null; // 0,5 de resto: 2,50 = 1,50 + 1,00
+}
+// Con descanso, entre tramo y tramo va un descanso plano de 1 módulo (se decide en obra; MasAlto 31/12/2026).
+export function escaleraArmada(h, descanso = false) {
+  const reg = calcularRegulacion(h);
+  if (!reg || reg.verticalH < 1.00 - 1e-9) return null;
+  const subidas = tramosEscalera(reg.verticalH);
+  if (!subidas) return null;
+  const tramos = subidas.map(sube => {
+    const def = CATALOGO.zancasEscalera.find(z => Math.abs(z.alto - sube) < 0.01);
+    return { sube, largo: def.largo, def };
+  });
+  // Tramos (y descansos) en orden desde el borde; dist y niveles de cada línea de apoyo.
+  const segs = [], dist = [0], niveles = [r3(h)];
+  tramos.forEach((t, i) => {
+    if (i > 0 && descanso) { segs.push({ tipo: 'descanso', k: dist.length }); dist.push(r3(dist.at(-1) + MOD)); niveles.push(niveles.at(-1)); }
+    segs.push({ tipo: 'tramo', t, k: dist.length }); dist.push(r3(dist.at(-1) + t.largo)); niveles.push(r3(niveles.at(-1) - t.sube));
+  });
+  return { tramos, segs, n: dist.length - 1, dist, nivel: k => niveles[k], ext: reg.extension, recorrido: dist.at(-1), descanso: descanso && tramos.length > 1 };
+}
 const paredEnLado = (f, lado) => !!f.paredes && lado !== 'frente';
 const NOMBRE_PARED = { fondo: 'la pared de fondo', izq: 'la pared lateral izquierda', der: 'la pared lateral derecha' };
 
@@ -59,9 +93,9 @@ export function marcoLado(f, lado) {
 }
 // Lugar que ocupa un acceso en planta, en metros.
 export function huellaAcceso(f, A) {
-  const m = marcoLado(f, A.lado), esc = escaleraPara(f.altura);
-  const ancho = A.tipo === 'rampa' ? MOD : (esc?.ancho ?? 0.64), off = (MOD - ancho) / 2, u0 = (A.modulo - 1) * MOD;
-  const largo = A.tipo === 'rampa' ? r3(f.altura / RAMPA_BAJA * MOD) : (esc?.largo ?? 1.40);
+  const m = marcoLado(f, A.lado), arm = A.tipo === 'escalera' ? escaleraArmada(f.altura, A.descanso) : null, esc = escaleraPara(f.altura);
+  const ancho = A.tipo === 'rampa' || arm ? MOD : (esc?.ancho ?? 0.64), off = (MOD - ancho) / 2, u0 = (A.modulo - 1) * MOD;
+  const largo = A.tipo === 'rampa' ? r3(f.altura / RAMPA_BAJA * MOD) : arm ? arm.recorrido : (esc?.largo ?? 1.40);
   const p = m.w(u0 + off, 0), q = m.w(u0 + off + ancho, largo);
   return { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) };
 }
@@ -119,7 +153,7 @@ export function revisarAccesos(f) {
       if (B.lado === A.lado && B.modulo === A.modulo) errores.push(`Acceso ${j + 1} y acceso ${i + 1}: están en el mismo módulo`);
       else if (seCruzan(h, hs[j])) errores.push(`Acceso ${j + 1} y acceso ${i + 1}: se pisan`);
     }
-    if (paredEnLado(f, A.lado) && (A.tipo === 'rampa' || escaleraPara(f.altura))) avisos.push(`${nom}: cruza ${NOMBRE_PARED[A.lado]}; se abre el paso en ese vano hasta 2,00 m sobre el piso. A confirmar.`);
+    if (paredEnLado(f, A.lado) && (A.tipo === 'rampa' || escaleraArmada(f.altura) || escaleraPara(f.altura))) avisos.push(`${nom}: cruza ${NOMBRE_PARED[A.lado]}; se abre el paso en ese vano hasta 2,00 m sobre el piso. A confirmar.`);
     if (A.lado === 'frente') avisos.push(`${nom}: sube por el frente, del lado del público.`);
   });
   return { errores, avisos };
@@ -145,7 +179,9 @@ export function normalizarFicha(ficha = {}) {
   for (const k of CLAVES_VIEJAS) delete f[k];
   if (Array.isArray(f.accesos)) f.accesos = f.accesos.map(A => {
     const max = modulosLado(f, A?.lado);
-    return { tipo: A?.tipo, lado: A?.lado, modulo: Number.isInteger(A?.modulo) && A.modulo < 0 && Number.isInteger(max) ? max + 1 + A.modulo : A?.modulo };
+    const out = { tipo: A?.tipo, lado: A?.lado, modulo: Number.isInteger(A?.modulo) && A.modulo < 0 && Number.isInteger(max) ? max + 1 + A.modulo : A?.modulo };
+    if (A?.tipo === 'escalera' && A.descanso) out.descanso = true;
+    return out;
   });
   return f;
 }
@@ -287,7 +323,15 @@ export function armarEscenario(fichaEntrada, nuevoId) {
     }
   };
   for (const R of rampas) abrirPaso(R, r3(h - RAMPA_BAJA));
-  if (escaleraPara(h)) for (const A of escaleras) abrirPaso(A, 0);
+  const armada = escaleras.length ? escaleraArmada(h) : null;
+  const esc = escaleras.length && !armada ? escaleraPara(h) : null;
+  // Nivel de la escalera en la cara de afuera de la pared (a 2,57 del borde): el de esa línea de apoyo,
+  // o la roseta del collarín si la escalera termina antes.
+  if (armada) for (const A of escaleras) {
+    const arm = escaleraArmada(h, A.descanso), kp = arm.dist.findIndex(d => Math.abs(d - MOD) < 1e-6);
+    abrirPaso(A, kp > 0 ? arm.nivel(kp) : ext);
+  }
+  else if (esc) for (const A of escaleras) abrirPaso(A, 0);
   const extra = [];
   const add = (p, grupo) => extra.push({ id: nuevoId(), ...p, ...(grupo ? { grupo } : {}) });
 
@@ -322,11 +366,11 @@ export function armarEscenario(fichaEntrada, nuevoId) {
     }
     if (p.categoria === 'diagonalLateral') {
       const i = Math.round(p.x / MOD), j = Math.round(p.z / MOD);
-      return ![...Array(8).keys()].some(q => grilla.diag.has(`fz,${i},${j},${q}`));
+      return ![...Array(MAX_PISOS).keys()].some(q => grilla.diag.has(`fz,${i},${j},${q}`));
     }
     if (p.categoria === 'diagonal') {
       const i = Math.round(Math.min(p.x1, p.x2) / MOD), j = Math.round(p.z / MOD);
-      return ![...Array(8).keys()].some(q => grilla.diag.has(`fx,${i},${j},${q}`));
+      return ![...Array(MAX_PISOS).keys()].some(q => grilla.diag.has(`fx,${i},${j},${q}`));
     }
     return true;
   });
@@ -338,8 +382,7 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   if (!f.paredes) for (let i = 0; i < f.boca; i++) bordes.push({ o: 'x', i, j: f.fondo });
   // Cada acceso deja libre el vano de su borde. La escalera se elige antes de las barandas:
   // si no hay escalera de catálogo para esta altura, la baranda de ese vano se queda.
-  const esc = escaleras.length ? escaleraPara(h) : null;
-  const abiertos = new Set([...rampas, ...(esc ? escaleras : [])].map(A => bordeDeAcceso(f, A)).filter(Boolean));
+  const abiertos = new Set([...rampas, ...(armada || esc ? escaleras : [])].map(A => bordeDeAcceso(f, A)).filter(Boolean));
   const bordesFinal = bordes.filter(b => !abiertos.has(`${b.o},${b.i},${b.j}`));
   const grupoBaranda = g('baranda', 'BR', 'Barandas y rodapiés');
   if (h >= 1.00 - 1e-9 && bordesFinal.length) {
@@ -360,7 +403,139 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   if (f.paredes) avisos.push('Paredes: diagonales en todas las caras y diagonal de planta en la base y 1 de cada 5 vanos arriba. A confirmar.');
 
   // ── Accesos: escaleras y rampas, cada una en su lado y módulo ──
-  if (escaleras.length) {
+  // Apoyos de un acceso que sale del borde: columnas en cada línea k (a k módulos del borde) hasta
+  // nivel(k), travesaño a lo ancho en ese nivel, horizontales a lo largo en la base y en el nivel
+  // de abajo, y diagonales en los costados cuando hay diagonal de catálogo (0,50 m no lleva).
+  const hk = (o, [i, j], y) => `${o},${i},${j},${Math.round(y * 100)}`;
+  // Dos accesos en módulos vecinos comparten la línea de columnas del medio: cada columna se
+  // arma una vez con el alto mayor, y las horizontales y diagonales de esa cara, una vez.
+  const colsAcceso = new Map(), hoAcceso = new Map(), diagAcceso = new Set();
+  // dist[k] = distancia de la línea k al borde (dist[0] = 0); en la grilla de 2,57 o fuera de ella.
+  const apoyos = ({ m, a, dist, nivel, travesano, grupo }) => {
+    const n = dist.length - 1;
+    const enGrilla = d => Math.abs(d / MOD - Math.round(d / MOD)) < 1e-6;
+    const celda = (ii, d) => (enGrilla(d) ? m.cell(ii, Math.round(d / MOD)) : null);
+    const W = (ii, d) => { const p = m.w(ii * MOD, d); return { x: r3(p.x), z: r3(p.z) }; };
+    for (let k = 1; k <= n; k++) {
+      for (const ii of [a, a + 1]) {
+        const c = celda(ii, dist[k]);
+        if (c && grilla.cols.has(`${c[0]},${c[1]}`)) continue;
+        const p = W(ii, dist[k]), key = `${p.x},${p.z}`, prev = colsAcceso.get(key);
+        if (!prev || nivel(k) > prev.alto) colsAcceso.set(key, { ...p, alto: nivel(k), grupo: prev?.grupo ?? grupo });
+      }
+      const c = celda(a, dist[k]), p = W(a, dist[k]);
+      if (!(travesano.categoria === 'horizontalO' && c && grilla.ho.has(hk(m.al, c, nivel(k))))) add(pieza(travesano.def, travesano.categoria, { largo: MOD, x: p.x, y: nivel(k), z: p.z, orientacion: m.al }), grupo);
+      if (nivel(k) - ext > 0.01 && !(c && grilla.ho.has(hk(m.al, c, ext)))) add(pieza(hoMod, 'horizontalO', { largo: MOD, x: p.x, y: ext, z: p.z, orientacion: m.al }), grupo);
+    }
+    for (let k = 0; k < n; k++) {
+      const yBajo = nivel(k + 1), L = r3(dist[k + 1] - dist[k]);
+      const niveles = [...new Set([ext, yBajo])].filter(y => y >= ext - 1e-9);
+      const dIni = m.sgn > 0 ? dist[k] : dist[k + 1]; // las piezas arrancan en la punta de menor coordenada
+      // Tramo fuera de la grilla (dentro de un vano de pared): se mira la horizontal del vano que lo contiene.
+      const g0 = Math.floor(dist[k] / MOD + 1e-9) * MOD;
+      const hoL = cat('horizontalesO', q => Math.abs(q.largo - L) < 0.01);
+      for (const ii of [a, a + 1]) {
+        const c = Math.abs(L - MOD) < 1e-6 ? celda(ii, dIni) : celda(ii, m.sgn > 0 ? g0 : g0 + MOD);
+        const p = W(ii, dIni);
+        for (const y of niveles) {
+          if (c && grilla.ho.has(hk(m.out, c, y))) continue;
+          if (!hoL) { faltantes.push(`Horizontal de ${fmt(L)} m (costado de un acceso): no está en catálogo`); continue; }
+          // Se juntan por línea y nivel: la horizontal que queda dentro de otra más larga no se repite.
+          const lk = `${m.out}|${m.out === 'z' ? p.x : p.z}|${Math.round(y * 100)}`, ini = m.out === 'z' ? p.z : p.x;
+          if (!hoAcceso.has(lk)) hoAcceso.set(lk, []);
+          hoAcceso.get(lk).push({ ini, fin: r3(ini + L), def: hoL, L, x: p.x, y, z: p.z, o: m.out, grupo });
+        }
+        const alto = r3(yBajo - ext);
+        const dR = alto > RAMPA_BAJA + 1e-9 ? cat('diagonales', q => Math.abs(q.ancho - L) < 0.01 && Math.abs(q.alto - alto) < 0.01) : null;
+        const cara = m.out === 'z' ? 'fz' : 'fx';
+        const kd = `${cara},${p.x},${p.z}`;
+        const yaTiene = (c && Math.abs(L - MOD) < 1e-6 && [...Array(MAX_PISOS).keys()].some(q => grilla.diag.has(`${cara},${c[0]},${c[1]},${q}`))) || diagAcceso.has(kd);
+        diagAcceso.add(kd);
+        const inv = k % 2 === 1;
+        if (dR && !yaTiene) {
+          if (m.out === 'z') add(pieza(dR, 'diagonalLateral', { ancho: L, alto, x: p.x, y: ext, z: p.z, invertida: inv }), grupo);
+          else add(pieza(dR, 'diagonal', { ancho: L, alto, x1: p.x, y1: inv ? r3(ext + alto) : ext, x2: r3(p.x + L), y2: inv ? ext : r3(ext + alto), z: p.z }), grupo);
+        } else if (!dR && alto > RAMPA_BAJA + 1e-9 && !yaTiene) faltantes.push(`Diagonal ${fmt(L)} × ${fmt(alto)} m (costado de un acceso): no está en catálogo`);
+      }
+    }
+  };
+
+  if (armada) {
+    // Escalera de escenario de 2,57 m de ancho: por tramo, dos vigas escalera y escalones de
+    // plataforma perforada de acero 0,32 × 2,57. Baranda a cada lado: parante vertical en cada línea
+    // y una diagonal Layher como pasamanos inclinado, a 1,00 m sobre la zanca.
+    const pl = cat('plataformas', q => q.id === 'PL032_257');
+    const v100 = cat('verticales', v => v.largo === 1);
+    const B = ALTO_BARANDA_ESC;
+    const ba = cat('barandillas', q => Math.abs(q.largo - MOD) < 0.01), rp = cat('rodapies', q => Math.abs(q.largo - MOD) < 0.01);
+    let conDescanso = false;
+    for (const A of escaleras) {
+      const arm = escaleraArmada(h, A.descanso);
+      if (arm.descanso) conDescanso = true;
+      const m = marcoLado(f, A.lado), a = A.modulo - 1, u0 = a * MOD;
+      const grupo = g('escalera', 'ES', `Escalera de escenario por ${NOMBRE_LADO[A.lado]}, módulo ${A.modulo}${arm.descanso ? ', con descanso' : ''}: ${fmt(MOD)} m de ancho, vigas escalera Layher y escalones de plataforma perforada`);
+      apoyos({ m, a, dist: arm.dist, nivel: arm.nivel, travesano: { def: hoMod, categoria: 'horizontalO' }, grupo });
+      for (const sg of arm.segs) {
+        const k = sg.k, d0 = arm.dist[k - 1], d1 = arm.dist[k];
+        const yArriba = arm.nivel(k - 1), yAbajo = arm.nivel(k);
+        const dIni = m.sgn > 0 ? d0 : d1; // punta de menor coordenada
+        if (sg.tipo === 'descanso') {
+          // Descanso: plataformas perforadas 0,32 × 2,57 de línea a línea, y baranda doble con rodapié a los costados.
+          const nPl = Math.round(MOD / pl.anchoPlat);
+          for (let q = 0; q < nPl; q++) {
+            const pos = m.w(r3(u0 + pl.anchoPlat * (q + 0.5)), dIni);
+            add(pieza(pl, 'plataforma', { largo: MOD, anchoPlat: pl.anchoPlat, x: r3(pos.x), y: r3(yAbajo - 0.055), z: r3(pos.z), orientacion: m.out, descanso: true }), grupo);
+          }
+          for (const ii of [a, a + 1]) {
+            const pos = m.w(ii * MOD, dIni);
+            for (const y of [r3(yAbajo + 0.5), r3(yAbajo + 1.0)]) add(pieza(ba, 'barandilla', { largo: MOD, x: r3(pos.x), y, z: r3(pos.z), orientacion: m.out }), grupo);
+            add(pieza(rp, 'rodapie', { largo: MOD, x: r3(pos.x), y: yAbajo, z: r3(pos.z), orientacion: m.out }), grupo);
+          }
+          continue;
+        }
+        const t = sg.t;
+        // Zancas: arrancan abajo, en la línea k, y suben hacia el borde.
+        for (const u of [r3(u0 + 0.06), r3(u0 + MOD - 0.06)]) {
+          const pos = m.w(u, d1);
+          add(pieza(t.def, 'zanca', { largo: t.largo, alto: t.sube, desnivel: t.sube, x: r3(pos.x), y: yAbajo, z: r3(pos.z), orientacion: m.out, flip: m.sgn > 0 }), grupo);
+        }
+        const p = t.def.peldanos;
+        for (let st = 1; st <= p; st++) {
+          const d = r3(d1 - t.largo * st / (p + 1)), y = r3(yAbajo + t.sube * st / (p + 1));
+          const pos = m.w(u0, d);
+          // La plataforma se dibuja apoyada 0,055 m sobre su nivel y tiene 0,06 m de espesor.
+          add(pieza(pl, 'plataforma', { largo: MOD, anchoPlat: pl.anchoPlat, x: r3(pos.x), y: r3(y - 0.115), z: r3(pos.z), orientacion: m.al, peldano: true }), grupo);
+        }
+        // Pasamanos: diagonal a 1,00 m sobre la zanca en cada costado.
+        const dB = cat('diagonales', q => Math.abs(q.ancho - t.largo) < 0.01 && Math.abs(q.alto - t.sube) < 0.01);
+        if (!dB) { faltantes.push(`Diagonal ${fmt(t.largo)} × ${fmt(t.sube)} m (baranda de la escalera): no está en catálogo`); continue; }
+        const yIni = r3((m.sgn > 0 ? yArriba : yAbajo) + B), yFin = r3((m.sgn > 0 ? yAbajo : yArriba) + B);
+        for (const ii of [a, a + 1]) {
+          const pos = m.w(ii * MOD, dIni);
+          // Donde el costado es cara de una pared, la pared ya cierra: no va pasamanos.
+          const enG = Math.abs(t.largo - MOD) < 1e-6 && Math.abs(dIni / MOD - Math.round(dIni / MOD)) < 1e-6;
+          const cc = enG ? m.cell(ii, Math.round(dIni / MOD)) : null, cara = m.out === 'z' ? 'fz' : 'fx';
+          if (cc && [...Array(MAX_PISOS).keys()].some(q => grilla.diag.has(`${cara},${cc[0]},${cc[1]},${q}`))) continue;
+          if (m.out === 'z') add(pieza(dB, 'diagonalLateral', { ancho: t.largo, alto: t.sube, x: r3(pos.x), y: Math.min(yIni, yFin), z: r3(pos.z), invertida: yIni > yFin, baranda: true }), grupo);
+          else add(pieza(dB, 'diagonal', { ancho: t.largo, alto: t.sube, x1: r3(pos.x), y1: yIni, x2: r3(pos.x + t.largo), y2: yFin, z: r3(pos.z), baranda: true }), grupo);
+        }
+      }
+      // Parantes de baranda: las columnas de apoyo suben 1,00 m más; arriba, en el borde del piso,
+      // un parante de 1,00 m donde no hay columna que siga para arriba.
+      for (let k = 1; k <= arm.n; k++) for (const ii of [a, a + 1]) {
+        const p = m.w(ii * MOD, arm.dist[k]), key = `${r3(p.x)},${r3(p.z)}`, c = colsAcceso.get(key);
+        if (c && c.alto < r3(arm.nivel(k) + B)) c.alto = r3(arm.nivel(k) + B);
+      }
+      for (const ii of [a, a + 1]) {
+        const [i, j] = m.cell(ii, 0);
+        if (grilla.cols.has(`${i},${j}`)) continue;
+        const ya = extra.some(q => q.categoria === 'vertical' && Math.abs(q.x - X(i)) < 1e-6 && Math.abs(q.z - Z(j)) < 1e-6 && Math.abs(q.y - h) < 1e-6);
+        if (!ya) add(pieza(v100, 'vertical', { largo: 1, x: X(i), y: h, z: Z(j) }), grupo);
+      }
+    }
+    avisos.push(`Escalera de escenario: ${armada.tramos.map(t => `viga escalera ${fmt(t.sube)} × ${fmt(t.largo)} (${t.def.peldanos} peldaños)`).join(' + ')} por acceso, escalones de plataforma perforada 0,32 × 2,57 y baranda con parante y diagonal a ${fmt(B)} m.`);
+    if (armada.tramos.length > 1) avisos.push(conDescanso ? 'Escalera de escenario con descanso: 1 módulo de plataforma perforada entre tramos, con baranda doble y rodapié.' : 'Escalera de escenario de más de un tramo: va seguida, sin descanso (se puede elegir con descanso en cada escalera).');
+  } else if (escaleras.length) {
     if (!esc) faltantes.push(`Escalera para piso de ${fmt(h)} m: no hay en catálogo (a confirmar cuál usa MYD). La baranda de ese borde se deja puesta.`);
     else {
       if (Math.abs(esc.alto - h) > 0.01) avisos.push(`Escalera de ${fmt(esc.alto)} m para un piso de ${fmt(h)} m: a confirmar.`);
@@ -371,53 +546,14 @@ export function armarEscenario(fichaEntrada, nuevoId) {
         const pos = m.w((A.modulo - 1) * MOD + MOD / 2, esc.largo);
         add(pieza(esc, 'escalera', { largo: esc.largo, alto: esc.alto, desnivel: esc.alto, ancho: esc.ancho, anchoEscalera: esc.ancho, x: r3(pos.x), y: 0, z: r3(pos.z), orientacion: m.out, flip: m.sgn > 0 }), grupoEsc);
       }
+      avisos.push('Piso bajo: va la escalera chica de catálogo (0,64 m de ancho). A confirmar.');
     }
   }
   for (const R of rampas) {
     const { m, a } = R;
     const grupoRampa = g('rampa', 'RA', `Rampa de acceso por ${NOMBRE_LADO[R.lado]}, módulo ${R.modulo}: ${fmt(MOD)} m de ancho, baja ${fmt(RAMPA_BAJA)} m cada ${fmt(MOD)} m`);
-    const yLinea = k => r3(h - RAMPA_BAJA * k);
-    const C = (ii, k) => m.cell(ii, k);
-    const hk = (o, [i, j], y) => `${o},${i},${j},${Math.round(y * 100)}`;
     const vpR = cat('vigasPuente', v => Math.abs(v.largo - MOD) < 0.01);
-    // Columnas en cada línea de apoyo (las que ya pone una pared no se repiten).
-    for (let k = 1; k <= R.n; k++) {
-      for (const ii of [a, a + 1]) {
-        const [i, j] = C(ii, k);
-        if (grilla.cols.has(`${i},${j}`)) continue;
-        add(pieza(husillo, 'base', { largo: ext, x: X(i), y: 0, z: Z(j) }), grupoRampa);
-        add(pieza(collarin, 'collarin', { largo: collarin.largo, x: X(i), y: ext, z: Z(j) }), grupoRampa);
-        let y = ext;
-        for (const l of tramos(r3(yLinea(k) - ext))) { add(pieza(cat('verticales', v => v.largo === l), 'vertical', { largo: l, x: X(i), y, z: Z(j) }), grupoRampa); y = r3(y + l); }
-      }
-      // Viga puente a lo ancho en el nivel del piso de la rampa; horizontal en la base.
-      const [i, j] = C(a, k);
-      add(pieza(vpR, 'vigaPuente', { largo: MOD, x: X(i), y: yLinea(k), z: Z(j), orientacion: m.al }), grupoRampa);
-      if (yLinea(k) - ext > 0.01 && !grilla.ho.has(hk(m.al, [i, j], ext))) add(pieza(hoMod, 'horizontalO', { largo: MOD, x: X(i), y: ext, z: Z(j), orientacion: m.al }), grupoRampa);
-    }
-    // A lo largo, entre líneas: horizontal en la base y en el nivel del apoyo más bajo; diagonal
-    // en las dos caras cuando el tramo tiene diagonal de catálogo (0,50 m no lleva).
-    for (let k = 0; k < R.n; k++) {
-      const yBajo = yLinea(k + 1);
-      const niveles = [...new Set([ext, yBajo])].filter(y => y >= ext - 1e-9);
-      const ks = m.sgn > 0 ? k : k + 1; // las piezas arrancan en la punta de menor coordenada
-      for (const ii of [a, a + 1]) {
-        const [i, j] = C(ii, ks);
-        for (const y of niveles) {
-          if (grilla.ho.has(hk(m.out, [i, j], y))) continue;
-          add(pieza(hoMod, 'horizontalO', { largo: MOD, x: X(i), y, z: Z(j), orientacion: m.out }), grupoRampa);
-        }
-        const alto = r3(yBajo - ext);
-        const dR = alto > RAMPA_BAJA + 1e-9 ? cat('diagonales', q => Math.abs(q.ancho - MOD) < 0.01 && Math.abs(q.alto - alto) < 0.01) : null;
-        const cara = m.out === 'z' ? 'fz' : 'fx';
-        const yaTiene = [...Array(8).keys()].some(q => grilla.diag.has(`${cara},${i},${j},${q}`));
-        const inv = k % 2 === 1;
-        if (dR && !yaTiene) {
-          if (m.out === 'z') add(pieza(dR, 'diagonalLateral', { ancho: MOD, alto, x: X(i), y: ext, z: Z(j), invertida: inv }), grupoRampa);
-          else add(pieza(dR, 'diagonal', { ancho: MOD, alto, x1: X(i), y1: inv ? r3(ext + alto) : ext, x2: X(i + 1), y2: inv ? ext : r3(ext + alto), z: Z(j) }), grupoRampa);
-        } else if (!dR && alto > RAMPA_BAJA + 1e-9 && !yaTiene) faltantes.push(`Diagonal ${fmt(MOD)} × ${fmt(alto)} m (costado de la rampa): no está en catálogo`);
-      }
-    }
+    apoyos({ m, a, dist: Array.from({ length: R.n + 1 }, (_, k) => r3(k * MOD)), nivel: k => r3(h - RAMPA_BAJA * k), travesano: { def: vpR, categoria: 'vigaPuente' }, grupo: grupoRampa });
     // Stringers especiales que copian la pendiente: de a 2 módulos desde el borde del piso;
     // si queda un módulo suelto, uno de 1 módulo; el tramo final hasta el suelo, a medida.
     // Hacia el frente o la izquierda la pieza arranca en la punta de afuera y sube (desnivel negativo).
@@ -453,7 +589,28 @@ export function armarEscenario(fichaEntrada, nuevoId) {
     }
     avisos.push(`Rampa por ${NOMBRE_LADO[R.lado]}, módulo ${R.modulo}: ${R.n} módulo${R.n === 1 ? '' : 's'} con apoyos y un tramo final de ${fmt(R.cola)} m apoyado en el suelo (${fmt(R.recorrido)} m en total, pendiente ${Math.round(pend * 100)} %). Stringers de rampa: largo y peso a confirmar; barandas de la rampa a confirmar.`);
   }
+  for (const lista of hoAcceso.values()) {
+    const vistas = new Set();
+    for (const hz of lista) {
+      const dentro = lista.some(o => o !== hz && o.ini <= hz.ini + 1e-6 && o.fin >= hz.fin - 1e-6 && (o.L > hz.L + 1e-6 || vistas.has(o)));
+      if (dentro) continue;
+      vistas.add(hz);
+      add(pieza(hz.def, 'horizontalO', { largo: hz.L, x: hz.x, y: hz.y, z: hz.z, orientacion: hz.o }), hz.grupo);
+    }
+  }
+  for (const c of colsAcceso.values()) {
+    add(pieza(husillo, 'base', { largo: ext, x: c.x, y: 0, z: c.z }), c.grupo);
+    add(pieza(collarin, 'collarin', { largo: collarin.largo, x: c.x, y: ext, z: c.z }), c.grupo);
+    let y = ext;
+    for (const l of tramos(r3(c.alto - ext))) { add(pieza(cat('verticales', v => v.largo === l), 'vertical', { largo: l, x: c.x, y, z: c.z }), c.grupo); y = r3(y + l); }
+  }
   for (const t of revision.avisos) avisos.push(t);
+  // Sin tope de módulos (MasAlto 31/12/2026): pasando los 12 m se avisa, porque Layout no calcula cargas.
+  const ALTO_AVISO = 12.0;
+  for (const [usa, pisos, que] of [[f.torre, f.pisosTorre, 'La torre de PA'], [f.paredes, f.pisosParedes, 'Las paredes'], [f.pantalla, f.pantallaPisos, 'La estructura para pantalla']]) {
+    const alto = r3(pisos * PISO_TORRE);
+    if (usa && alto > ALTO_AVISO + 1e-9) avisos.push(`${que} mide ${fmt(alto)} m: pasa los ${fmt(ALTO_AVISO)} m. Layout no calcula cargas: hace falta verificación estructural, lastre y arriostramiento.`);
+  }
   if (reg.husiloId === 'HUS080') avisos.push(`Con piso de ${fmt(h)} m va el tornillón de 0,80 m extendido ${fmt(reg.extension)} m (límite: marca roja del tornillón).`);
 
   // Filas (líneas de parantes en Z) para el editor.
