@@ -102,7 +102,13 @@ npm run dev
   peso a confirmar) en lugar de stringers (`generarEscenario({ sistemaPiso: 'stringers' })` mantiene el sistema viejo).
   A nivel de piso solo va la viga puente, sin horizontal O en la misma roseta y dirección. La altura de piso cargada
   es la de la viga puente.
-- Pendientes: paso en la pared de fondo para la escalera, reglas de barandas y diagonales de paredes a confirmar.
+- Accesos (Hugo 31/12/2026): `ficha.accesos` = lista de `{ tipo: 'escalera'|'rampa', lado: 'frente'|'fondo'|'izq'|'der',
+  modulo }` con cantidad libre (módulo desde 1: izq→der en frente/fondo, frente→fondo en costados; negativo = desde el
+  final). La rampa sale siempre perpendicular al borde (`marcoLado` da grilla y metros por lado). `revisarAccesos`
+  da errores (mismo módulo, se pisan, torre o pantalla en el módulo 1 de un costado, módulo inexistente) y avisos
+  (cruza pared: se abre el paso hasta piso + 2,00 m, también para escaleras; acceso por el frente). Las fichas viejas
+  (`escaleras`, `ladoEscalera`, `rampa`, `ladoRampa`) se convierten en `normalizarFicha`.
+- Pendientes: reglas de barandas y diagonales de paredes a confirmar.
   Entrega 2: plantillas nuevas, sonido colgado/volado y áreas de trabajo (referencia: plano Landia en
   /mnt/project-files/referencias/). Entrega 3: techos (Keder, cassette, celosías, techo propio a 2 aguas del plano Landia).
 

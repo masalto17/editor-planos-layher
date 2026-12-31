@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { armarEscenario, FICHA_INICIAL, ALTURAS_RAPIDAS, RAMPA_BAJA, MOD } from '../src/armado/armadoRapido.js';
+import { armarEscenario, FICHA_INICIAL, ALTURAS_RAPIDAS, RAMPA_BAJA, MOD, normalizarFicha, revisarAccesos } from '../src/armado/armadoRapido.js';
 import { generarEscenario, calcularRegulacion, EXT_MAX } from '../src/catalogo/estructuras.js';
 
 const ids = () => { let n = 0; return () => 'p' + (n++); };
@@ -163,24 +163,100 @@ test('rampa bajo la pared de fondo: paso libre hasta 2,00 m sobre el piso', () =
   }
 });
 
-test('rampa y escalera no van en la misma esquina; fichas viejas se adaptan', () => {
-  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, ladoRampa: 'atras-der' }, ids()), /rampa/);
-  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, escaleras: 2 }, ids()), /rampa/);
-  for (const viejo of ['izq', 'atras']) assert.ok(armarEscenario({ ...FICHA_INICIAL, ladoRampa: viejo }, ids()).rampa);
+const sinNada = { torre: false, paredes: false, pantalla: false };
+const ESC = (lado, modulo) => ({ tipo: 'escalera', lado, modulo });
+const RAM = (lado, modulo) => ({ tipo: 'rampa', lado, modulo });
+
+test('fichas viejas (escaleras y rampa en esquinas) pasan solas a la lista de accesos', () => {
+  const vieja = { boca: 5, fondo: 3, altura: 1.5, escaleras: 2, ladoEscalera: 'atras-der', rampa: false };
+  assert.deepEqual(normalizarFicha(vieja).accesos, [ESC('fondo', 5), ESC('fondo', 1)]);
+  assert.deepEqual(normalizarFicha({ boca: 4, ladoRampa: 'izq' }).accesos, [ESC('fondo', 4), RAM('fondo', 1)]);
+  assert.deepEqual(normalizarFicha({ boca: 4, escaleras: 0, rampa: true, ladoRampa: 'atras-der' }).accesos, [RAM('fondo', 4)]);
+  const f = normalizarFicha({ boca: 6 });
+  assert.deepEqual(f.accesos, [ESC('fondo', 6), RAM('fondo', 1)]);
+  assert.ok(!('escaleras' in f) && !('ladoRampa' in f));
+  // Una ficha vieja con escalera y rampa en la misma esquina sigue dando error.
+  assert.throws(() => armarEscenario({ boca: 5, fondo: 3, escaleras: 2, rampa: true }, ids()), /mismo módulo/);
+});
+
+test('accesos: choques que no se arman', () => {
+  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, accesos: [ESC('fondo', 2), RAM('fondo', 2)] }, ids()), /mismo módulo/);
+  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, accesos: [ESC('izq', 1)] }, ids()), /torre de PA izquierda/);
+  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, torre: false, paredes: false, accesos: [RAM('der', 1)] }, ids()), /pantalla derecha/);
+  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, boca: 3, accesos: [ESC('fondo', 5)] }, ids()), /módulo 5 no existe/);
+  assert.throws(() => armarEscenario({ ...FICHA_INICIAL, accesos: [{ tipo: 'tobogán', lado: 'fondo', modulo: 1 }] }, ids()), /escalera o rampa/);
+  // Una rampa en el costado izquierdo del último módulo y otra en el fondo del primero no se tocan.
+  assert.doesNotThrow(() => armarEscenario({ ...FICHA_INICIAL, accesos: [RAM('izq', 3), RAM('fondo', 1)] }, ids()));
+  // Dos rampas en la misma esquina, una por cada lado, tampoco.
+  assert.deepEqual(revisarAccesos(normalizarFicha({ ...FICHA_INICIAL, ...sinNada, accesos: [RAM('frente', 1), RAM('izq', 1)] })).errores, []);
 });
 
 test('escalera que no existe para la altura: la baranda de ese borde se queda', () => {
   for (const h of [2.05, 2.5, 3.0]) {
-    const con = armarEscenario({ ...FICHA_INICIAL, altura: h, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 1 }, ids());
-    const sin = armarEscenario({ ...FICHA_INICIAL, altura: h, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 0 }, ids());
+    const con = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [ESC('fondo', 5)] }, ids());
+    const sin = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [] }, ids());
     assert.equal(contar(con.piezas, p => p.categoria === 'escalera'), 0);
     assert.equal(contar(con.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla'), `h=${h}`);
     assert.ok(con.faltantes.some(f => /Escalera/.test(f)));
   }
-  const ok = armarEscenario({ ...FICHA_INICIAL, altura: 1.5, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 1 }, ids());
-  const sin = armarEscenario({ ...FICHA_INICIAL, altura: 1.5, paredes: false, torre: false, pantalla: false, rampa: false, escaleras: 0 }, ids());
-  assert.equal(contar(ok.piezas, p => p.categoria === 'escalera'), 1);
-  assert.equal(contar(ok.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla') - 2);
+  const sin = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: 1.5, accesos: [] }, ids());
+  for (const lado of ['fondo', 'izq', 'der']) {
+    const ok = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: 1.5, accesos: [ESC(lado, 2)] }, ids());
+    assert.equal(contar(ok.piezas, p => p.categoria === 'escalera'), 1);
+    assert.equal(contar(ok.piezas, p => p.categoria === 'barandilla'), contar(sin.piezas, p => p.categoria === 'barandilla') - 2, lado);
+  }
+});
+
+test('accesos en los cuatro lados: escaleras al borde y rampas que bajan 0,50 por módulo hasta el suelo', () => {
+  const boca = 5, fondo = 3, B = boca * MOD, F = fondo * MOD;
+  // Dónde está el borde y hacia dónde es "afuera" en cada lado.
+  const borde = { fondo: [p => p.z, F, 1], frente: [p => p.z, 0, -1], izq: [p => p.x, 0, -1], der: [p => p.x, B, 1] };
+  for (const h of [0.6, 1.0, 1.5, 2.0, 2.3, 3.0]) {
+    for (const [torre, paredes, pantalla] of [[false, false, false], [true, true, true], [false, true, false]]) {
+      const accesos = [RAM('fondo', 2), ESC('fondo', 4), RAM('izq', 2), ESC('izq', 3), RAM('der', 3), ESC('der', 2), RAM('frente', 2), ESC('frente', 4)];
+      const r = armarEscenario({ ...FICHA_INICIAL, boca, fondo, altura: h, torre, paredes, pantalla, accesos }, ids());
+      const tag = `h=${h} ${torre}/${paredes}/${pantalla}`;
+      assert.deepEqual(encimadas(r.piezas), [], tag);
+      assert.equal(r.rampas.length, 4, tag);
+      const escs = r.piezas.filter(p => p.categoria === 'escalera');
+      assert.equal(escs.length, h <= 2 + 1e-9 ? 4 : 0, tag);
+      for (const e of escs) {
+        // La escalera llega al borde: su punta alta está en la línea del borde.
+        const lado = e.orientacion === 'x' ? (e.x < B / 2 ? 'izq' : 'der') : (e.z < F / 2 ? 'frente' : 'fondo');
+        const [coord, pos] = borde[lado];
+        const alto = coord(e) + (e.flip ? -1 : 1) * e.largo;
+        assert.ok(Math.abs(alto - pos) < 1e-6, `${tag} escalera ${lado}`);
+      }
+      for (const R of r.rampas) {
+        const grupo = r.piezas.filter(p => p.grupo?.tipo === 'rampa' && p.grupo.nombre.includes(`módulo ${R.modulo}`) && p.grupo.nombre.includes(R.lado === 'izq' ? 'izquierdo' : R.lado === 'der' ? 'derecho' : R.lado));
+        const [coord, pos, sgn] = borde[R.lado];
+        const vps = grupo.filter(p => p.categoria === 'vigaPuente');
+        assert.equal(vps.length, R.n, `${tag} ${R.lado}`);
+        for (const vp of vps) {
+          const k = Math.round(sgn * (coord(vp) - pos) / MOD);
+          assert.ok(Math.abs(vp.y - (h - RAMPA_BAJA * k)) < 1e-6, `${tag} ${R.lado} línea ${k}`);
+        }
+        // Stringers: punta alta en el borde, a la altura del piso; punta baja en el suelo, a 'recorrido' del borde.
+        const strs = grupo.filter(p => p.categoria === 'stringer');
+        const puntas = strs.flatMap(s => [[coord(s), s.y], [coord(s) + s.largo, s.y - s.desnivel]]);
+        const lejos = puntas.reduce((a, b) => (sgn * (b[0] - pos) > sgn * (a[0] - pos) ? b : a));
+        const cerca = puntas.reduce((a, b) => (sgn * (b[0] - pos) < sgn * (a[0] - pos) ? b : a));
+        assert.ok(Math.abs(sgn * (lejos[0] - pos) - R.recorrido) < 0.01 && Math.abs(lejos[1]) < 0.01, `${tag} ${R.lado}: no llega al suelo`);
+        assert.ok(Math.abs(cerca[0] - pos) < 0.01 && Math.abs(cerca[1] - h) < 0.01, `${tag} ${R.lado}: no arranca en el piso`);
+      }
+    }
+  }
+});
+
+test('acceso por un costado con pared: se abre el paso en la pared lateral', () => {
+  for (const h of [1.0, 1.5, 2.0]) {
+    const r = armarEscenario({ ...FICHA_INICIAL, altura: h, accesos: [RAM('izq', 2)] }, ids());
+    const z0 = MOD; // módulo 2 del costado
+    const cruzan = r.piezas.filter(p => p.grupo?.tipo === 'pared' && p.categoria === 'horizontalO' && p.orientacion === 'z' && Math.abs(p.z - z0) < 1e-6 &&
+      ((Math.abs(p.x) < 1e-6 && p.y > h + 0.01) || (Math.abs(p.x + MOD) < 1e-6 && p.y > h - RAMPA_BAJA + 0.01)) && p.y < h + 2.0 - 0.01);
+    assert.deepEqual(cruzan.map(p => `${p.x},${p.y}`), [], `h=${h}`);
+    assert.ok(r.avisos.some(a => /pared lateral izquierda/.test(a)), `h=${h}`);
+  }
 });
 
 test('fenólico: recortes con peso por superficie y en su propio renglón', () => {
