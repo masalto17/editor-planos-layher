@@ -152,11 +152,13 @@ export const CATALOGO = {
   // ─── TARIMITAS (piso MasAlto) ──────────────────────────
   // MasAlto arma el piso con 4 tarimitas por módulo de 2,57 sobre las vigas puente y el fenólico
   // encima (dato MasAlto 30/12/2026). Ancho ≈ 0,30 m; alto, peso y encastre [A confirmar].
-  // Zanca de escalera Allround para la escalera de escenario de 2,57 m de ancho (MasAlto 31/12/2026):
-  // engancha en horizontales a 2,00 m de diferencia en un módulo de 2,57; los escalones son
-  // plataformas perforadas de acero 0,32 × 2,57. Código y peso a confirmar.
+  // Vigas escalera (zancas) Layher LW del catálogo MasAlto (31/12/2026), para la escalera de escenario
+  // de 2,57 m de ancho con escalones de plataforma perforada de acero 0,32 × 2,57.
+  // alto = subida, largo = largo en planta, peldanos = escalones por tramo.
   zancasEscalera: [
-    { id: 'ZAN257200', nombre: 'Zanca de escalera Allround 2,57 × 2,00 m', largo: 2.57, alto: 2.00, peso: null, ref: 'A confirmar', color: '#475569' },
+    { id: 'VE2639009', nombre: 'Viga escalera 9 peldaños 2,00 × 2,57 m (500 kg/m²) LW', largo: 2.57, alto: 2.00, peldanos: 9, peso: 34.0, ref: '2.639.009', color: '#475569' },
+    { id: 'VE2639008', nombre: 'Viga escalera 8 peldaños 1,50 × 2,57 m (750 kg/m²) LW', largo: 2.57, alto: 1.50, peldanos: 8, peso: 36.4, ref: '2.639.008', color: '#475569' },
+    { id: 'VE2639005', nombre: 'Viga escalera 5 peldaños 1,00 × 1,57 m (750 kg/m²) LW', largo: 1.57, alto: 1.00, peldanos: 5, peso: 28.7, ref: '2.639.005', color: '#475569' },
   ],
 
   tarimitas: [

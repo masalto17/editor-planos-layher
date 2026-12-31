@@ -7,7 +7,7 @@ const n=(v,key,fallback)=>{const a=v[key]??fallback;if(typeof a!=='number'||!Num
 export function parseDesign(text){
  let doc;try{doc=JSON.parse(text)}catch{throw Error('El archivo no contiene JSON válido.')}
  if(!doc||!Array.isArray(doc.piezas))throw Error('Elegí un diseño de planos con una lista de piezas; el archivo individual del editor de piezas usa otro formato.');
- if(doc.piezas.length>5000)throw Error('Esta prueba admite hasta 5.000 piezas.');
+ if(doc.piezas.length>15000)throw Error('El visor admite hasta 15.000 piezas.');
  const issues=[],items=[],primitives=[],labels=[];let missingZ=0;
  doc.piezas.forEach((p,i)=>{if(!p||typeof p!=='object')throw Error(`Pieza ${i+1}: registro inválido.`);
  const item={index:i,name:String(p.nombre??p.categoria??'Pieza').slice(0,180),category:String(p.categoria??'sin categoría'),ref:String(p.ref??p.tipoId??'—').slice(0,80),raw:p,rendered:false};items.push(item);
@@ -15,13 +15,13 @@ export function parseDesign(text){
    try {
      const imported = importedGeometry(p,i);
      primitives.push(...imported.primitives);
-     if (primitives.length>160000) throw Error('La geometría excede el tamaño admitido para esta prueba.');
+     if (primitives.length>250000) throw Error('La geometría excede el tamaño admitido para esta prueba.');
      item.rendered=true;
      item.representation=imported.representation;
      issues.push(`${item.name}: ${imported.representation==='envelope' ? 'dibujo guardado y envolvente dimensional de referencia; no representa su fabricación.' : 'solo dibujo frontal guardado, sin volumen ni profundidad de la pieza.'}`);
      if(p.z==null) missingZ++;
    } catch(error) {
-     if(primitives.length>160000) throw error;
+     if(primitives.length>250000) throw error;
      issues.push(`${item.name}: sin representación en este visor (${error.message}).`);
    }
    return;
@@ -219,7 +219,7 @@ export function parseDesign(text){
  item.rendered=primitives.length>start;
  }catch(e){throw Error(`Pieza ${i+1} (${item.name}): ${e.message}`)}
  });
- if(primitives.length>160000)throw Error('La geometría excede el tamaño admitido para esta prueba.');
+ if(primitives.length>250000)throw Error('La geometría excede el tamaño admitido para esta prueba.');
  let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const v of primitives){for(const p of v.type==='face'?v.pts:[v.a,v.b]){for(let j=0;j<3;j++){min[j]=Math.min(min[j],p[j]);max[j]=Math.max(max[j],p[j]);}}}
  if(!primitives.length){min=[0,0,0];max=[1,1,1]}
  if(missingZ)issues.push(`${missingZ} piezas sin profundidad explícita: ubicadas en Z = 0, como en el editor.`);

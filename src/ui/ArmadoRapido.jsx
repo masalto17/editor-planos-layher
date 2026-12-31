@@ -193,13 +193,14 @@ export default function ArmadoRapido({ onArmar, onCerrar, hayDiseno }) {
               return (
                 <div key={i} className={`mt-2 rounded-xl border-2 ${abierto ? 'border-red-600' : 'border-gray-200'}`}>
                   <button type="button" onClick={() => setSel(abierto ? -1 : i)} aria-expanded={abierto} className="w-full min-h-12 px-3 flex items-center justify-between gap-2 text-left">
-                    <span className="text-sm"><span className={`text-xs font-bold text-white px-2 py-0.5 rounded ${a.tipo === 'rampa' ? 'bg-pink-700' : 'bg-amber-700'}`}>{a.tipo === 'rampa' ? 'Rampa' : 'Escalera'}</span> {LADO_CORTO[a.lado] ?? a.lado}, módulo {a.modulo}</span>
+                    <span className="text-sm"><span className={`text-xs font-bold text-white px-2 py-0.5 rounded ${a.tipo === 'rampa' ? 'bg-pink-700' : 'bg-amber-700'}`}>{a.tipo === 'rampa' ? 'Rampa' : 'Escalera'}</span> {LADO_CORTO[a.lado] ?? a.lado}, módulo {a.modulo}{a.tipo === 'escalera' && a.descanso && escArmada?.tramos.length > 1 ? ', con descanso' : ''}</span>
                     {malos.has(i) && <span className="text-xs font-bold text-red-600">Choca</span>}
                   </button>
                   {abierto && <div className="px-3 pb-3 grid gap-2">
                     <Opciones valor={a.tipo} opciones={[['escalera', 'Escalera'], ['rampa', 'Rampa']]} onCambiar={v => setAcceso(i, { tipo: v })} />
                     <Opciones valor={a.lado} opciones={LADOS_ACCESO.map(l => [l, LADO_CHIP[l]])} onCambiar={v => setAcceso(i, { lado: v, modulo: Math.min(a.modulo, modulosLado(ficha, v)) })} />
                     <Contador valor={a.modulo} min={1} max={n} unidad="" onCambiar={v => setAcceso(i, { modulo: v })} detalle={`módulo de ${n}`} />
+                    {a.tipo === 'escalera' && escArmada?.tramos.length > 1 && <Opciones valor={!!a.descanso} opciones={[[false, 'Sin descanso'], [true, 'Con descanso']]} onCambiar={v => setAcceso(i, { descanso: v })} />}
                     <button type="button" onClick={() => quitarAcceso(i)} className="justify-self-end min-h-10 px-2 text-sm font-semibold text-red-600">Quitar</button>
                   </div>}
                 </div>

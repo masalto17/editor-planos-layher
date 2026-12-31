@@ -108,12 +108,18 @@ npm run dev
   da errores (mismo módulo, se pisan, torre o pantalla en el módulo 1 de un costado, módulo inexistente) y avisos
   (cruza pared: se abre el paso hasta piso + 2,00 m, también para escaleras; acceso por el frente). Las fichas viejas
   (`escaleras`, `ladoEscalera`, `rampa`, `ladoRampa`) se convierten en `normalizarFicha`.
-- Escalera de escenario (Hugo 31/12/2026, fotos y plano Landia): 2,57 m de ancho, zancas Allround (`zancasEscalera`,
-  categoría `zanca`, ZAN257200 2,57 × 2,00; código y peso a confirmar) que enganchan en horizontales, y escalones de
-  plataforma perforada PL032_257 cada ≈0,20 m (`peldano: true`). Cada tramo ocupa un módulo y sube hasta 2,00 m; el
-  último termina en la roseta del collarín (`escaleraArmada(h)`). Con parante de menos de 1,00 m va la escalera chica
-  de catálogo. Dos accesos vecinos comparten columnas y horizontales de la línea del medio. Barandas de la escalera,
-  descanso y otros tipos (andamio) a confirmar.
+- Escalera de escenario (Hugo 31/12/2026, fotos, plano Landia y catálogo MasAlto): 2,57 m de ancho, vigas escalera
+  Layher LW (`zancasEscalera`, categoría `zanca`): 2.639.009 9 peldaños 2,00 × 2,57 (34,0 kg), 2.639.008 8 peldaños
+  1,50 × 2,57 (36,4 kg), 2.639.005 5 peldaños 1,00 × 1,57 (28,7 kg), subida × largo en planta. Escalones de plataforma
+  perforada PL032_257 (`peldano: true`, tantos como dice la viga). `escaleraArmada(h, descanso)` arma tramos desde el
+  piso (primero los de 2,00, después 1,50 y 1,00) y el último termina en la roseta del collarín. Baranda: parante +
+  diagonal Layher como pasamanos a 1,00 m sobre la zanca (no hay diagonal 1,57 × 1,00: queda faltante). Descanso
+  opcional por escalera (se decide en obra): 1 módulo de plataformas perforadas con baranda doble y rodapié. Con
+  parante de menos de 1,00 m va la escalera chica de catálogo. `apoyos()` trabaja con distancias en metros (la viga
+  de 1,57 cae fuera de la grilla); las horizontales a lo largo se juntan por línea y nivel.
+- Torre de PA, paredes y estructura para pantalla sin tope práctico (hasta 40 pisos y 20 módulos de ancho); pasando
+  12 m de alto se avisa que hace falta verificación estructural, lastre y arriostramiento. El visor 3D admite hasta
+  15.000 piezas.
 - Pendientes: reglas de barandas y diagonales de paredes a confirmar.
   Entrega 2: plantillas nuevas, sonido colgado/volado y áreas de trabajo (referencia: plano Landia en
   /mnt/project-files/referencias/). Entrega 3: techos (Keder, cassette, celosías, techo propio a 2 aguas del plano Landia).
