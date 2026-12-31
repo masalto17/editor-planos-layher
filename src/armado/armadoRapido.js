@@ -409,7 +409,7 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   const hk = (o, [i, j], y) => `${o},${i},${j},${Math.round(y * 100)}`;
   // Dos accesos en módulos vecinos comparten la línea de columnas del medio: cada columna se
   // arma una vez con el alto mayor, y las horizontales y diagonales de esa cara, una vez.
-  const colsAcceso = new Map(), hoAcceso = new Map(), diagAcceso = new Set();
+  const colsAcceso = new Map(), hoAcceso = new Map(), diagAcceso = new Map();
   // dist[k] = distancia de la línea k al borde (dist[0] = 0); en la grilla de 2,57 o fuera de ella.
   const apoyos = ({ m, a, dist, nivel, travesano, grupo }) => {
     const n = dist.length - 1;
@@ -448,14 +448,12 @@ export function armarEscenario(fichaEntrada, nuevoId) {
         const alto = r3(yBajo - ext);
         const dR = alto > RAMPA_BAJA + 1e-9 ? cat('diagonales', q => Math.abs(q.ancho - L) < 0.01 && Math.abs(q.alto - alto) < 0.01) : null;
         const cara = m.out === 'z' ? 'fz' : 'fx';
-        const kd = `${cara},${p.x},${p.z}`;
-        const yaTiene = (c && Math.abs(L - MOD) < 1e-6 && [...Array(MAX_PISOS).keys()].some(q => grilla.diag.has(`${cara},${c[0]},${c[1]},${q}`))) || diagAcceso.has(kd);
-        diagAcceso.add(kd);
-        const inv = k % 2 === 1;
-        if (dR && !yaTiene) {
-          if (m.out === 'z') add(pieza(dR, 'diagonalLateral', { ancho: L, alto, x: p.x, y: ext, z: p.z, invertida: inv }), grupo);
-          else add(pieza(dR, 'diagonal', { ancho: L, alto, x1: p.x, y1: inv ? r3(ext + alto) : ext, x2: r3(p.x + L), y2: inv ? ext : r3(ext + alto), z: p.z }), grupo);
-        } else if (!dR && alto > RAMPA_BAJA + 1e-9 && !yaTiene) faltantes.push(`Diagonal ${fmt(L)} × ${fmt(alto)} m (costado de un acceso): no está en catálogo`);
+        const yaTiene = c && Math.abs(L - MOD) < 1e-6 && [...Array(MAX_PISOS).keys()].some(q => grilla.diag.has(`${cara},${c[0]},${c[1]},${q}`));
+        if (yaTiene || alto <= RAMPA_BAJA + 1e-9) continue;
+        // Dos accesos vecinos comparten esta cara: queda una sola diagonal, la del acceso que más
+        // sube ahí. Se arma al final, cuando ya se vieron todos los accesos.
+        const kd = `${cara},${p.x},${p.z},${L}`, prev = diagAcceso.get(kd);
+        if (!prev || alto > prev.alto + 1e-9) diagAcceso.set(kd, { dR, alto, L, x: p.x, z: p.z, o: m.out, inv: k % 2 === 1, grupo: prev?.grupo ?? grupo });
       }
     }
   };
@@ -549,6 +547,7 @@ export function armarEscenario(fichaEntrada, nuevoId) {
       avisos.push('Piso bajo: va la escalera chica de catálogo (0,64 m de ancho). A confirmar.');
     }
   }
+  const strRampa = new Set();
   for (const R of rampas) {
     const { m, a } = R;
     const grupoRampa = g('rampa', 'RA', `Rampa de acceso por ${NOMBRE_LADO[R.lado]}, módulo ${R.modulo}: ${fmt(MOD)} m de ancho, baja ${fmt(RAMPA_BAJA)} m cada ${fmt(MOD)} m`);
@@ -573,7 +572,13 @@ export function armarEscenario(fichaEntrada, nuevoId) {
       const real = Math.hypot(t.largo, t.largo * pend);
       const def = t.tipo ? cat('stringersRampa', s => s.id === t.tipo)
         : { id: `STRR-${Math.round(real * 100)}`, nombre: `Stringer de rampa tramo final (${fmt(real)} m)`, peso: Math.round(real * 4.45 * 10) / 10, ref: 'A confirmar', color: '#6b5b3a' };
-      for (let si = 0; si < nStr; si++) add(pieza(def, 'stringer', inclinada(t.d0, t.largo, r3(u0 + si * MOD / (nStr - 1)))), grupoRampa);
+      for (let si = 0; si < nStr; si++) {
+        // Dos rampas en módulos vecinos comparten el stringer del borde del medio.
+        const q = inclinada(t.d0, t.largo, r3(u0 + si * MOD / (nStr - 1))), ks = `${q.orientacion}|${q.x}|${q.y}|${q.z}|${q.largo}`;
+        if (strRampa.has(ks)) continue;
+        strRampa.add(ks);
+        add(pieza(def, 'stringer', q), grupoRampa);
+      }
     }
     // Fenólico sobre toda la rampa, con la misma pendiente (largo 2,44 a lo largo de la rampa).
     const fen = CATALOGO.fenolicos[0];
@@ -598,6 +603,11 @@ export function armarEscenario(fichaEntrada, nuevoId) {
       add(pieza(hz.def, 'horizontalO', { largo: hz.L, x: hz.x, y: hz.y, z: hz.z, orientacion: hz.o }), hz.grupo);
     }
   }
+  for (const d of diagAcceso.values()) {
+    if (!d.dR) { faltantes.push(`Diagonal ${fmt(d.L)} × ${fmt(d.alto)} m (costado de un acceso): no está en catálogo`); continue; }
+    if (d.o === 'z') add(pieza(d.dR, 'diagonalLateral', { ancho: d.L, alto: d.alto, x: d.x, y: ext, z: d.z, invertida: d.inv }), d.grupo);
+    else add(pieza(d.dR, 'diagonal', { ancho: d.L, alto: d.alto, x1: d.x, y1: d.inv ? r3(ext + d.alto) : ext, x2: r3(d.x + d.L), y2: d.inv ? ext : r3(ext + d.alto), z: d.z }), d.grupo);
+  }
   for (const c of colsAcceso.values()) {
     add(pieza(husillo, 'base', { largo: ext, x: c.x, y: 0, z: c.z }), c.grupo);
     add(pieza(collarin, 'collarin', { largo: collarin.largo, x: c.x, y: ext, z: c.z }), c.grupo);
@@ -614,8 +624,14 @@ export function armarEscenario(fichaEntrada, nuevoId) {
   if (reg.husiloId === 'HUS080') avisos.push(`Con piso de ${fmt(h)} m va el tornillón de 0,80 m extendido ${fmt(reg.extension)} m (límite: marca roja del tornillón).`);
 
   // Filas (líneas de parantes en Z) para el editor.
+  // Las de la grilla se llaman A, B, C…; las que agregan los accesos fuera de ella (rampa o escalera
+  // por el frente, con Z negativa, o líneas de la viga de 1,57) se nombran por su Z.
   const nFilas = Math.max(f.fondo + (f.paredes ? 2 : 1), ...rampas.filter(R => R.lado === 'fondo').map(R => f.fondo + R.n + 1));
   const filas = Array.from({ length: nFilas }, (_, k) => ({ id: String.fromCharCode(65 + k), nombre: String.fromCharCode(65 + k), z: Z(k) }));
+  const zsExtra = [...new Set([...pisoFinal, ...extra].filter(p => p.categoria === 'vertical').map(p => r3(p.z)))]
+    .filter(z => !filas.some(fl => Math.abs(fl.z - z) < 0.01)).sort((a, b) => a - b);
+  for (const z of zsExtra) filas.push({ id: `Z${Math.round(z * 100)}`, nombre: z < 0 ? `Frente ${fmt(-z)}` : `Z ${fmt(z)}`, z });
+  filas.sort((a, b) => a.z - b.z);
 
   // Donde hay viga puente no va horizontal en la misma roseta y dirección (MasAlto 30/12/2026):
   // vale también cuando una pared o la rampa ponen su horizontal a la altura de una viga.

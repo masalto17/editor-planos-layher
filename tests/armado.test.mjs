@@ -324,3 +324,42 @@ test('fenólico: recortes con peso por superficie y en su propio renglón', () =
   const area = fen.reduce((s, p) => s + p.largo * p.anchoPlat, 0), peso = fen.reduce((s, p) => s + p.peso, 0);
   assert.ok(Math.abs(peso - 34.8 * area / (2.44 * 1.22)) < 1, `peso ${peso}`);
 });
+
+test('rampas en módulos vecinos comparten el stringer del medio sin encimarse', () => {
+  for (const h of [1, 1.5, 2, 3]) {
+    const r = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [RAM('fondo', 1), RAM('fondo', 2)] }, ids());
+    assert.deepEqual(encimadas(r.piezas), [], `h=${h}`);
+    const uno = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [RAM('fondo', 1)] }, ids());
+    const str = x => contar(x.piezas, p => p.categoria === 'stringer');
+    const porTramo = Math.max(2, Math.round(MOD / 0.60) + 1);
+    assert.equal(str(r), 2 * str(uno) - str(uno) / porTramo, `h=${h}: un stringer compartido por tramo`);
+  }
+});
+
+test('una diagonal de apoyo por cara compartida: no la saca un acceso que no la necesita', () => {
+  for (const h of [1, 1.5, 2, 2.5, 3]) for (const [mr, me] of [[2, 3], [3, 2]]) {
+    const d = x => contar(x.piezas, p => /diagonal/.test(p.categoria) && !p.baranda);
+    const S = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [] }, ids());
+    const A = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [RAM('fondo', mr)] }, ids());
+    const C = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [ESC('fondo', me)] }, ids());
+    const B = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [RAM('fondo', mr), ESC('fondo', me)] }, ids());
+    assert.deepEqual(encimadas(B.piezas), [], `h=${h}`);
+    // Cada acceso conserva sus diagonales; si los dos necesitan la de la cara del medio, va una sola.
+    assert.ok(d(B) >= Math.max(d(A), d(C)) && d(B) >= d(A) + d(C) - d(S) - 1 && d(B) <= d(A) + d(C) - d(S), `h=${h} rampa ${mr} escalera ${me}`);
+  }
+  // Piso de 2,00: el primer tramo de la escalera no lleva diagonal y la rampa conserva la suya.
+  const conRampa = d => contar(d.piezas, p => /diagonal/.test(p.categoria) && !p.baranda && p.grupo?.tipo === 'rampa');
+  const sola = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: 2, accesos: [RAM('fondo', 2)] }, ids());
+  const junto = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: 2, accesos: [RAM('fondo', 2), ESC('fondo', 3)] }, ids());
+  assert.equal(conRampa(junto), conRampa(sola));
+});
+
+test('cada línea de parantes de un acceso tiene su fila, también por el frente', () => {
+  for (const acc of [RAM('frente', 2), ESC('frente', 2), RAM('fondo', 2), ESC('fondo', 1), RAM('izq', 1)]) for (const h of [1.5, 3]) {
+    const r = armarEscenario({ ...FICHA_INICIAL, ...sinNada, altura: h, accesos: [acc] }, ids());
+    const zs = new Set(r.piezas.filter(p => p.categoria === 'vertical').map(p => k3(p.z)));
+    for (const z of zs) assert.ok(r.filas.some(f => k3(f.z) === z), `${acc.tipo} ${acc.lado} h=${h}: falta fila en Z=${z / 1000}`);
+    assert.equal(new Set(r.filas.map(f => f.id)).size, r.filas.length);
+    assert.ok(r.filas.some(f => f.id === 'A' && f.z === 0));
+  }
+});

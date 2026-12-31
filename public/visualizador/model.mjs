@@ -66,7 +66,8 @@ export function parseDesign(text){
  issues.push(`${item.name}: zancas, peldaños y pasamanos esquemáticos; ancho ${anchoE}m.`);
  }else if(p.categoria==='zanca'){
  // Zanca de escalera de escenario: sube 'desnivel' a lo largo de 'largo'; flip invierte el sentido.
- const desn=n(p,'desnivel');const zDir=p.flip?-1:1;
+ // Una zanca colocada a mano trae solo 'alto' (lo que sube); el armado rápido guarda también 'desnivel'.
+ const desn=p.desnivel!=null?n(p,'desnivel'):n(p,'alto');const zDir=p.flip?-1:1;
  line(P(0,0,0),P(len*zDir,desn,0),.035,'tube');
  issues.push(`${item.name}: zanca esquemática; enganches a confirmar.`);
  }else if(p.categoria==='apoyaTecho'){

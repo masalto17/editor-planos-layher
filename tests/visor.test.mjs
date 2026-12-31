@@ -50,3 +50,23 @@ test('ejemplo con piezas especiales: existe y se representa completo', async () 
   assert.equal(r.items.filter((i) => i.rendered).length, r.items.length);
   assert.ok(r.items.some((i) => i.raw._importada), 'debe incluir piezas importadas');
 });
+
+test('zanca colocada a mano (solo alto) se ve en el visor 3D', async () => {
+  const { parseDesign } = await import('../public/visualizador/model.mjs');
+  const { CATALOGO } = await import('../src/catalogo/piezas.js');
+  const def = CATALOGO.zancasEscalera[0];
+  const o = parseDesign(JSON.stringify({ piezas: [{ ...def, tipoId: def.id, categoria: 'zanca', x: 0, y: 0, z: 0, orientacion: 'x' }] }));
+  assert.equal(o.items[0].rendered, true);
+});
+
+test('límites y filas de una zanca respetan su sentido y lo que sube', async () => {
+  const { piezaBounds, piezaBoundsXZ, cruzaFilaZ, piezaMinZ } = await import('../src/modelo/operaciones.js');
+  const zz = { categoria: 'zanca', x: 1, y: 0.4, z: 10.28, largo: 2.57, desnivel: 2, orientacion: 'z', flip: true };
+  const cerca = (a, b) => Object.keys(b).every(k => Math.abs(a[k] - b[k]) < 1e-9);
+  assert.ok(cerca(piezaBoundsXZ(zz), { xMin: 1, xMax: 1, zMin: 7.71, zMax: 10.28 }));
+  assert.ok(cruzaFilaZ(zz, 7.71) && cruzaFilaZ(zz, 10.28) && !cruzaFilaZ(zz, 12.85));
+  assert.ok(Math.abs(piezaMinZ(zz) - 7.71) < 1e-9);
+  assert.ok(cerca(piezaBounds(zz), { xMin: 1, xMax: 1, yMin: 0.4, yMax: 2.4 }));
+  const zx = { categoria: 'zanca', x: 5, y: 0, z: 0, largo: 1.57, alto: 1, orientacion: 'x', flip: false };
+  assert.ok(cerca(piezaBounds(zx), { xMin: 5, xMax: 6.57, yMin: 0, yMax: 1 }));
+});
