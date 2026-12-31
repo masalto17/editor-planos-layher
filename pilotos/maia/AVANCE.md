@@ -158,3 +158,11 @@ Se compararon los horizontales inferiores en ancho y profundidad con los bordes 
 Coincidencia completa del subconjunto cotejado en la muestra y en ambas copias JSON 2.1 reabiertas. Pasaron npm run build, catálogo, apoyos, MAIA, persistencia, lector del visor original y Chromium táctil a 360 y 390 px con planta, alzado, edición, deshacer, guardar, reabrir y PDF. No se repitió el render 3D ni se probó Android físico. Sin publicación.
 
 Siguiente paso: buscar en archivos complementarios de la misma obra una sección acotada del asiento de los perfiles para resolver el desfase ya medido el 21/12. Mantener la geometría sin correcciones supuestas. Techo y PA siguen sin detalle suficiente.
+
+## 31/12/2026 · R04 privada · Vigas puente en dos niveles
+
+Se revisó la carpeta de la misma obra. El plot de luces no resuelve la cota de asiento de los perfiles. Sin modificar el editable se cotejaron las vigas puente de alzado contra registros derivados de cuatro bordes independientes por pieza en láminas 3 a 5. Coinciden fila, vano y nivel en el original y dos copias reabiertas. La referencia de catálogo sigue siendo gráfica. Plano, extracción, cantidades y comparación lado a lado permanecen privados.
+
+Pasaron npm run build, pruebas de catálogo, MAIA, persistencia y control R04. Se corrigió el ensayo privado que buscaba una diagonal en una fila equivocada. Chromium táctil 360 y 390 px con planta, alzado, selección, borrar y deshacer con teclado, guardar y reabrir JSON 2.1 y comprobar cantidades del PDF. El visor original con Three 0.169.0 representó todos los registros en ambos anchos y escritorio. Sin Android físico ni publicación.
+
+Próximo control independiente: cotejar los extremos de los perfiles en planta con el contorno documentado del piso por paño. El asiento, la terminación, los apoyos, PA y techo requieren detalle específico antes de ampliar la muestra. Revisión de Hugo y luego ingeniería.
