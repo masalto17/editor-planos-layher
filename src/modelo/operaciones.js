@@ -12,12 +12,20 @@ export const roundTo = (v, step) => Math.round(v / step) * step;
 // Diagonales laterales (caras de fondo de una torre) viven en el plano X = x: van de (y, z) a
 // (y + alto, z + ancho), o de (y + alto, z) a (y, z + ancho) si `invertida`.
 
+// Zanca de escalera: sube 'desnivel' (o 'alto', si se colocó a mano) a lo largo de 'largo' en su
+// orientación; con flip avanza en sentido negativo.
+const tramoZanca = p => {
+  const ini = p.orientacion === 'z' ? (p.z ?? 0) : p.x, fin = ini + p.largo * (p.flip ? -1 : 1);
+  return { min: Math.min(ini, fin), max: Math.max(ini, fin), sube: p.desnivel ?? p.alto ?? 0 };
+};
+
 export const piezaMinX = p => {
   if (esFestival(p) || esTrazo(p)) return boundsXZEntidad(p).xMin;
   if (p.categoria === 'diagonal') return Math.min(p.x1, p.x2);
   if (p.categoria === 'diagonalPlanta') return Math.min(p.x1, p.x2);
   // Ménsula/escalera con flip extiende hacia la izquierda
   if ((p.categoria === 'mensula' || p.categoria === 'escalera') && p.flip) return p.x - p.largo;
+  if (p.categoria === 'zanca' && p.orientacion !== 'z') return tramoZanca(p).min;
   return p.x;
 };
 export const piezaMinY = p => {
@@ -27,6 +35,7 @@ export const piezaMinY = p => {
 export const piezaMinZ = p => {
   if (esFestival(p) || esTrazo(p)) return boundsXZEntidad(p).zMin;
   if (p.categoria === 'diagonalPlanta') return Math.min(p.z1, p.z2);
+  if (p.categoria === 'zanca' && p.orientacion === 'z') return tramoZanca(p).min;
   return p.z ?? 0;
 };
 
@@ -38,6 +47,11 @@ export const piezaBounds = p => {
   if (p.categoria === 'diagonalPlanta') return { xMin: Math.min(p.x1, p.x2), xMax: Math.max(p.x1, p.x2), yMin: p.y, yMax: p.y };
   if (p.categoria === 'diagonalLateral') return { xMin: p.x, xMax: p.x, yMin: p.y, yMax: p.y + p.alto };
   if (ES_TIPO_VERTICAL(p.categoria)) return { xMin: p.x, xMax: p.x, yMin: p.y, yMax: p.y + p.largo };
+  if (p.categoria === 'zanca') {
+    const t = tramoZanca(p);
+    // A lo largo de Z se ve en el alzado como una línea vertical; a lo largo de X, inclinada.
+    return p.orientacion === 'z' ? { xMin: p.x, xMax: p.x, yMin: p.y, yMax: p.y + t.sube } : { xMin: t.min, xMax: t.max, yMin: p.y, yMax: p.y + t.sube };
+  }
   if (ES_TIPO_HORIZONTAL(p.categoria)) {
     // orientacion='z' se ve en el alzado como un punto (perpendicular al plano).
     if (p.orientacion === 'z') return { xMin: p.x, xMax: p.x, yMin: p.y, yMax: p.y };
@@ -65,6 +79,10 @@ export const piezaBoundsXZ = p => {
   if (p.categoria === 'diagonalPlanta') return { xMin: Math.min(p.x1, p.x2), xMax: Math.max(p.x1, p.x2), zMin: Math.min(p.z1, p.z2), zMax: Math.max(p.z1, p.z2) };
   if (p.categoria === 'diagonalLateral') return { xMin: p.x, xMax: p.x, zMin: z, zMax: z + p.ancho };
   if (ES_TIPO_VERTICAL(p.categoria)) return { xMin: p.x, xMax: p.x, zMin: z, zMax: z };
+  if (p.categoria === 'zanca') {
+    const t = tramoZanca(p);
+    return p.orientacion === 'z' ? { xMin: p.x, xMax: p.x, zMin: t.min, zMax: t.max } : { xMin: t.min, xMax: t.max, zMin: z, zMax: z };
+  }
   if (ES_TIPO_HORIZONTAL(p.categoria)) {
     if (p.orientacion === 'z') return { xMin: p.x, xMax: p.x, zMin: z, zMax: z + p.largo };
     // Ménsula: flip invierte dirección en X
@@ -93,6 +111,7 @@ export const piezaBoundsXZ = p => {
 // lo demás basta con p.z === zFila (verticales, diagonales alzado, horiz-x).
 export const cruzaFilaZ = (p, zFila) => {
   if (esFestival(p) || esTrazo(p)) return cruzaFilaEntidad(p, zFila);
+  if (p.categoria === 'zanca' && p.orientacion === 'z') { const t = tramoZanca(p); return zFila >= t.min - 0.001 && zFila <= t.max + 0.001; }
   if ((ES_TIPO_HORIZONTAL(p.categoria) && p.orientacion === 'z') || p.categoria === 'diagonalLateral') {
     const z0 = p.z ?? 0, largo = p.categoria === 'diagonalLateral' ? p.ancho : p.largo;
     return zFila >= z0 - 0.001 && zFila <= z0 + largo + 0.001;
